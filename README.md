@@ -136,6 +136,24 @@ for line in (d/'results/formats.jsonl').read_text().splitlines():
 PY
 ```
 
+## Synchronized beep and picture test
+
+[Download the lossless reference](vectors/sync.mkv) or run `python3 sync.py` in a scratch directory with FFmpeg, Pillow, NumPy and DejaVu Sans Bold installed. The four-second source contains a 1 kHz beep and a bright centre panel lasting exactly one frame each second. At 15 frames/s and 48 kHz, the events start at frames 7, 22, 37 and 52, corresponding to samples 22400, 70400, 118400 and 166400. The sweep reaches zero at each transition.
+
+Use WSCS with the [PacketFile startup correction](https://github.com/Drm-tools/wscs/commit/c601ac0823d1754444833d9e4c616cf975c66240) for synchronized audio and video. With the environment described below, start in this repository.
+
+```sh
+study="$PWD"
+work=$(mktemp -d)
+cd "$work"
+bash "$study/av.sh" "$study/vectors/sync.mkv" 0 3004
+"$DREAM" --mode-e -f "$work"/drtv-av.*/bearer.iq192 -O default
+```
+
+Open **Multimedia** with **Alt+U**. The first beep should coincide with the start of the bright panel. Compare the direct reference and decoded service with the same playback hardware. The test uses no SDR output.
+
+`checkmux.py` compares the dedicated Mode E video component of each MDI logical frame against the source carousel, beginning at frame zero. The test stops on leading empty packets or missing data. Clause E.6 documents the virtual output test. The [control](results/sync-control.csv) and [corrected](results/sync-corrected.csv) records give signed picture delay in milliseconds. A positive value means the sound occurred first. Physical timing requires a separate display and audio measurement.
+
 ## Audio and video timing
 
 The [Dream receiver](https://github.com/Drm-tools/dream/tree/drm-video-rx) uses ALSA playback timing for paired AAC audio and video. Clause E.5 distinguishes PCM displacement from the physical timing of the screen and loudspeaker.

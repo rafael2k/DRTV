@@ -31,6 +31,7 @@ with wave.open('audio.wav','wb') as out:
 PY
 "$MDIGEN" mdigen.conf >mux.log 2>&1
 grep 'PacketFile: loaded video.pkt' mux.log
+python3 "$dir/checkmux.py" "$scratch"
 QT_QPA_PLATFORM=offscreen "$DREAM" -n -t --mode-e --mdiin dump.mdi --iq-out bearer.iq192
 QT_QPA_PLATFORM=offscreen "$DREAM" -n --mode-e -f "$scratch/bearer.iq192" -O - >decoded.pcm
 echo "Recording $scratch/bearer.iq192"

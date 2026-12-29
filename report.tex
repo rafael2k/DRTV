@@ -516,6 +516,30 @@ Let $t_e$ be the programme timestamp at the end of the last submitted audio bloc
  \hat{t}(u)=t_e-90\,000D_d/f_s-90\,000\max(0,u_e-u).
 \end{equation}
 The estimate is bounded at the end of submitted audio. The implementation updates $u_e$ from the ALSA device delay and Dream's queued samples and includes the additional concealment block in DRM30. In virtual playback tests the viewer selected this reference for modes A and E. The mode A run logged an audio underrun. The RF demonstration preceded the change. The one-sample discrepancy in table E.3 describes PCM alignment only. A screen and loudspeaker measurement remains necessary to quantify end-to-end synchronization.
+\clearpage
+\subsection{Relative presentation time at the receiver outputs}
+\textbf{Reference signal}\quad A four-second sequence at 15 frames/s contained a one-picture luminance transition coincident with the onset of a 1~kHz tone. Each tone occupied 3\,200 samples at 48~kHz. Picture indices $7,22,37,52$ and audio sample indices $22\,400,70\,400,118\,400,166\,400$ identified the four events, with both indices starting at zero. The tone peak was approximately $-18$~dBFS. The audio envelope included a 2~ms taper at each end.
+
+\textbf{Test configuration}\quad The mode E configuration of table C.1 with 16-QAM was used. The four-second sequence was encoded at each of two rasters and the resulting eight-second packet sequence repeated. The test generator applied the encoder advance of clause E.5 at the audio source. Dream modulated the MDI output to an I/Q file. A separate Dream receiver demodulated the file, decoded the AAC and H.266 components and presented them through ALSA and the Qt viewer.
+
+\textbf{Measurement method}\quad The display window was sampled at approximately 6~ms intervals on a virtual X server. A mean luminance above 155 on an eight-bit scale in the marker region identified a transition. A virtual PulseAudio sink supplied the audio monitor signal. Tone onset was the first sample exceeding 40\,\% of the absolute peak magnitude. The monitor time origin was estimated from the fifth percentile of the differences between monotonic read completion times and cumulative audio duration, using 5~ms blocks. Each flash was paired with its nearest tone. The signed difference was
+\begin{equation}
+ \epsilon_j = u_{\mathrm{picture},j} - u_{\mathrm{tone},j}.
+\end{equation}
+Positive values indicate that audio precedes video. The nearest-event rule assumes a displacement of less than half the one-second repetition period. The frame counter and the MDI stream positions provide independent checks on the matching interval.
+
+\tab{Relative presentation times for the reference signal}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+\textbf{Quantity}&\textbf{Control}&\textbf{Revised multiplexer}\\\midrule
+Initial logical frames without video packets&1&0\\
+Paired events&8&18\\
+Minimum $\epsilon_j$ (ms)&116.5&11.4\\
+Median $\epsilon_j$ (ms)&119.9&18.5\\
+Maximum $\epsilon_j$ (ms)&130.5&30.9\\\bottomrule
+\end{tabularx}\par
+\textbf{Origin of the displacement}\quad The initial packet file comprised 99\,200 octets. WSCS validated this file in two batches. While the second batch was pending, the multiplexer transmitted one logical frame containing only idle packets in the video stream. Audio advanced by 100~ms during this interval. In the 248\,000-octet interview case, four validation batches introduced three such frames. The presentation offset in each AU was relative to its actual anchor frame. Consequently, the receiver reproduced the delay introduced at the multiplexer.
+
+WSCS revision \href{https://github.com/Drm-tools/wscs/commit/c601ac0823d1754444833d9e4c616cf975c66240}{\code{c601ac0}} completes validation of the initial packet file before the multiplex clock starts. The revised output matched the input packet sequence from logical frame zero for 640 frames of the marker test and 1\,280 frames of the interview. The measurement includes display polling, audio monitor buffering and capture uncertainty. It does not determine the physical loudspeaker-to-screen displacement.
 \annex{informative}{Reproducibility and limits of the evidence}
 \setcounter{table}{0}
 \subsection{Test environment}
@@ -531,12 +555,13 @@ Measurements were conducted on Debian 13, x86-64, Intel Core i7-6700HQ, with FFm
 \href{https://github.com/Drm-tools/dream/tree/2.4.0pre22}{Dream 2.4.0pre22}&\code{dcbcce75}&Initial file experiments\\
 \href{https://github.com/Drm-tools/dream/commit/6034c3325b27ac4d856a84b8db90c5b8b9c41ede}{Dream receiver with VVdeC}&\code{6034c332}&Mode E RF demonstration\\\bottomrule
 \end{tabularx}\par
-The WSCS working copy included unrelated MOT changes. The experiments used its PacketFile and FDK audio components. The playback tests in clause E.5 used Dream revision \href{https://github.com/Drm-tools/dream/commit/19dbe7a8c7540680429a30930a534e92c04e220f}{\code{19dbe7a8}} with an ALSA output connected to a virtual PulseAudio sink.
+The WSCS working copy included unrelated MOT changes. The experiments used its PacketFile and FDK audio components. The playback tests in clauses E.5 and E.6 used the timing code of Dream revision \href{https://github.com/Drm-tools/dream/commit/19dbe7a8c7540680429a30930a534e92c04e220f}{\code{19dbe7a8}} with an ALSA output connected to a virtual PulseAudio sink.
 \subsection{Test material}
 The \href{https://github.com/rafael2k/DRTV}{DRTV repository} contains the LaTeX source, multiplex configurations, coded synthetic sequences, recovered packets, test programs and measurement records. The private interview material and raw RF recordings are excluded. The source-dependent figures in tables C.4, E.2 and E.3 document the measured excerpts. Exact replication of these figures requires the original source.
 \begin{itemize}
 \item \code{check30.py} verifies the recovered DRM30 multiplexes. \code{transport.py} and \code{receive.py} check packet integrity, reassembly and timestamps.
 \item \code{interval.py} generates the paired inputs for table D.1. \code{analysis.py} recomputes the transport bound, packet occupancy and loss model from the archived records.
+\item \code{sync.py} generates the reference signal in clause E.6. \code{checkmux.py} compares each MDI video stream payload with the expected packet sequence.
 \item \code{av.sh} produces a mode E recording from a local audiovisual input and a specified encoder advance. \code{alignment.py} estimates the displacement of the decoded PCM.
 \end{itemize}
 \subsection{Limits of validation}
