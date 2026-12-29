@@ -204,8 +204,16 @@ If even one slot per remaining picture would exceed the allocation, encoding
 stops early. For a rejected sequence the slot count is a lower bound.
 
 Version 2 calculates admission once per complete sequence, including the
-directory, fragment headers and final packet padding. Both formats apply
-the following control policy to the next sequence.
+directory, fragment headers and final packet padding. On HEVC overflow,
+the encoder keeps the longest complete prefix that fits the budget and
+65,535-byte length field. Empty trailing entries indicate held picture
+positions. `Result::pictures` gives the nominal count, `codedPictures()`
+counts retained pictures and `slots` gives the transmitted packet count
+when admitted. Live statistics count retained pictures and classify an
+interval as overflow only if no picture fits. The controller still uses
+the original demand. File mode continues to require every picture.
+
+Both formats apply the following control policy to the next sequence.
 
 * Above 92% of the admitted budget or 1.8 s of processing, increase QP by one.
   On overflow increase it by three, or by five for a measured excess above 25%.

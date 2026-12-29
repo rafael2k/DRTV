@@ -112,8 +112,15 @@ Admission Mux::submit(std::uint64_t index, const Sequence& units)
     if (!std::binary_search(picture_counts.begin(), picture_counts.end(), units.size()))
         throw std::invalid_argument("Expected a complete two-second sequence");
     unsigned slots = 0, bytes = 2 * units.size();
+    bool held = false;
     for (const auto& au : units) {
-        if (au.empty()) throw std::invalid_argument("Empty access unit");
+        if (au.empty()) {
+            if (profile_.format != Format::hevc || units.front().empty())
+                throw std::invalid_argument("Empty access unit");
+            held = true;
+            continue;
+        }
+        if (held) throw std::invalid_argument("Missing prediction reference");
         if (au.size() > 65535) return Admission::oversized;
         slots += slots_for(au.size());
         bytes += au.size();

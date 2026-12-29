@@ -87,7 +87,7 @@ struct Live::State {
                 if (accepted) ++stats.encoded;
                 else if (r.units.empty()) ++stats.overflow;
                 else ++stats.late;
-                stats.pictures = r.pictures;
+                stats.pictures = r.codedPictures();
                 stats.slots = r.slots;
                 stats.qp = r.qp;
                 stats.seconds = r.seconds;

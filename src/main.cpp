@@ -61,12 +61,15 @@ void encode(drtv::Encoder& encoder, drtv::Mux& mux, std::uint64_t index,
             const drtv::Bytes& yuv, bool live)
 {
     auto r = encoder.encode(yuv.data(), yuv.size());
-    const auto outcome = r.units.empty() ? drtv::Admission::oversized : mux.submit(index, r.units);
+    // File mode promises every requested picture or an explicit failure.
+    const auto coded = r.codedPictures();
+    const auto outcome = !coded || (!live && coded != r.pictures)
+        ? drtv::Admission::oversized : mux.submit(index, r.units);
     const char* status = outcome == drtv::Admission::accepted ? "accepted" :
                          outcome == drtv::Admission::oversized ? "over-budget" :
                          outcome == drtv::Admission::late ? "late" : "queue-error";
     std::fprintf(stderr, "interval=%llu qp=%d pictures=%u slots=%u seconds=%.3f %s\n",
-                 static_cast<unsigned long long>(index), r.qp, r.pictures, r.slots, r.seconds, status);
+                 static_cast<unsigned long long>(index), r.qp, coded, r.slots, r.seconds, status);
     if (outcome != drtv::Admission::accepted &&
         (!live || (outcome != drtv::Admission::oversized && outcome != drtv::Admission::late)))
         throw std::runtime_error("Sequence rejected. Check input rate, QP and packet budget");

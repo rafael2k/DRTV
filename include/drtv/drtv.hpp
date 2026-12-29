@@ -8,7 +8,9 @@
 
 namespace drtv {
 using Bytes = std::vector<std::uint8_t>;
-using Sequence = std::vector<Bytes>; // One closed two-second sequence, in display order.
+// One closed two-second sequence in display order. In compact HEVC only,
+// empty entries at the end extend the display time of the last coded picture.
+using Sequence = std::vector<Bytes>;
 
 constexpr unsigned packet_bytes = 124;
 constexpr unsigned sequence_ticks = 180000;
@@ -52,9 +54,14 @@ struct Video {
 struct Result {
     Sequence units; // Empty if the sequence could not be admitted
     unsigned slots; // Actual slots processed, a lower bound if rejected early
-    unsigned pictures;
+    unsigned pictures; // Nominal count, including any held positions
     int qp;
     double seconds;
+    unsigned codedPictures() const {
+        unsigned n = unsigned(units.size());
+        while (n && units[n-1].empty()) --n;
+        return n;
+    }
 };
 
 // The caller owns capture and scheduling. Use a single encoding worker.

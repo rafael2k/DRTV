@@ -167,21 +167,33 @@ Result Encoder::encode(const std::uint8_t* samples, std::size_t bytes)
     else
 #endif
         compress(input_, samples, profile_, out);
+    const auto budget = profile_.budget();
+    unsigned requested = out.slots;
+    bool overflow = out.units.empty();
     if (profile_.format == Format::hevc) {
         std::size_t length = 2 * out.pictures;
         for (const auto& unit : out.units) length += unit.size();
-        out.slots = slots_for(length);
-        if (length > 65535 || out.slots > profile_.budget()) out.units.clear();
+        requested = slots_for(length);
+        // No B pictures or cross-interval references. Removing a suffix
+        // preserves the IDR and all references of the retained pictures.
+        // Keep all directory positions so the presentation step is unchanged.
+        unsigned keep = out.pictures;
+        while (keep && (length > 65535 || slots_for(length) > budget)) {
+            auto& tail = out.units[--keep];
+            length -= tail.size();
+            tail.clear();
+        }
+        overflow = keep != out.pictures;
+        if (!keep) out.units.clear();
+        out.slots = keep ? slots_for(length) : requested;
     }
     out.seconds = std::chrono::duration<double>(Clock::now() - start).count();
-    const bool overflow = out.units.empty();
 
     // Only the next sequence is adjusted. Never retry a live interval.
-    const auto budget = profile_.budget();
     const auto rate = std::find(picture_counts.begin(), picture_counts.end(), pictures_);
     if (overflow || out.seconds > 1.8 || out.slots * 100 > budget * 92) {
         spare_ = 0;
-        const int change = overflow ? (out.slots * 4 > budget * 5 ? 5 : 3) : 1;
+        const int change = overflow ? (requested * 4 > budget * 5 ? 5 : 3) : 1;
         if ((out.seconds > 1.8 || (overflow && qp_ >= 46)) && rate != picture_counts.begin())
             pictures_ = *std::prev(rate);
         qp_ = std::min(profile_.format == Format::hevc ? 51 : 63, qp_ + change);

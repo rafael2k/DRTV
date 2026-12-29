@@ -171,6 +171,44 @@ void compact()
     }
 }
 
+void hevcPrefix()
+{
+    const Profile p{9000, 1, 2, Format::hevc};
+    Sequence units(20, Bytes{42});
+    units[18].clear();
+    invalid([&] { Mux(p).submit(0, units); });
+    units[19].clear();
+    invalid([&] { Mux({9000, 1, 2, Format::vvc}).submit(0, units); });
+    Mux mux(p);
+    check(mux.submit(0, units)==Admission::accepted, "HEVC held positions");
+    const auto frame = mux.next();
+    // Padded packet, 16-byte header, 40-byte directory, 18 bytes of video.
+    const auto* du = frame.packets.data()+2;
+    check(frame.packets[1]==74 && du[3]==20 && du[9]==58 &&
+          du[51]==1 && !du[53] && !du[55], "Preserve cadence and trim payload");
+    units.front().clear();
+    invalid([&] { Mux(p).submit(0, units); });
+    if (!hevc_available()) return;
+
+    // A flat IDR fits. The following noisy picture cannot fit, and no
+    // subsequent P picture may be sent without it.
+    Video v{160,120,20,24,1};
+    Bytes samples(v.input_bytes(),128);
+    const size_t size = samples.size()/v.pictures;
+    unsigned seed = 1;
+    for (size_t i=size; i<2*size; ++i) {
+        seed = 1664525u*seed + 1013904223u;
+        samples[i] = seed >> 24;
+    }
+    Encoder encoder(p,v);
+    auto r = encoder.encode(samples.data(), samples.size());
+    check(r.pictures==20 && r.codedPictures()==1 && r.slots<=p.budget() &&
+          mux.submit(1,r.units)==Admission::accepted, "Keep complete IDR");
+    std::swap_ranges(samples.begin(),samples.begin()+size,samples.begin()+size);
+    auto next = encoder.encode(samples.data(),samples.size());
+    check(next.qp>r.qp && next.units.empty(), "Raise QP and reject oversized IDR");
+}
+
 void encode()
 {
     Video v{192, 144, 16, 38, 2};
@@ -198,6 +236,7 @@ int main()
         transport();
         encode();
         compact();
+        hevcPrefix();
         programme();
         buffered();
     } catch (const std::exception& e) {
