@@ -7,6 +7,8 @@
 \usepackage[scaled=.88]{zi4}
 \usepackage{microtype,booktabs,tabularx,array,ragged2e,fancyhdr,titlesec,enumitem}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{hyperref}
 \definecolor{blue}{HTML}{123B66}
@@ -297,6 +299,7 @@ Unsupported version or codec & Reject the video component and preserve independe
 \subsection{Resource limits}
 Implementations shall validate the signalled sizes before allocating storage. A receiver shall maintain at most one incomplete payload per selected video component. It shall bound its presentation queue. A video decoding failure shall not suspend the audio decoder.
 \appendix
+\renewcommand{\theHtable}{annex.\thesection.\arabic{table}}
 \annex{normative}{H.265 and H.266 video application profiles}
 \subsection{Coded representation}
 Each coded AU shall contain one progressive picture. The default coding format shall be H.265 High Efficiency Video Coding (HEVC), Main profile, 8-bit 4:2:0, in the Annex B byte stream format of \refn{4}. The AU boundaries shall be given by the compact directory. An AU delimiter is optional for HEVC.
@@ -528,22 +531,28 @@ The transmitter used a DRM reference frequency of 145.300~MHz, 8~MS/s, a hardwar
 \clearpage
 A complete four-second cycle began at logical frame counter 28 in the recovered profile M recording. All 160 packets, including idle slots, matched the reference. The two sequences occupied 36 and 48 slots. The mean coded video rate was 14.57~kbit/s. The 40 decoded pictures matched the local reconstruction. Six successive one-second audio windows exhibited a dominant component at 870~Hz.
 \begin{center}
-\begin{tikzpicture}[x=3.68mm,y=1.27mm]
-\fill[mist](-10,-36)rectangle(10,4);
-\foreach \y in {-30,-20,-10,0}{
-\draw[line](-18,\y)--(18,\y);
-\node[anchor=east,font=\scriptsize,text=ink] at (-18,\y){\y};}
-\foreach \x in {-15,-10,-5,0,5,10,15}{
-\node[font=\scriptsize,text=ink]at(\x,-39){\x};}
-\draw[ink,thick] plot coordinates {(-17.5,-27.2) (-16.5,-33.3) (-15.5,-33.0) (-14.5,-32.3) (-13.5,-30.3) (-12.5,-5.5) (-11.5,-17.6) (-10.5,-27.6) (-9.5,-1.4) (-8.5,0.2) (-7.5,0.3) (-6.5,0.2) (-5.5,-0.3) (-4.5,0.2) (-3.5,0.1) (-2.5,0.3) (-1.5,-0.1) (-0.5,-0.2) (0.5,-0.1) (1.5,-0.2) (2.5,-0.0) (3.5,0.1) (4.5,0.0) (5.5,0.1) (6.5,-0.1) (7.5,-0.4) (8.5,-0.7) (9.5,-3.3) (10.5,-29.5) (11.5,-26.3) (12.5,-32.7) (13.5,-13.5) (14.5,-32.9) (15.5,-33.7) (16.5,-34.0) (17.5,-34.2)};
-\draw[blue,thick](-12.5,-5.5)--(-12.5,4);
-\node[font=\scriptsize,anchor=south,text=blue] at(-12.5,4){near TX LO};
-\node[font=\scriptsize,anchor=south,text=blue] at(0,4){nominal 20 kHz};
-\node[font=\scriptsize,text=ink] at(0,-44){Offset from 145.305 MHz (kHz)};
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.98\linewidth,height=65mm,
+  xmin=-11,xmax=11,ymin=-40,ymax=5,
+  xtick={-10,-8,...,10},ytick={-40,-30,-20,-10,0},
+  xlabel={Frequency offset from 145.305 MHz (kHz)},
+  ylabel={Relative PSD (dB)},
+  tick align=outside,axis line style={ink},tick style={ink},
+  tick label style={font=\small\sffamily},label style={font=\small\sffamily},
+  ymajorgrids,grid style={line!40},set layers=standard]
+\begin{pgfonlayer}{axis background}
+\path[fill=mist] (axis cs:-10,-40) rectangle (axis cs:10,5);
+\end{pgfonlayer}
+\draw[line,dashed] (axis cs:-10,-40) -- (axis cs:-10,5)
+                   (axis cs:10,-40) -- (axis cs:10,5);
+\addplot[blue,line width=0.8pt,no marks,restrict x to domain=-11:11]
+  table[x=offset_kHz,y=relative_dB,col sep=comma] {../results/spectrum.csv};
+\end{axis}
 \end{tikzpicture}
 \end{center}
-\fig{Mode A received spectrum relative to the median power in the 16 central bins}
-Each point represents a 1~kHz bin over seconds 4 to 12. A narrow component near $-12.04$~kHz coincided approximately with the configured transmitter local oscillator frequency. Its origin was undetermined. The experiment did not measure emission mask compliance or propagation in the HF band.
+\fig{Received power spectral density across the 20~kHz mode A channel}
+The shaded interval denotes the nominal channel. The estimate uses seconds 8 to 16 of the recording, with a 100~ms Hann window and 50\% overlap. Power was averaged in 100~Hz bands and expressed relative to the median band power within $\pm8$~kHz. The measurement characterises the received signal on the bench. It does not establish emission mask compliance or HF propagation performance.
 \subsection{Mode E RF experiment with programme audio}
 The second RF test used a 145.300~MHz centre frequency, 8~MS/s at the transmitter, 192~kS/s at the receiver and a hardware gain setting of 42~dB. A 20~s interview segment was encoded as ten closed sequences at $854\times480$, 15 frames/s and QP 40. The packet stream was repeated. The associated mono HE-AAC stream occupied 23.20~kbit/s including framing. Audio from the same programme followed a two-second initial silent interval.
 \tab{Measured occupancy of the mode E video component over 20 seconds}
