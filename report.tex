@@ -15,7 +15,7 @@
 \definecolor{mist}{HTML}{EEF2F6}
 \newcommand{\reportauthor}{Rafael Diniz}
 \author{\reportauthor}
-\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,pdftitle={Digital Radio Mondiale (DRM) - Packet-mode video associated with an audio service},pdfauthor={\reportauthor},pdfsubject={Experimental application specification and validation report}}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,pdftitle={Digital Radio Mondiale (DRM) - Packet-mode video associated with an audio service},pdfauthor={\reportauthor},pdfsubject={Technical specification and validation report}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[C]{\sffamily\small\thepage}
 \fancyhead[L]{\sffamily\small DRTV project}
@@ -50,7 +50,7 @@
 {\sffamily December 2026}
 \end{flushright}
 \vspace{14mm}
-{\sffamily\bfseries\large\color{blue}EXPERIMENTAL TECHNICAL SPECIFICATION\par}
+{\sffamily\bfseries\large\color{blue}TECHNICAL SPECIFICATION\par}
 {\color{blue}\rule{\linewidth}{1.2pt}}\par
 \vspace{7mm}
 {\sffamily\bfseries\fontsize{23}{28}\selectfont
@@ -67,13 +67,13 @@ This document specifies a method for carrying a coded video sequence in the pack
 The evaluation covers 20~kHz DRM in robustness modes A and B and 100~kHz DRM in robustness mode E. The experiments include a comparison of video coding configurations, a controlled study of random access intervals, file-based multiplex verification and two radio-frequency bench tests. A separate experiment measures audio displacement through an AAC coding chain. The annexes distinguish measurements, analytical estimates and implementation requirements.
 \vfill
 \textbf{Document status}\par
-Independent DRTV project draft for technical review. The designation DRTV 001 identifies this document within the project. ETSI and the DRM Consortium have not approved this specification. The experimental service has no assigned application identifier.
+Independent DRTV project draft for technical review. The designation DRTV 001 identifies this document within the project. ETSI and the DRM Consortium have not approved this specification. The service has no assigned application identifier.
 \par\medskip
 {\small\textsf{Revision date}\quad 29 December 2026\hfill\href{https://github.com/rafael2k/DRTV}{Project repository}}
 \clearpage
 {\small\setlength{\parskip}{0pt}\tableofcontents}
 \section*{Foreword}
-The DRTV project developed the application syntax, packet allocation method and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the initial video binding. Annexes B to F provide the engineering rationale and experimental evidence.
+The DRTV project developed the application syntax, packet allocation method and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the initial video binding. Annexes B to F provide the engineering rationale and measurement results.
 \section*{Verbal forms}
 Within the normative clauses, \emph{shall} expresses a requirement, \emph{should} a recommendation and \emph{may} a permission. Notes, examples and informative annexes impose no requirements. Conformance in this document refers solely to the proposed DRTV profile.
 \section*{Revision history}
@@ -86,7 +86,7 @@ Within the normative clauses, \emph{shall} expresses a requirement, \emph{should
 \section{Scope}
 The present document specifies the carriage of progressive video in a DRM packet-mode stream associated with an audio service. It defines the service description, segmentation and reassembly of coded pictures, the relation between multiplex time and presentation time, and receiver recovery following loss.
 
-The initial profile applies to DRM robustness modes A, B and E with AAC audio, including spectral band replication (SBR), and H.266 video. The specification covers a single video component per associated audio service. Annex B considers the relation to DAB and terrestrial DMB. Annex C reports experimental AV2 results. An AV2 receiver profile, xHE-AAC sample mapping, transmitter spectral masks and application identifier allocation are outside the scope of this revision.
+The initial profile applies to DRM robustness modes A, B and E with AAC audio, including spectral band replication (SBR), and H.266 video. The specification covers a single video component per associated audio service. Annex B considers the relation to DAB and terrestrial DMB. Annex C reports AV2 coding results. An AV2 receiver profile, xHE-AAC sample mapping, transmitter spectral masks and application identifier allocation are outside the scope of this revision.
 \section{References}
 \subsection{Normative references}
 The following editions apply to the proposed profile.
@@ -176,7 +176,7 @@ Packet length & 121 & Octets in the packet data field\\
 Application data & 2 octets & DRM application identifier\\\bottomrule
 \end{tabularx}\par
 \subsection{Application identifier}
-A publicly deployed service shall use an identifier allocated in accordance with \refn{2}, clause 4.1. The identifier for this proposal remains unassigned. The value \code{0xFFFF} is reserved. Its use in the supplied test vectors is restricted to identification of the experimental profile under laboratory conditions.
+A publicly deployed service shall use an identifier allocated in accordance with \refn{2}, clause 4.1. The identifier for this proposal remains unassigned. The value \code{0xFFFF} is reserved. Its use in the supplied test vectors is restricted to identification of this profile under laboratory conditions.
 \note{The test entity for short ID 0 and stream ID 1 is \code{08 51 C0 79 FF FF}. The laboratory identifier conveys no information about the video codec.}
 \clearpage
 \section{Data unit syntax}
@@ -186,7 +186,7 @@ One video DU shall contain a header followed by one fragment of a single AU. The
 \begin{tabularx}{\linewidth}{@{}llrY@{}}\toprule
 \textbf{Octet}&\textbf{Field}&\textbf{Bits}&\textbf{Semantics}\\\midrule
 0 & \code{version} &4& Bits 7 to 4. Value 1.\\
-0 & \code{codec} &2& Bits 3 and 2. Value 0 denotes H.266. Value 1 identifies the experimental AV2 binding. Values 2 and 3 are reserved.\\
+0 & \code{codec} &2& Bits 3 and 2. Value 0 denotes H.266. Value 1 identifies the AV2 binding specified in clause A.4. Values 2 and 3 are reserved.\\
 0 & \code{R} &1& Bit 1. A value of 1 identifies a RAP.\\
 0 & \code{D} &1& Bit 0. A value of 1 signals a discontinuity and requires $R=1$.\\
 1 & \code{epoch} &8& Decoding configuration identifier.\\
@@ -299,7 +299,7 @@ For version 1 of the present profile, each complete closed sequence shall span t
 \subsection{Picture geometry}
 The receiver shall apply the conformance window and signalled sample aspect ratio. In the absence of sample aspect ratio signalling, square samples shall be assumed. The display aspect ratio is the active width divided by the active height, multiplied by the sample aspect ratio.
 \note{An active raster of $960\times540$ with square samples has a display aspect ratio of $16:9$. Full rasters of $720\times480$ and $720\times576$ require sample aspect ratios of $32:27$ and $64:45$, respectively, for the same display aspect ratio.}
-\subsection{AV2 experimental code point}
+\subsection{AV2 code point}
 The code point 1 in table 2 is reserved within this draft for experiments using \refn{i.8}. The experiments place the coded temporal unit for one displayed picture in the AU, excluding the IVF file and record headers. Support for this code point is outside the H.266 conformance requirements.
 \annex{informative}{Relation to digital radio and television systems}
 \setcounter{table}{0}
@@ -309,7 +309,7 @@ The Diveemo demonstration at IBC 2010 established the feasibility of video deliv
 The terrestrial DMB video service in \refn{i.1} specifies MPEG-4 SL encapsulation, MPEG-2 TS and H.264/AVC video. The service profiles in clauses 8.1 and 8.2 specify an IDR interval of at most two seconds. Clause 6 specifies maximum repetition intervals of 500~ms for PAT and PMT, 100~ms for PCR and 700~ms for SL object clock references and composition timestamps. Annex A of \refn{i.1} illustrates a 90~kHz timestamp resolution.
 \tab{Comparison of application architectures}
 \begin{tabularx}{\linewidth}{@{}p{31mm}YY@{}}\toprule
-\textbf{Function}&\textbf{DMB video service \refn{i.1}}&\textbf{DRTV experimental profile}\\\midrule
+\textbf{Function}&\textbf{DMB video service \refn{i.1}}&\textbf{DRTV profile}\\\midrule
 Service signalling & DAB FIG 0/13 and MPEG programme signalling & DRM audio service with an associated SDC type 5 entity\\
 Media transport & MPEG-4 SL and MPEG-2 TS & AAC stream and separate DRM packet stream\\
 Timing & MPEG clock references and media timestamps & Logical frame index, AU offset and audio sample position\\
@@ -425,7 +425,7 @@ Let $p$ be the probability of independent packet loss after channel decoding. Th
 For the VVenC, AVM and SVT-AV2 cases in table C.2, respectively, $\eta(0.01)$ is 66.17\%, 58.75\% and 65.16\%. If a single, uniformly selected logical frame out of 20 is erased instead, the corresponding means are 45.00\%, 31.25\% and 42.50\%. These calculations do not estimate the packet loss distribution of an RF channel.
 \subsection{VVenC input buffering}
 The submission probe used $336\times188$, 15 frames/s, QP 38 and four threads. With picture reordering, look-ahead and temporal filtering disabled, four parallel frames and perceptual quantization enabled, the encoder first returned an AU on submission 21. Disabling parallel frames reduced this to 15. Disabling QPA, BIM and parallel GOP processing reduced it to 9. The corresponding source fill times were 1.333, 0.933 and 0.533~s. Processing, transport and output delay are additional.
-\annex{informative}{Experimental validation}
+\annex{informative}{Implementation and validation}
 \setcounter{table}{0}
 \subsection{Signal processing chain}
 Video encoding and packetization were performed before transmission. The WSCS content server combined the packet stream with FDK-encoded AAC and produced MDI frames \refn{i.5}. Dream generated the DRM waveform. Receiver tests used either a complex sample file or a LimeSDR Mini transmitter and Airspy HF+ receiver in a dummy-load bench arrangement.
@@ -442,7 +442,7 @@ arrow/.style={-{Latex[length=2mm]},draw=ink}]
 \draw[arrow] (a)--(b);\draw[arrow] (b)--node[above]{MDI}(c);
 \draw[arrow] (c)--(d);\draw[arrow] (d)--(e);\draw[arrow] (e)--(f);
 \end{tikzpicture}
-\fig{Experimental transmission and reception paths}
+\fig{Transmission and reception paths}
 \end{center}
 The MDI logical frame count identifies the multiplex frame at the modulator input. Its numerical value is unnecessary at the broadcast receiver. The receiver derives a local sequence of logical frames and applies equation (3).
 \subsection{File-based validation}
@@ -454,7 +454,7 @@ The mode E extractor recovered the MSC packet component, verified the service de
 16-QAM, twelve VVC formats&260&253&297\,600 octets\\
 16-QAM, downsampled interview&100&93&99\,200 octets\\\bottomrule
 \end{tabularx}\par
-The 4-QAM experiment used separate reference decoders for both codecs. Decoded YUV samples matched the corresponding local reference decodes. The integrated H.266 receiver subsequently decoded 40 pictures from the mode A capture, 40 from the mode B file and 300 from the mode E format sequence. The integrated viewer supports VVC only.
+The 4-QAM experiment used separate reference decoders for both codecs. Decoded YUV samples matched the corresponding local reference decodes. The integrated H.266 receiver subsequently decoded 40 pictures from the mode A capture, 40 from the mode B file and 300 from the mode E format sequence. The Qt receiver links directly to the VVdeC library. Dream reassembles each H.266 AU, submits it to VVdeC with its presentation timestamp and schedules the decoded picture against the associated audio output as described in clause E.5. The viewer supports H.266 only.
 \subsection{Mode A RF experiment}
 The transmitter used a DRM reference frequency of 145.300~MHz, 8~MS/s, a hardware gain setting of 34~dB and digital gain of 0~dB. The receiver recorded 20~s at 192~kS/s centred on 145.305~MHz. Transmission was limited to 16~s. The offline receiver processed the recording after conversion to a real intermediate frequency. The source comprised $336\times188$ video at 10 frames/s and a mono 870~Hz tone.
 \clearpage
@@ -518,7 +518,7 @@ Let $t_e$ be the programme timestamp at the end of the last submitted audio bloc
 The estimate is bounded at the end of submitted audio. The implementation updates $u_e$ from the ALSA device delay and Dream's queued samples and includes the additional concealment block in DRM30. In virtual playback tests the viewer selected this reference for modes A and E. The mode A run logged an audio underrun. The RF demonstration preceded the change. The one-sample discrepancy in table E.3 describes PCM alignment only. A screen and loudspeaker measurement remains necessary to quantify end-to-end synchronization.
 \annex{informative}{Reproducibility and limits of the evidence}
 \setcounter{table}{0}
-\subsection{Experimental environment}
+\subsection{Test environment}
 Measurements were conducted on Debian 13, x86-64, Intel Core i7-6700HQ, with FFmpeg 7.1.6. CPU times include user and system time. Execution times represent individual runs on a shared machine. The initial evaluation used VVenC 1.15.0-dev and VVdeC 3.2.0-dev. The random access experiment and the integrated receiver tests used the revisions in table F.1.
 \tab{Selected software revisions}
 \begin{tabularx}{\linewidth}{@{}Yll@{}}\toprule
@@ -526,10 +526,10 @@ Measurements were conducted on Debian 13, x86-64, Intel Core i7-6700HQ, with FFm
 \href{https://github.com/fraunhoferhhi/vvenc/commit/529cef5f31baf6cf3cdd602c701e6314548164e7}{VVenC 1.15.0-dev}&\code{529cef5}&VVC encoder\\
 \href{https://github.com/fraunhoferhhi/vvdec/commit/87e001ab2f0620798143982fb32032834e5c8cd4}{VVdeC 3.4.0-dev}&\code{87e001a}&VVC decoder\\
 \href{https://github.com/AOMediaCodec/avm/tree/v1.0.0}{AVM 1.0.0}&\code{966a7d7}&AV2 reference software\\
-\href{https://github.com/AOMediaCodec/SVT-AV2/releases/tag/v0.1}{SVT-AV2 0.1}&\code{3864e44}&Experimental AV2 encoder\\
+\href{https://github.com/AOMediaCodec/SVT-AV2/releases/tag/v0.1}{SVT-AV2 0.1}&\code{3864e44}&AV2 encoder\\
 \href{https://github.com/Drm-tools/wscs/tree/12e98389cbb3cfee94ac8a1cad1156ac0c0be8a1}{WSCS mdigen}&\code{12e98389}&Multiplex generation\\
 \href{https://github.com/Drm-tools/dream/tree/2.4.0pre22}{Dream 2.4.0pre22}&\code{dcbcce75}&Initial file experiments\\
-\href{https://github.com/Drm-tools/dream/commit/6034c3325b27ac4d856a84b8db90c5b8b9c41ede}{Dream experimental receiver}&\code{6034c332}&Mode E RF demonstration\\\bottomrule
+\href{https://github.com/Drm-tools/dream/commit/6034c3325b27ac4d856a84b8db90c5b8b9c41ede}{Dream receiver with VVdeC}&\code{6034c332}&Mode E RF demonstration\\\bottomrule
 \end{tabularx}\par
 The WSCS working copy included unrelated MOT changes. The experiments used its PacketFile and FDK audio components. The playback tests in clause E.5 used Dream revision \href{https://github.com/Drm-tools/dream/commit/19dbe7a8c7540680429a30930a534e92c04e220f}{\code{19dbe7a8}} with an ALSA output connected to a virtual PulseAudio sink.
 \subsection{Test material}

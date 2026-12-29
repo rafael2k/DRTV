@@ -2,9 +2,19 @@
 
 See the [seven-slide presentation](presentation.pdf) for a short introduction, or build it from [presentation.tex](presentation.tex) with two passes of pdflatex.
 
-The [experimental specification](report.pdf) defines service signalling, data unit syntax, packet allocation, programme timing and receiver behaviour in clauses 4 to 8. Annex A specifies the H.266 profile. Informative annexes B to F cover DMB and application timing, codec evaluation, random access, RF experiments and reproducibility. This independent project draft has no assigned application identifier.
+The [technical specification](report.pdf) defines service signalling, data unit syntax, packet allocation, programme timing and receiver behaviour in clauses 4 to 8. Annex A specifies the H.266 profile. Informative annexes B to F cover DMB and application timing, codec evaluation, random access, RF experiments and reproducibility. This independent project draft has no assigned application identifier.
 
 The scripts are offline experiments. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The original Mode E demo (`demo.sh`) uses native silence. The timing experiment (`av.sh`) uses the audio track from the supplied video. The DRM30 demo uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.
+
+## Integrated Dream receiver
+
+The [Qt receiver](https://github.com/Drm-tools/dream/blob/drm-video-rx/docs/VIDEO.md) links to VVdeC and decodes the H.266 stream in Dream. New Qt builds detect the VVdeC 3 CMake package automatically. Build with AAC support and an audio output. For the Linux demonstration, use ALSA and the recording generated under [Audio and video timing](#audio-and-video-timing).
+
+```sh
+"$DREAM" --mode-e -f /absolute/path/to/bearer.iq192 -O default
+```
+
+Once the service displays **+ Video**, open **Multimedia** with **Alt+U**. The video window indicates **Audio clock** when Dream can read the queue position of the associated AAC output. The original offline tools below are provided for independent verification of the transport.
 
 ## DRM30 at 20 kHz
 
