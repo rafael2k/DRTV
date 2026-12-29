@@ -19,7 +19,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[C]{\sffamily\small\thepage}
 \fancyhead[L]{\sffamily\small DRTV project}
-\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.4.1 (2026-12)}
+\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.4.2 (2026-12)}
 \fancyfoot[C]{\sffamily\small Independent technical draft}
 \renewcommand{\headrulewidth}{0.35pt}
 \titleformat{\section}{\sffamily\large\bfseries\color{blue}}{\thesection}{1em}{}
@@ -46,7 +46,7 @@
 \begin{document}
 \thispagestyle{empty}
 \begin{flushright}
-{\sffamily\bfseries\Large DRTV 001 V0.4.1}\\[3pt]
+{\sffamily\bfseries\Large DRTV 001 V0.4.2}\\[3pt]
 {\sffamily December 2026}
 \end{flushright}
 \vspace{14mm}
@@ -73,7 +73,7 @@ Independent DRTV project draft for technical review. The designation DRTV 001 id
 \clearpage
 {\small\setlength{\parskip}{0pt}\tableofcontents}
 \section*{Foreword}
-The DRTV project developed the application syntax, packet allocation method and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the initial video binding. Annexes B to F provide the engineering rationale and measurement results.
+The DRTV project developed the application syntax, packet allocation method and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the initial video binding. Annexes B to F provide the engineering rationale and measurement results. Annex G considers ionospheric reception.
 \section*{Verbal forms}
 Within the normative clauses, \emph{shall} expresses a requirement, \emph{should} a recommendation and \emph{may} a permission. Notes, examples and informative annexes impose no requirements. Conformance in this document refers solely to the proposed DRTV profile.
 \section*{Revision history}
@@ -82,7 +82,8 @@ Within the normative clauses, \emph{shall} expresses a requirement, \emph{should
 0.2 & Initial transport experiments, codec evaluation and DRM30 verification.\\
 0.3 & Consolidated syntax and timing requirements, receiver implementation, Mode E RF experiment, random access study and audio delay measurements.\\
 0.4 & Progressive SD at 25 and 30 frames/s, display geometry, transmitter buffering and full-rate measurements. The DU version remains 1.\\
-0.4.1 & Integrated 20~kHz DRM30 picture quality measurements in modes A and B.\\\bottomrule
+0.4.1 & Integrated 20~kHz DRM30 picture quality measurements in modes A and B.\\
+0.4.2 & Ionospheric propagation and programme recovery at MF and HF.\\\bottomrule
 \end{tabularx}\par
 \clearpage
 \section{Scope}
@@ -101,9 +102,15 @@ The following editions apply to the proposed profile.
 \refentry{i.3}{https://www.itu.int/rec/T-REC-H.222.0}{ITU-T H.222.0, ISO/IEC 13818-1. Generic coding of moving pictures and associated audio information. Systems. Clauses 2.4.2 and 2.4.3.}
 \refentry{i.4}{https://www.etsi.org/deliver/etsi_ts/102500_102599/102563/02.01.01_60/ts_102563v020101p.pdf}{ETSI TS 102 563 V2.1.1. DAB+ audio coding (MPEG HE-AACv2).}
 \refentry{i.5}{https://www.etsi.org/deliver/etsi_ts/102800_102899/102820/04.01.01_60/ts_102820v040101p.pdf}{ETSI TS 102 820 V4.1.1. Digital Radio Mondiale (DRM). Multiplex Distribution Interface (MDI).}
-\refentry{i.6}{https://arxiv.org/abs/1811.04193v2}{R. Diniz, Á. L. V. Guedes and S. Colcher. A Ginga-enabled Digital Radio Mondiale Broadcasting chain. Signaling and Definitions. arXiv:1811.04193v2, 2019. Annex A.1.}
+\refentry{i.6}{https://arxiv.org/abs/1811.04193v2}{R. Diniz, Á. L. V. Guedes and S. Colcher. A Ginga-enabled Digital Radio Mondiale Broadcasting chain. Signaling and Definitions. arXiv:1811.04193v2, 2019. Clause 2 and Annex A.1.}
 \refentry{i.7}{https://www.nab.org/xert/scitech/pdfs/rd101810.pdf}{National Association of Broadcasters. Radio TechCheck, 18 October 2010. Report on the Diveemo demonstration at IBC 2010, pp.~1--2.}
 \refentry{i.8}{https://av2.aomedia.org/v1.0.0/index.html}{Alliance for Open Media. AV2 Bitstream \& Decoding Process Specification, version 1.0.0.}
+\refentry{i.9}{https://www.worldradiohistory.com/BOOKSHELF-ARH/Technology/Technology-Radio/Practical-Television-Larner-1928.pdf\#page=180}{E. T. Larner. Practical Television. D. Van Nostrand, 1928. Appendix, A London-New York Television Circuit.}
+\refentry{i.10}{https://www.worldradiohistory.com/ARCHIVE-RCA/RCA-Review/RCA-Review-1939-Jan.pdf\#page=53}{D. R. Goddard. Observations on Sky-Wave Transmission on Frequencies Above 40 Megacycles. RCA Review, January 1939, pp.~309--315.}
+\refentry{i.11}{https://www.worldradiohistory.com/INTERNATIONAL/QST/QST-1968-09.pdf\#page=73}{QST, September 1968. Report on transatlantic slow-scan television reception and the Ottawa--Stockholm exchange.}
+\refentry{i.12}{https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BS.2004-1995-PDF-E.pdf}{ITU-R Report BS.2004. Digital broadcasting systems intended for AM bands, 1995.}
+\refentry{i.13}{https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.533-14-201908-I!!PDF-E.pdf}{Recommendation ITU-R P.533-14. Method for the prediction of the performance of HF circuits, 2019.}
+
 \clearpage
 \section{Definitions, symbols and abbreviations}
 \subsection{Definitions}
@@ -651,4 +658,65 @@ The \href{https://github.com/rafael2k/DRTV}{DRTV repository} contains the LaTeX 
 \end{itemize}
 \subsection{Limits of validation}
 The present experiments do not establish mobile reception performance, interoperability with independent receivers, sustained live SD encoding, broadcast coverage or a perceptual quality advantage over DMB. Qualification requires independent test implementations, channel measurements under controlled fading, longer runs with independent sample clocks and physical measurements of relative audio and video presentation times.
+\annex{informative}{Ionospheric propagation of television signals}
+\setcounter{table}{0}
+\subsection{Transatlantic reception}
+In February 1928, observers at Hartsdale, New York, identified two faces in pictures originating in London. A telephone circuit conveyed the picture signal to a transmitter in Surrey. Larner \refn{i.9} reports a wavelength of 45~m, corresponding to approximately 6.7~MHz. Baird's experiment used a short-wave circuit specifically arranged for the transmission of pictures.
+
+Ten years later, RCA engineers at Riverhead, New York, received a television service intended for viewers in the London area. The Alexandra Palace transmitters operated at 41.5~MHz for sound and 45~MHz for vision. During the observations of 18 February 1938, the vision signal sustained synchronisation for intervals in which the image sometimes appeared in detail and sometimes split into superposed images. From the horizontal displacement of two images of a person's head and shoulders, Goddard \refn{i.10} estimated a differential delay of approximately $3.5~\mu$s.
+
+These observations concern two distinct propagation conditions. The 1928 circuit operated in the high-frequency (HF) band. Reception of the BBC vision carrier required an ionospheric path extending into the very-high-frequency (VHF) band. At Riverhead, the presence of the sound carrier alone provided insufficient evidence of picture reception. The record in \refn{i.10} includes days on which only the lower frequency was received.
+
+The variation of electron density with height refracts an obliquely incident wave. A return to Earth from the F2 region can form one hop of a longer circuit. The maximum usable frequency depends on the path geometry and the state of the ionosphere. For HF planning, the procedure in \refn{i.13} estimates this frequency and the available signal level for the route and hour of operation. A single opening at 45~MHz gives no estimate of the fraction of a broadcast schedule for which such a path would be available.
+
+Subsequent slow-scan television experiments traded picture rate for bandwidth. In December 1959, British stations received pictures transmitted across the Atlantic by Copthorne Macdonald. In June 1968, stations in Ottawa and Stockholm exchanged pictures at 14.180~MHz \refn{i.11}. The Diveemo demonstration of 2010 \refn{i.7} addressed a further problem, the carriage of moving pictures and programme audio in a DRM multiplex.
+\subsection{Differential delay and frequency selectivity}
+For two paths with complex gains $a_0$ and $a_1$ that remain constant during the observation, the complex baseband frequency response at frequency offset $f$ is
+\[
+ H(f)=a_0+a_1\exp(-\mathrm{j}2\pi f\Delta\tau).
+\]
+The power response repeats at intervals of $1/\Delta\tau$. The relative phase changes by $2\pi W\Delta\tau$ across a bandwidth $W$. The differential delay $\Delta\tau$ excludes the delay common to both paths.
+
+\tab{Frequency selectivity for two illustrative differential delays}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}\toprule
+\textbf{Source of delay}&$\Delta\tau$&$1/\Delta\tau$&$W\Delta\tau$ at 20~kHz\\\midrule
+Riverhead photograph \refn{i.10}, figure 5&$3.5~\mu$s&286~kHz&0.07 cycles\\
+DRM channel 5 \refn{1}, table B.1&4~ms&250~Hz&80 cycles\\\bottomrule
+\end{tabularx}\par
+
+A delay that produced a visible duplicate in the scanned picture would produce only a small fraction of a response period across a 20~kHz signal. The entire signal could still lie near a minimum. At 4~ms the minima recur throughout the channel. Their depths depend on the relative path gains. The second row uses the nominal delays of a time-varying channel model. Neither row predicts the delay distribution of a particular HF route.
+\clearpage
+\subsection{Application to DRM reception at MF and HF}
+At medium frequencies (MF), a ground wave can provide the principal daytime signal. At night, an ionospheric return can extend coverage or interfere with the ground wave in the overlap region. On an HF circuit, several ionospheric paths can arrive with different delays and Doppler shifts \refn{i.12}. For an orthogonal frequency division multiplex (OFDM) receiver, the delay span affects the choice of guard interval. The rate of change of the channel affects carrier orthogonality and the accuracy of channel estimation.
+
+\begin{center}
+\begin{tikzpicture}[x=19mm,y=8mm,font=\sffamily\small]
+\foreach \t in {0,1,...,6}{
+ \draw[line!45] (\t,-.35) -- (\t,2.1);
+ \node[below] at (\t,-.35) {\t};
+}
+\node[anchor=east] at (-.14,1.5) {Mode A};
+\node[anchor=east] at (-.14,.5) {Mode B};
+\foreach \y/\d/\v in {1.5/2.66667/2.67,.5/5.33333/5.33}{
+ \fill[blue] (0,\y-.24) rectangle (\d,\y+.24);
+ \node[text=white,anchor=east] at (\d,\y) {\v~ms};
+}
+\draw[ink,thick,dashed] (4,-.35) -- (4,2.12);
+\node[above] at (4,2.12) {Second path of channel 5};
+\node[below] at (3,-.88) {Excess delay relative to the first path (ms)};
+\end{tikzpicture}
+\end{center}
+\fig{Guard intervals from table 47 of \refn{1} and the 4~ms echo of channel 5}
+
+The delay span of channel 5 exceeds the guard interval of mode A and lies within that of mode B for ideal timing. Both paths have a Doppler spread of 2~Hz. Even when the guard interval accommodates the echo, selective fading can cause packet loss. In channel 6 the final path arrives at 6~ms, beyond both intervals. A comparison based solely on guard duration would omit the relative powers of these paths.
+
+\subsection{Programme continuity and receiver recovery}
+The Ginga proposal \refn{i.6} separates resource delivery from programme timing. Cyclic transmission of Multimedia Object Transfer (MOT) objects gives the receiver another opportunity to acquire an application resource. The running time base in Annex A.1 of \refn{i.6} advances by 1\,000 units per audio superframe. It relates application events to the presentation of the associated audio. A receiver can therefore distinguish the acquisition of a resource from the instant at which its use is appropriate.
+
+For example, a receiver could retain a map delivered by MOT while displaying live H.266 video. Following a fade, it could reuse a valid map, omit expired cues and resume video at the next intact random access point in accordance with clause 8.3. If multiplex timing was lost, it would first re-establish programme time. This example assumes a separate allocation for the application and a common time reference as described in clause B.4. The trials in Annex E did not carry such an application.
+
+\subsection{Evidence required for a sky-wave service}
+In clause E.7, mode A yielded 1.96~dB higher luma PSNR than mode B for the same excerpt. Both decoders recovered all 400 pictures from recorded intermediate-frequency signals. The separate RF trials used 145.300~MHz on a local bench. DRTV availability on an ionospheric path remains unmeasured.
+
+A controlled comparison could replay both waveforms through channels 3 and 5 of \refn{1}, table B.1, with matched fading realisations and a sweep of carrier-to-noise ratio. For each run, the fraction of scheduled pictures presented on time, the longest freeze, the interval to the first correct picture after a fade and the fraction of programme audio recovered would quantify continuity. A subsequent field trial would record the route, frequency, UTC interval and received waveform alongside these measures.
 \end{document}
