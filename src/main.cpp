@@ -74,7 +74,7 @@ void encode(drtv::Encoder& encoder, drtv::Mux& mux, std::uint64_t index,
 
 void stream(drtv::Profile p, drtv::Video v, bool live)
 {
-    if (!live && v.pictures > p.budget())
+    if (!live && p.format == drtv::Format::legacy_vvc && v.pictures > p.budget())
         throw std::invalid_argument("Too few slots for the requested picture count");
     drtv::Mux mux(p);
     drtv::Bytes input(v.input_bytes());
@@ -139,8 +139,15 @@ void stream(drtv::Profile p, drtv::Video v, bool live)
 
 int main(int argc, char** argv)
 {
+    // With no explicit codec, retain byte compatibility with the reference vectors.
+    std::string codec = "vvc-legacy";
+    if (argc > 2 && std::string(argv[1]) == "--codec") {
+        codec = argv[2];
+        argc -= 2;
+        argv += 2;
+    }
     if ((argc != 7 && argc != 8) || (std::string(argv[1]) != "--file" && std::string(argv[1]) != "--live")) {
-        std::cerr << "Usage: drtv-encode --file|--live e|e4|a|b WIDTH HEIGHT 8|10|12.5|15|25|30 QP [SAR_W:SAR_H]"
+        std::cerr << "Usage: drtv-encode [--codec hevc|vvc|vvc-legacy] --file|--live e|e4|a|b WIDTH HEIGHT 8|10|12.5|15|25|30 QP [SAR_W:SAR_H]"
                      " < input.yuv > video.pkt\n";
         return 2;
     }
@@ -158,7 +165,12 @@ int main(int argc, char** argv)
             if (colon == std::string::npos) throw std::invalid_argument("Expected SAR_W:SAR_H");
             sar = {unsigned(number(ratio.substr(0,colon))), unsigned(number(ratio.substr(colon+1)))};
         }
-        stream(profile(argv[2]), {unsigned(number(argv[3])), unsigned(number(argv[4])),
+        auto p = profile(argv[2]);
+        if (codec == "hevc") p.format = drtv::Format::hevc;
+        else if (codec == "vvc") p.format = drtv::Format::vvc;
+        else if (codec != "vvc-legacy") throw std::invalid_argument("Unknown video codec");
+        if (p.format != drtv::Format::legacy_vvc && p.frame_ticks == 36000) p.guard_frames = 0;
+        stream(p, {unsigned(number(argv[3])), unsigned(number(argv[4])),
                                   pictures, number(argv[6]), 4, sar}, std::string(argv[1]) == "--live");
     } catch (const std::exception& e) {
         std::cerr << "drtv-encode: " << e.what() << '\n';

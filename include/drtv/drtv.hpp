@@ -13,10 +13,15 @@ using Sequence = std::vector<Bytes>; // One closed two-second sequence, in displ
 constexpr unsigned packet_bytes = 124;
 constexpr unsigned sequence_ticks = 180000;
 
+// Keep the original per-picture syntax for existing applications and vectors.
+enum class Format { legacy_vvc, vvc, hevc };
+bool hevc_available();
+
 struct Profile {
     unsigned frame_ticks;       // 9000 in E, 36000 in A and B
     unsigned slots;             // Dedicated 124-byte packets per logical frame
     unsigned guard_frames;
+    Format format = Format::legacy_vvc;
     void validate() const;
     unsigned frames() const { return sequence_ticks / frame_ticks; }
     unsigned budget() const { return (frames() - guard_frames) * slots; }

@@ -47,10 +47,11 @@ void idle(std::uint8_t* out, unsigned ci)
     packet(out, ci, &zero, 1, true, true);
 }
 
-Bytes pack(Profile p, std::uint64_t index, const Sequence& units)
+Bytes pack(Profile p, std::uint64_t index, const Sequence& units, unsigned pictures)
 {
     const unsigned total = p.frames() * p.slots;
     const unsigned initial = unsigned(index & 7) * total;
+    const bool compact = p.format != Format::legacy_vvc;
     const unsigned step = sequence_ticks / units.size();
     Bytes result(total * packet_bytes);
     unsigned slot = 0;
@@ -61,9 +62,10 @@ Bytes pack(Profile p, std::uint64_t index, const Sequence& units)
         const auto crc = crc32(0, au.data(), static_cast<uInt>(au.size()));
         for (unsigned off = 0; off < au.size(); off += fragment) {
             std::uint8_t du[header + fragment];
-            du[0] = i == 0 ? 0x13 : 0x10;
+            du[0] = compact ? (p.format == Format::hevc ? 0x2b : 0x23)
+                            : (i == 0 ? 0x13 : 0x10);
             du[1] = std::uint8_t(index + 1);
-            put(du + 2, i, 2);
+            put(du + 2, compact ? pictures : i, 2);
             put(du + 4, delta, 4);
             put(du + 8, unsigned(au.size()), 2);
             put(du + 10, off, 2);
@@ -87,7 +89,8 @@ Bytes pack(Profile p, std::uint64_t index, const Sequence& units)
 void Profile::validate() const
 {
     if ((frame_ticks != 9000 && frame_ticks != 36000) || !slots || slots > 255 ||
-        guard_frames >= frames())
+        guard_frames >= frames() || (format != Format::legacy_vvc &&
+        format != Format::hevc && format != Format::vvc))
         throw std::invalid_argument("Invalid DRM frame allocation");
 }
 
@@ -108,14 +111,26 @@ Admission Mux::submit(std::uint64_t index, const Sequence& units)
 {
     if (!std::binary_search(picture_counts.begin(), picture_counts.end(), units.size()))
         throw std::invalid_argument("Expected a complete two-second sequence");
-    unsigned slots = 0;
+    unsigned slots = 0, bytes = 2 * units.size();
     for (const auto& au : units) {
         if (au.empty()) throw std::invalid_argument("Empty access unit");
         if (au.size() > 65535) return Admission::oversized;
         slots += slots_for(au.size());
+        bytes += au.size();
     }
-    if (slots > profile_.budget()) return Admission::oversized;
-    auto packed = pack(profile_, index, units);
+    const bool compact = profile_.format != Format::legacy_vvc;
+    Sequence group;
+    if (compact) {
+        if (bytes > 65535 || slots_for(bytes) > profile_.budget()) return Admission::oversized;
+        // A single directory and CRC cover the entire closed sequence.
+        auto& payload = group.emplace_back(2 * units.size());
+        payload.reserve(bytes);
+        for (unsigned i = 0; i < units.size(); ++i) {
+            put(payload.data() + 2*i, units[i].size(), 2);
+            payload.insert(payload.end(), units[i].begin(), units[i].end());
+        }
+    } else if (slots > profile_.budget()) return Admission::oversized;
+    auto packed = pack(profile_, index, compact ? group : units, units.size());
     std::lock_guard<std::mutex> lock(mutex_);
     const auto first = frame_ / profile_.frames() + (frame_ % profile_.frames() != 0);
     if (index < first) return Admission::late;

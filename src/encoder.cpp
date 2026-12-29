@@ -8,13 +8,20 @@
 #include <stdexcept>
 
 namespace drtv {
+#ifdef DRTV_HEVC
+void compress_hevc(Video, const std::uint8_t*, Result&);
+#else
+bool hevc_available() { return false; }
+#endif
 namespace {
 void free_frame(vvencYUVBuffer* p) { vvenc_YUVBuffer_free(p, true); }
 void free_au(vvencAccessUnit* p) { vvenc_accessUnit_free(p, true); }
 
-void compress(Video v, const std::uint8_t* source, unsigned budget, Result& output)
+void compress(Video v, const std::uint8_t* source, Profile profile, Result& output)
 {
     const auto pictures = output.pictures;
+    const bool compact = profile.format != Format::legacy_vvc;
+    std::size_t length = 2 * pictures;
     const auto qp = output.qp;
     vvenc_config c;
     if (vvenc_init_default(&c, v.width, v.height, pictures / 2, 0, qp, VVENC_FASTER))
@@ -97,11 +104,12 @@ void compress(Video v, const std::uint8_t* source, unsigned budget, Result& outp
         if (au->payloadUsedSize) {
             if (result.size() >= pictures || au->poc != result.size() || (result.empty() && !au->rap))
                 throw std::runtime_error("Expected an independent sequence in display order");
-            output.slots += slots_for(au->payloadUsedSize);
-            // Even the smallest remaining picture needs one packet. Stop
-            // as soon as this closed sequence cannot possibly be admitted.
-            const auto remaining = pictures - result.size() - 1;
-            if (au->payloadUsedSize > 65535 || output.slots + remaining > budget) {
+            length += au->payloadUsedSize;
+            output.slots = compact ? slots_for(length) : output.slots + slots_for(au->payloadUsedSize);
+            // Only version 1 needs a separate packet per remaining picture.
+            const auto remaining = compact ? 0u : pictures - result.size() - 1;
+            if (au->payloadUsedSize > 65535 || (compact && length > 65535) ||
+                output.slots + remaining > profile.budget()) {
                 result.clear();
                 return;
             }
@@ -133,6 +141,11 @@ Encoder::Encoder(Profile profile, Video input)
 {
     profile_.validate();
     input_.input_bytes();
+    if (profile.format == Format::hevc) {
+        if (!hevc_available()) throw std::invalid_argument("libx265 unavailable");
+        if (qp_ > 51) throw std::invalid_argument("HEVC QP must be 0 to 51");
+    }
+    if (profile.format != Format::legacy_vvc) return;
     if (profile_.budget() < picture_counts.front())
         throw std::invalid_argument("Insufficient slots at 8 fps");
     // Each AU consumes at least one packet, even at maximum QP.
@@ -147,7 +160,19 @@ Result Encoder::encode(const std::uint8_t* samples, std::size_t bytes)
     using Clock = std::chrono::steady_clock;
     const auto start = Clock::now();
     Result out{{}, 0, pictures_, qp_, 0.0};
-    compress(input_, samples, profile_.budget(), out);
+    const bool compact = profile_.format != Format::legacy_vvc;
+#ifdef DRTV_HEVC
+    if (profile_.format == Format::hevc)
+        compress_hevc(input_, samples, out);
+    else
+#endif
+        compress(input_, samples, profile_, out);
+    if (profile_.format == Format::hevc) {
+        std::size_t length = 2 * out.pictures;
+        for (const auto& unit : out.units) length += unit.size();
+        out.slots = slots_for(length);
+        if (length > 65535 || out.slots > profile_.budget()) out.units.clear();
+    }
     out.seconds = std::chrono::duration<double>(Clock::now() - start).count();
     const bool overflow = out.units.empty();
 
@@ -159,10 +184,10 @@ Result Encoder::encode(const std::uint8_t* samples, std::size_t bytes)
         const int change = overflow ? (out.slots * 4 > budget * 5 ? 5 : 3) : 1;
         if ((out.seconds > 1.8 || (overflow && qp_ >= 46)) && rate != picture_counts.begin())
             pictures_ = *std::prev(rate);
-        qp_ = std::min(63, qp_ + change);
+        qp_ = std::min(profile_.format == Format::hevc ? 51 : 63, qp_ + change);
     } else if (out.slots * 100 < budget * 78 && out.seconds < 1.5) {
         if (++spare_ >= 3) {
-            if (pictures_ < input_.pictures && *std::next(rate) <= budget)
+            if (pictures_ < input_.pictures && (compact || *std::next(rate) <= budget))
                 pictures_ = *std::next(rate);
             else qp_ = std::max(0, qp_ - 1);
             spare_ = 0;

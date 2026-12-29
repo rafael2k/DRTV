@@ -149,6 +149,28 @@ void programme()
     }
 }
 
+void compact()
+{
+    for (auto format : {Format::hevc, Format::vvc}) {
+        Profile p{36000,16,0,format};
+        Sequence units(20, Bytes(474, 1));
+        Mux mux(p);
+        check(mux.submit(0, units) == Admission::accepted, "Exact compact capacity");
+        units[0].push_back(0);
+        check(mux.submit(1, units) == Admission::oversized, "Reject one extra octet");
+        const auto first = mux.next();
+        const auto* du = first.packets.data()+1;
+        check(du[0] == (format==Format::hevc ? 0x2b : 0x23) && du[1]==1 &&
+              du[2]==0 && du[3]==20 && du[16]==1 && du[17]==218, "Compact directory");
+        if (format==Format::hevc && !hevc_available()) continue;
+        Video input{160,120,16,40,2};
+        Bytes samples(input.input_bytes(), 128);
+        auto r = Encoder(p,input).encode(samples.data(), samples.size());
+        check(r.units.size()==16 && r.slots<=80, "Compact encoding");
+        check(mux.submit(1,r.units)==Admission::accepted, "Submit compact encoding");
+    }
+}
+
 void encode()
 {
     Video v{192, 144, 16, 38, 2};
@@ -175,6 +197,7 @@ int main()
     try {
         transport();
         encode();
+        compact();
         programme();
         buffered();
     } catch (const std::exception& e) {

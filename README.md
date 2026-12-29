@@ -1,6 +1,11 @@
-# DRTV 001 V0.4.0 · Packet-mode video associated with a DRM audio service
+# DRTV · Packet-mode video associated with a DRM audio service
 
-DRTV carries H.266 video alongside a DRM audio service. Dream decodes the video and schedules each picture against the audio playback clock. The same packet format works with DRM+ (Mode E) and DRM30 at 20 kHz.
+DRTV carries H.265 or H.266 video alongside a DRM audio service. Dream decodes the video and schedules each picture against the audio playback clock. The same packet format works with DRM+ (Mode E) and DRM30 at 20 kHz.
+
+Dream uses 8-bit HEVC by default when x265 is available. The [compact
+transport](docs/compact.md) carries HEVC or VVC. Earlier VVC receivers and
+the published reference vectors use the original per-picture syntax.
+The linked report describes that earlier revision.
 
 ![Dream receiving the DRTV Sync service in DRM+ Mode E alongside the H.266 video viewer showing the A/V timing chart](docs/images/drtv-1.png)
 

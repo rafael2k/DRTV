@@ -1,7 +1,7 @@
 # libdrtv
 
 This C++17 library encodes a live video component for the DRTV profile. It
-links to VVenC and zlib. A producer supplies YUV pictures, and the multiplex
+links to VVenC, zlib and optionally libavcodec with 8-bit x265. A producer supplies YUV pictures, and the multiplex
 clock consumes one logical frame at a time. The output is a stream of
 124-byte DRM packets with packet identifier zero. The host supplies service
 signalling and a separately timed audio component.
@@ -9,17 +9,17 @@ signalling and a separately timed audio component.
 ## Build and install
 
 On Debian 13 (trixie) with the [Hermes repository](https://debian.hermes.radio/hermes/)
-configured, install the following build and test dependencies. Only the encoder
-is required for libdrtv. For Dream reception install `libvvdec-dev` on the
-receiver. The `vvenc` and `vvdec` packages provide the command-line tools
+configured, install the following build and test dependencies. Dream playback uses libavcodec for HEVC and
+`libvvdec-dev` for VVC. The `vvenc` and `vvdec` packages provide the command-line tools
 used in the experiments.
 
 ```sh
-sudo apt install build-essential cmake zlib1g-dev libvvenc-dev python3-numpy
+sudo apt install build-essential cmake zlib1g-dev libvvenc-dev pkg-config libavcodec-dev libavutil-dev python3-numpy
 ```
 
 On other systems use CMake 3.18 or newer, a C++17 compiler, zlib development
-files and the VVenC 1.x CMake package. Run from the repository root.
+files, VVenC 1.x, libavcodec 59 or later and libavutil. Use
+`-DDRTV_HEVC=OFF` for VVC-only builds. Run from the repository root.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
@@ -46,12 +46,31 @@ The default build creates a static library. With `-DBUILD_SHARED_LIBS=ON`
 and a private Linux installation prefix, add its library directory to
 `LD_LIBRARY_PATH` before running the installed executable.
 
+## Selecting the transport and codec
+
+Version 0.3.0 adds `Profile::format`. Rebuild consumers for `libdrtv.so.2`.
+The original profiles and the command-line tool retain the legacy VVC
+default for compatibility. Dream selects compact HEVC where
+`drtv::hevc_available()` reports an 8-bit libx265 encoder.
+
+```sh
+drtv-encode --codec hevc --file a 320 180 10 36 < input.yuv > video.pkt
+```
+
+Use `--codec vvc` for compact VVC and `--codec vvc-legacy` for version 1.
+For the [compact syntax](compact.md), select `drtv::Format::hevc` or
+`drtv::Format::vvc` as the fourth member of the profile. For example,
+`drtv::Profile{36000,16,0,drtv::Format::hevc}` uses all five Mode A
+logical frames. HEVC accepts initial QP 0 through 51 and VVC 0 through 63.
+The HEVC encoder uses 8-bit I420, zero lookahead and no B pictures.
+It uses the medium preset below 480 lines and veryfast at larger heights.
+
 ## Full-rate SD
 
-Version 0.2.0 adds 25 and 30 progressive pictures per second. The C++ layout
-of `Video` and `Mux` changed and the shared library now uses SONAME
-`libdrtv.so.1`. Rebuild applications using earlier headers. The packet header
-remains version 1. Receivers limited to 15 fps need an update for the new rates.
+Version 0.2.0 added 25 and 30 progressive pictures per second. The C++ layout
+of `Video` and `Mux` changed and that release used SONAME
+`libdrtv.so.1`. Rebuild applications using earlier headers. The original packet header
+remains available as version 1. Receivers limited to 15 fps need an update for the new rates.
 
 | Format | Pictures per two seconds | SAR for 4:3 | SAR for 16:9 | Ticks per picture |
 |---|---:|---:|---:|---:|
@@ -127,7 +146,7 @@ snapshot. It cannot consume a growing file as a live feed.
 ## Embedding in a multiplexer
 
 Add the libdrtv install prefix and any local VVenC prefix to `CMAKE_PREFIX_PATH`. Use
-`find_package(drtv 0.2 CONFIG REQUIRED)` and
+`find_package(drtv 0.3 CONFIG REQUIRED)` and
 `target_link_libraries(my_target PRIVATE drtv::drtv)`.
 The public header is [drtv/drtv.hpp](../include/drtv/drtv.hpp).
 
@@ -162,7 +181,7 @@ The default queue accepts the next two unstarted intervals. The optional
 second argument to `Mux` selects a depth of 2 to 32 intervals. A missing sequence
 produces a full interval of idle data units, with continuity advancing.
 Presentation timestamps remain anchored to the first packet of each access
-unit. The next complete interval begins with a fresh IDR and decoding epoch.
+unit in version 1 or of each closed sequence in version 2. The next complete interval begins with a fresh IDR and decoding epoch.
 Do not move packets to later frames without recomputing the offsets.
 
 Use the same clock to schedule audio. At the multiplex input, audio for the
@@ -173,16 +192,20 @@ logical-frame clock and call `next()` directly.
 
 ## Controller policy
 
-Each picture occupies at least one packet. The live encoder caps its initial
+In version 1 each picture occupies at least one packet. The live encoder caps its initial
 and recovered cadence at the highest supported rate that meets this minimum.
 For example, the 48-slot B allocation can carry at most 15 fps from the
 available rates, even with arbitrarily small pictures.
 
-The encoder starts a new VVenC instance per interval with picture reordering,
+The legacy encoder starts a new VVenC instance per interval with picture reordering,
 look-ahead, temporal filtering and perceptual QPA disabled. It counts the
 slots used by each encoded picture, including fragmentation and padding.
 If even one slot per remaining picture would exceed the allocation, encoding
 stops early. For a rejected sequence the slot count is a lower bound.
+
+Version 2 calculates admission once per complete sequence, including the
+directory, fragment headers and final packet padding. Both formats apply
+the following control policy to the next sequence.
 
 * Above 92% of the admitted budget or 1.8 s of processing, increase QP by one.
   On overflow increase it by three, or by five for a measured excess above 25%.
