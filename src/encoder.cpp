@@ -47,6 +47,15 @@ void compress(Video v, const std::uint8_t* source, unsigned budget, Result& outp
     c.m_GOPQPA = 0;
     c.m_numParallelGOPs = 0;
 
+    // Keep the full-rate SD configuration even when the controller temporarily
+    // drops pictures. Enabling expensive filters during overload slows recovery.
+    if (v.height >= 480 && v.pictures >= 50) {
+        c.m_internalBitDepth[0] = c.m_internalBitDepth[1] = 10;
+        c.m_alf = c.m_ccalf = false;
+        c.m_SearchRange = 32;
+        c.m_minSearchWindow = 16;
+    }
+
     // VVenC cannot reconfigure QP in place. Each interval starts at an IDR.
     std::unique_ptr<vvencEncoder, decltype(&vvenc_encoder_close)>
         enc(vvenc_encoder_create(), vvenc_encoder_close);

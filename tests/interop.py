@@ -55,6 +55,12 @@ if __name__ == '__main__':
         units = list(units_from_msc(raw, PROFILES['b']))
         assert units and units[0][:4] == (19, 2, 0, 360000), result.stderr
         sys.exit(0)
+    # Exercise both full-rate SD settings through the Mode E packetizer.
+    for height, fps, sar in [(480, 30, '32:27'), (576, 25, '16:15')]:
+        cmd = [binary, '--file', 'e', '720', str(height), str(fps), '43', sar]
+        source = bytes([128]) * (720 * height * 3 * fps)
+        raw = sp.run(cmd, input=source, stdout=sp.PIPE, check=True).stdout
+        verify(raw, PROFILES['e'], 1, 2 * fps)
     frame = bytes([128]) * (192*144*3//2)
     for mode, fps, n in [('e', '30', 60), ('e', '25', 50), ('e', '15', 30), ('e4', '12.5', 25), ('a', '10', 20), ('b', '8', 16)]:
         cmd = [binary, '--file', mode, '192', '144', fps, '41']

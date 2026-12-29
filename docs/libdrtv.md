@@ -58,6 +58,13 @@ remains version 1. Receivers limited to 15 fps need an update for the new rates.
 | 720×576 at 25 fps | 50 | 16:15 | 64:45 | 3600 |
 | 720×480 at 30 fps | 60 | 8:9 | 32:27 | 3000 |
 
+For 25 or 30 fps inputs with at least 480 lines, libdrtv uses the VVenC
+faster preset with 10-bit internal precision, adaptive loop filtering (ALF
+and CCALF) disabled, a motion search range of 32 and a minimum search
+window of 16. The input remains 8-bit I420. These settings follow the
+source format through temporary cadence reductions. Lower input rates and
+smaller rasters retain the original encoder settings.
+
 The final optional CLI argument is the sample aspect ratio (SAR). The default
 is 1:1. Set `Video::sar` in the C++ API. For example, encode two seconds of
 a 16:9 source at 480p30 with a 32:27 sample aspect ratio.
@@ -69,8 +76,11 @@ ffmpeg -v error -i vectors/sync.mkv -an -vf 'fps=30,scale=720:480' \
 ```
 
 This example converts the timing chart to the output cadence. For native
-motion use a progressive source at the target rate or higher. Check the
-[measured SD sequences](../results/sd.csv) before choosing a live profile.
+motion use a progressive source at the target rate or higher. The
+[SD measurements in the report](../results/sd.csv) used the original
+settings at commit `aeff7ae`. Run `tools/sd.sh` in a scratch directory with
+the absolute path to the static build directory to measure the current
+encoder on the target machine.
 
 ## Try a paced source
 

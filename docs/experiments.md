@@ -17,7 +17,9 @@ mkdir -p build/sd
 ```
 
 Compare `build/sd/sd.csv` with [the archived observations](../results/sd.csv).
-Timing is host dependent. Each row measures initialization, coding and
+The archived results and test vectors use commit `aeff7ae`, before the
+[full-rate SD tuning](libdrtv.md#full-rate-sd). Use that revision to
+reproduce the original bitstreams. Timing is host dependent. Each row measures initialization, coding and
 drain using a large counting allocation. The second stage submits the
 complete sequence to the standard 180-slot Mode E multiplexer. Rejected
 sequences leave empty packet files. The two QP 46 outputs for 576p25 and
