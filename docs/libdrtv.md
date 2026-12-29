@@ -8,16 +8,21 @@ signalling and a separately timed audio component.
 
 ## Build and install
 
-Run the commands below from the repository root. Use CMake 3.18 or newer, a C++17 compiler and zlib development files.
-The repository's build script installs the tested VVenC and VVdeC revisions.
-Only VVenC is linked by libdrtv. With a compatible VVenC 1.x CMake package
-already installed, the first build step is optional.
+On Debian 13 (trixie) with the [Hermes repository](https://debian.hermes.radio/hermes/)
+configured, install the following build and test dependencies. Only the encoder
+is required for libdrtv. For Dream reception install `libvvdec-dev` on the
+receiver. The `vvenc` and `vvdec` packages provide the command-line tools
+used in the experiments.
 
 ```sh
-bash scripts/build-vvc.sh "$PWD/vvc-local"
+sudo apt install build-essential cmake zlib1g-dev libvvenc-dev python3-numpy
+```
+
+On other systems use CMake 3.18 or newer, a C++17 compiler, zlib development
+files and the VVenC 1.x CMake package. Run from the repository root.
+
+```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_PREFIX_PATH="$PWD/vvc-local" \
-  -DCMAKE_INSTALL_RPATH="$PWD/vvc-local/lib" \
   -DCMAKE_INSTALL_PREFIX="$PWD/build/local"
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure
@@ -28,6 +33,14 @@ The C++ test covers boundary sizes, admission, continuity and recovery. On
 Unix with Python 3 and NumPy, CTest also compares all four allocations against
 the Python packetizer and runs a paced overload test. The latter requires
 enough CPU time to encode a low-complexity 192 × 144 sequence in two seconds.
+
+### Pinned source builds
+
+For reproducible upstream snapshots, run
+`bash scripts/build-vvc.sh "$PWD/vvc-local"` first. Use a fresh build directory
+and add `-DCMAKE_PREFIX_PATH="$PWD/vvc-local"` and
+`-DCMAKE_INSTALL_RPATH="$PWD/vvc-local/lib"` to the CMake configure command.
+The script installs both codecs under the chosen prefix.
 
 ## Try a paced source
 
@@ -73,7 +86,7 @@ snapshot. It cannot consume a growing file as a live feed.
 
 ## Embedding in a multiplexer
 
-With both install prefixes on CMAKE_PREFIX_PATH, use
+Add the libdrtv install prefix and any local VVenC prefix to `CMAKE_PREFIX_PATH`. Use
 `find_package(drtv 0.1 CONFIG REQUIRED)` and
 `target_link_libraries(my_target PRIVATE drtv::drtv)`.
 The public header is [drtv/drtv.hpp](../include/drtv/drtv.hpp).

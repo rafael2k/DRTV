@@ -10,7 +10,7 @@ DRTV carries H.266 video alongside a DRM audio service. Dream decodes the video 
 
 ## Getting started
 
-- [Build libdrtv and run the encoder](docs/libdrtv.md#build-and-install) with the [pinned VVC codecs](scripts/build-vvc.sh).
+- [Build libdrtv and run the encoder](docs/libdrtv.md#build-and-install) with the Hermes Debian packages or [pinned VVC codecs](scripts/build-vvc.sh).
 - [Transmit live audio and video](docs/libdrtv.md#live-audio-and-video-in-wscs) from a camera, file or Icecast stream through [WSCS](https://github.com/Drm-tools/wscs/tree/drtv-live#live-drtv-audio-and-video).
 - [Replay a capture](docs/experiments.md#replay-the-included-mode-e-receiver-capture) or [check A/V synchronization](docs/experiments.md#synchronized-beep-and-picture-test) without radio hardware.
 - [Reproduce the codec and transport experiments](docs/experiments.md) from the technical report.
