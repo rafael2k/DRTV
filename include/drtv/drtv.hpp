@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#pragma once
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <mutex>
+#include <vector>
+
+namespace drtv {
+using Bytes = std::vector<std::uint8_t>;
+using Sequence = std::vector<Bytes>; // One closed two-second sequence, in display order.
+
+constexpr unsigned packet_bytes = 124;
+constexpr unsigned sequence_ticks = 180000;
+
+struct Profile {
+    unsigned frame_ticks;       // 9000 in E, 36000 in A and B
+    unsigned slots;             // Dedicated 124-byte packets per logical frame
+    unsigned guard_frames;
+    void validate() const;
+    unsigned frames() const { return sequence_ticks / frame_ticks; }
+    unsigned budget() const { return (frames() - guard_frames) * slots; }
+};
+
+inline constexpr Profile mode_e{9000, 10, 2};
+inline constexpr Profile mode_e_4qam{9000, 4, 2};
+inline constexpr Profile mode_a{36000, 16, 1};
+inline constexpr Profile mode_b{36000, 12, 1};
+
+struct Video {
+    unsigned width, height;
+    unsigned pictures; // Frames in two seconds: 16, 20, 25 or 30
+    int qp = 40;
+    int threads = 4;
+    std::size_t input_bytes() const;
+};
+
+struct Result {
+    Sequence units; // Empty if the sequence could not be admitted
+    unsigned slots; // Actual slots processed, a lower bound if rejected early
+    unsigned pictures;
+    int qp;
+    double seconds;
+};
+
+// The caller owns capture and scheduling. Use a single encoding worker.
+// Input is two seconds of contiguous 8-bit planar YUV 4:2:0.
+class Encoder {
+public:
+    Encoder(Profile profile, Video input);
+    Result encode(const std::uint8_t* samples, std::size_t bytes);
+private:
+    Profile profile_;
+    Video input_;
+    unsigned pictures_, spare_ = 0;
+    int qp_;
+};
+
+std::size_t slots_for(std::size_t bytes);
+
+enum class Admission { accepted, oversized, late, ahead, duplicate };
+
+struct LogicalFrame {
+    std::uint64_t number;
+    bool missing; // No complete sequence was ready at its first frame
+    Bytes packets;
+};
+
+// Submit from a worker. Call next() once per MSC logical frame, starting
+// with frame zero. No codec or source I/O runs on the multiplex thread.
+class Mux {
+public:
+    explicit Mux(Profile profile);
+    Admission submit(std::uint64_t index, const Sequence& units);
+    LogicalFrame next();
+private:
+    Profile profile_;
+    std::mutex mutex_;
+    std::uint64_t frame_ = 0;
+    std::array<Bytes, 2> pending_;
+    Bytes current_;
+};
+} // namespace drtv

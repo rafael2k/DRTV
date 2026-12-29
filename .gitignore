@@ -10,3 +10,4 @@ check/
 *.snm
 *.toc
 *.out
+/build/

@@ -4,7 +4,9 @@ See the [seven-slide presentation](presentation.pdf) for a short introduction, o
 
 The [technical specification](report.pdf) defines service signalling, data unit syntax, packet allocation, programme timing and receiver behaviour in clauses 4 to 8. Annex A specifies the H.266 profile. Informative annexes B to F cover DMB and application timing, codec evaluation, random access, RF experiments and reproducibility. This independent project draft has no assigned application identifier.
 
-The scripts are offline experiments. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The original Mode E demo (`demo.sh`) uses native silence. The timing experiment (`av.sh`) uses the audio track from the supplied video. The DRM30 demo uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.
+[libdrtv](LIBDRTV.md) provides the C++17 video encoder, packet scheduler and a paced command-line sender. It accepts raw video from FFmpeg and adapts VVenC quantization and frame rate to a fixed DRM packet allocation.
+
+The original reference scripts run offline. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The original Mode E demo (`demo.sh`) uses native silence. The timing experiment (`av.sh`) uses the audio track from the supplied video. The DRM30 demo uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.
 
 ## Integrated Dream receiver
 

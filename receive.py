@@ -80,7 +80,7 @@ def receive(path, count, name='e'):
                 require(flags==16 and seq==len(chunk) and epoch==current,'sequence')
                 if seq==1:
                     step = pts-begin
-                    require(step in (9000,7200,6000),'unsupported PTS cadence')
+                    require(step in (11250,9000,7200,6000),'unsupported PTS cadence')
                 require(pts==begin+seq*step,'presentation time')
             chunk.append(data)
             if seq and (seq+1)*step==180000:

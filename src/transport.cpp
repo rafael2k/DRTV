@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include <drtv/drtv.hpp>
+#include <algorithm>
+#include <stdexcept>
+#include <zlib.h>
+
+namespace drtv {
+namespace {
+constexpr unsigned payload = 121, header = 16, fragment = 8 * payload - header;
+
+void put(std::uint8_t* p, std::uint32_t value, unsigned n)
+{
+    while (n) {
+        p[--n] = std::uint8_t(value);
+        value >>= 8;
+    }
+}
+
+std::uint16_t crc16(const std::uint8_t* data, unsigned n)
+{
+    std::uint16_t reg = 0xffff;
+    while (n--) {
+        reg ^= unsigned(*data++) << 8;
+        for (int i = 0; i < 8; ++i)
+            reg = std::uint16_t((reg << 1) ^ ((reg & 0x8000) ? 0x1021 : 0));
+    }
+    return reg ^ 0xffff;
+}
+
+// All packets, including idle DUs, advance the same continuity counter.
+void packet(std::uint8_t* out, unsigned ci, const std::uint8_t* data,
+            unsigned size, bool first, bool last)
+{
+    const bool pad = size < payload;
+    out[0] = (first ? 128 : 0) | (last ? 64 : 0) | (pad ? 8 : 0) | (ci & 7);
+    if (pad) {
+        out[1] = std::uint8_t(size);
+        std::fill(out + 2 + size, out + packet_bytes - 2, 0);
+    }
+    std::copy_n(data, size, out + 1 + pad);
+    put(out + packet_bytes - 2, crc16(out, packet_bytes - 2), 2);
+}
+
+void idle(std::uint8_t* out, unsigned ci)
+{
+    constexpr std::uint8_t zero = 0;
+    packet(out, ci, &zero, 1, true, true);
+}
+
+Bytes pack(Profile p, std::uint64_t index, const Sequence& units)
+{
+    const unsigned total = p.frames() * p.slots;
+    const unsigned initial = unsigned(index & 7) * total;
+    const unsigned step = sequence_ticks / units.size();
+    Bytes result(total * packet_bytes);
+    unsigned slot = 0;
+    for (unsigned i = 0; i < units.size(); ++i) {
+        const auto& au = units[i];
+        // The first packet anchors all fragments, even across frame boundaries.
+        const unsigned delta = sequence_ticks + i * step - (slot / p.slots) * p.frame_ticks;
+        const auto crc = crc32(0, au.data(), static_cast<uInt>(au.size()));
+        for (unsigned off = 0; off < au.size(); off += fragment) {
+            std::uint8_t du[header + fragment];
+            du[0] = i == 0 ? 0x13 : 0x10;
+            du[1] = std::uint8_t(index + 1);
+            put(du + 2, i, 2);
+            put(du + 4, delta, 4);
+            put(du + 8, unsigned(au.size()), 2);
+            put(du + 10, off, 2);
+            put(du + 12, crc, 4);
+            const unsigned n = std::min(fragment, unsigned(au.size()) - off);
+            std::copy_n(au.data() + off, n, du + header);
+            for (unsigned j = 0; j < header + n; j += payload) {
+                const unsigned count = std::min(payload, header + n - j);
+                packet(result.data() + slot * packet_bytes, initial + slot,
+                       du + j, count, j == 0, j + count == header + n);
+                ++slot;
+            }
+        }
+    }
+    for (; slot < total; ++slot)
+        idle(result.data() + slot * packet_bytes, initial + slot);
+    return result;
+}
+} // namespace
+
+void Profile::validate() const
+{
+    if ((frame_ticks != 9000 && frame_ticks != 36000) || !slots || slots > 255 ||
+        guard_frames >= frames())
+        throw std::invalid_argument("Invalid DRM frame allocation");
+}
+
+std::size_t slots_for(std::size_t bytes)
+{
+    const auto remainder = bytes % fragment;
+    return 8 * (bytes / fragment) + (remainder ? (remainder + header + payload - 1) / payload : 0);
+}
+
+Mux::Mux(Profile profile) : profile_(profile) { profile_.validate(); }
+
+Admission Mux::submit(std::uint64_t index, const Sequence& units)
+{
+    if (units.size() != 16 && units.size() != 20 && units.size() != 25 && units.size() != 30)
+        throw std::invalid_argument("Expected a complete two-second sequence");
+    unsigned slots = 0;
+    for (const auto& au : units) {
+        if (au.empty()) throw std::invalid_argument("Empty access unit");
+        if (au.size() > 65535) return Admission::oversized;
+        slots += slots_for(au.size());
+    }
+    if (slots > profile_.budget()) return Admission::oversized;
+    auto packed = pack(profile_, index, units);
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto first = frame_ / profile_.frames() + (frame_ % profile_.frames() != 0);
+    if (index < first) return Admission::late;
+    if (index - first >= pending_.size()) return Admission::ahead;
+    auto& dest = pending_[index % pending_.size()];
+    if (!dest.empty()) return Admission::duplicate;
+    dest.swap(packed);
+    return Admission::accepted;
+}
+
+LogicalFrame Mux::next()
+{
+    const unsigned size = profile_.slots * packet_bytes;
+    LogicalFrame out{0, false, Bytes(size)};
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        out.number = frame_++;
+        const auto group = out.number / profile_.frames();
+        const auto offset = out.number % profile_.frames();
+        if (!offset) {
+            current_.clear();
+            current_.swap(pending_[group % pending_.size()]);
+        }
+        out.missing = current_.empty();
+        if (!out.missing)
+            std::copy_n(current_.data() + offset * size, size, out.packets.data());
+    }
+    if (out.missing) {
+        for (unsigned i = 0; i < profile_.slots; ++i)
+            idle(out.packets.data() + i * packet_bytes, unsigned(out.number * profile_.slots + i));
+    }
+    return out;
+}
+} // namespace drtv
