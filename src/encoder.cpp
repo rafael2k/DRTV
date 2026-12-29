@@ -9,8 +9,6 @@
 
 namespace drtv {
 namespace {
-constexpr std::array<unsigned,4> rates{16, 20, 25, 30};
-
 void free_frame(vvencYUVBuffer* p) { vvenc_YUVBuffer_free(p, true); }
 void free_au(vvencAccessUnit* p) { vvenc_accessUnit_free(p, true); }
 
@@ -28,7 +26,15 @@ void compress(Video v, const std::uint8_t* source, unsigned budget, Result& outp
     c.m_numThreads = v.threads;
     c.m_verbosity = VVENC_SILENT;
     c.m_GOPSize = 8;
-    c.m_IntraPeriod = 32;
+    // One random access point per sequence, including 50/60-picture input.
+    c.m_IntraPeriod = pictures > 32 ? 64 : 32;
+    if (v.sar.width != v.sar.height) {
+        c.m_vuiParametersPresent = 1;
+        c.m_aspectRatioInfoPresent = true;
+        c.m_aspectRatioIdc = 255;
+        c.m_sarWidth = int(v.sar.width);
+        c.m_sarHeight = int(v.sar.height);
+    }
     c.m_picReordering = false;
     c.m_poc0idr = true;
     c.m_DecodingRefreshType = VVENC_DRT_NONE;
@@ -97,10 +103,17 @@ void compress(Video v, const std::uint8_t* source, unsigned budget, Result& outp
 }
 } // namespace
 
+void SampleAspect::validate() const
+{
+    if (!width || !height || width > 65535 || height > 65535)
+        throw std::invalid_argument("Invalid sample aspect ratio");
+}
+
 std::size_t Video::input_bytes() const
 {
+    sar.validate();
     if (width < 64 || height < 64 || width > 960 || height > 576 || (width | height) & 1 ||
-        std::find(rates.begin(), rates.end(), pictures) == rates.end() ||
+        std::find(picture_counts.begin(), picture_counts.end(), pictures) == picture_counts.end() ||
         qp < 0 || qp > 63 || threads < 1 || threads > 64)
         throw std::invalid_argument("Invalid DRTV input dimensions, cadence, QP or thread count");
     return width * height * 3 / 2 * pictures;
@@ -111,7 +124,11 @@ Encoder::Encoder(Profile profile, Video input)
 {
     profile_.validate();
     input_.input_bytes();
-    if (profile_.budget() < 16) throw std::invalid_argument("Insufficient slots at 8 fps");
+    if (profile_.budget() < picture_counts.front())
+        throw std::invalid_argument("Insufficient slots at 8 fps");
+    // Each AU consumes at least one packet, even at maximum QP.
+    pictures_ = *std::prev(std::upper_bound(picture_counts.begin(), picture_counts.end(),
+                                           std::min(pictures_, profile_.budget())));
 }
 
 Result Encoder::encode(const std::uint8_t* samples, std::size_t bytes)
@@ -127,16 +144,17 @@ Result Encoder::encode(const std::uint8_t* samples, std::size_t bytes)
 
     // Only the next sequence is adjusted. Never retry a live interval.
     const auto budget = profile_.budget();
-    const auto rate = std::find(rates.begin(), rates.end(), pictures_);
+    const auto rate = std::find(picture_counts.begin(), picture_counts.end(), pictures_);
     if (overflow || out.seconds > 1.8 || out.slots * 100 > budget * 92) {
         spare_ = 0;
         const int change = overflow ? (out.slots * 4 > budget * 5 ? 5 : 3) : 1;
-        if ((out.seconds > 1.8 || (overflow && qp_ >= 46)) && rate != rates.begin())
+        if ((out.seconds > 1.8 || (overflow && qp_ >= 46)) && rate != picture_counts.begin())
             pictures_ = *std::prev(rate);
         qp_ = std::min(63, qp_ + change);
     } else if (out.slots * 100 < budget * 78 && out.seconds < 1.5) {
         if (++spare_ >= 3) {
-            if (pictures_ < input_.pictures) pictures_ = *std::next(rate);
+            if (pictures_ < input_.pictures && *std::next(rate) <= budget)
+                pictures_ = *std::next(rate);
             else qp_ = std::max(0, qp_ - 1);
             spare_ = 0;
         }

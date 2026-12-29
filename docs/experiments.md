@@ -4,6 +4,37 @@ Run these commands from the repository root unless a step specifies a scratch di
 
 The original reference scripts run offline. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The [Mode E demo](../examples/demo.sh) uses native silence. The [timing experiment](../examples/av.sh) uses the audio track from the supplied video. The [DRM30 demo](../examples/demo30.sh) uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.
 
+## Progressive SD measurements
+
+Use a Release static build of libdrtv 0.2.0 and run from the DRTV root.
+The script generates moving FFmpeg test patterns and measures complete
+two-second encodes at QP 38 and 46. Run it in an empty scratch directory.
+
+```bash
+study="$PWD"
+mkdir -p build/sd
+(cd build/sd && bash "$study/tools/sd.sh" "$study/build")
+```
+
+Compare `build/sd/sd.csv` with [the archived observations](../results/sd.csv).
+Timing is host dependent. Each row measures initialization, coding and
+drain using a large counting allocation. The second stage submits the
+complete sequence to the standard 180-slot Mode E multiplexer. Rejected
+sequences leave empty packet files. The two QP 46 outputs for 576p25 and
+480p30 are [the SD test vectors](../vectors/) for Dream's `video_sd` test.
+The native viewer checks SAR from H.266 VUI. The Python preview uses the
+sample raster and does not apply anamorphic display correction.
+
+### Buffering trials
+
+Run `python3 tests/drtv-live.py "$DREAM" --sd` from the WSCS tree for the
+capture interruption in clause C.6. For the separate encoder interruption
+trial, the temporary test build slept for three seconds immediately before
+the first call to `compress` in `Encoder::encode`, after starting its timer.
+The capture process ran continuously. The test recorded WSCS counters at
+two-second intervals and checked the four transmitted sequence starts
+and decoded PCM onset. The pause is absent from the distributed library.
+
 ## DRM30 at 20 kHz
 
 See annexes C and E for the multiplexes and RF spectrum and clause B.4 for the relation to the proposed Ginga application clock. These profiles use H.266 and 336×188 at 10 fps in DRM robustness modes A and B. The application payload and 90 kHz clock are shared with DRM+. The DRM30 receiver derives timestamps using the 400 ms multiplex frame and accepts the first intact four-second cycle. It expects two 20-picture sequences and the exact lab SDC template.

@@ -97,11 +97,16 @@ std::size_t slots_for(std::size_t bytes)
     return 8 * (bytes / fragment) + (remainder ? (remainder + header + payload - 1) / payload : 0);
 }
 
-Mux::Mux(Profile profile) : profile_(profile) { profile_.validate(); }
+Mux::Mux(Profile profile, unsigned depth) : profile_(profile)
+{
+    profile_.validate();
+    if (depth < 2 || depth > 32) throw std::invalid_argument("Invalid mux buffer depth");
+    pending_.resize(depth);
+}
 
 Admission Mux::submit(std::uint64_t index, const Sequence& units)
 {
-    if (units.size() != 16 && units.size() != 20 && units.size() != 25 && units.size() != 30)
+    if (!std::binary_search(picture_counts.begin(), picture_counts.end(), units.size()))
         throw std::invalid_argument("Expected a complete two-second sequence");
     unsigned slots = 0;
     for (const auto& au : units) {

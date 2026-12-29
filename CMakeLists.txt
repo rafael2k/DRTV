@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(drtv VERSION 0.1.1 LANGUAGES CXX)
+project(drtv VERSION 0.2.0 LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 find_package(Threads REQUIRED)
@@ -13,7 +13,7 @@ target_include_directories(drtv PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_link_libraries(drtv PRIVATE vvenc::vvenc ZLIB::ZLIB Threads::Threads)
-set_target_properties(drtv PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION 0)
+set_target_properties(drtv PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION 1)
 
 add_executable(drtv-encode src/main.cpp)
 target_link_libraries(drtv-encode PRIVATE drtv Threads::Threads)

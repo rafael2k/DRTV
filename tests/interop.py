@@ -12,7 +12,7 @@ from receive import units_from_msc
 from transport import H, DU_MAX, IDLE, append_du
 
 
-def verify(raw, profile, count):
+def verify(raw, profile, count, pictures):
     groups = []
     for flags, epoch, seq, pts, data in units_from_msc(raw, profile):
         if not seq:
@@ -21,7 +21,7 @@ def verify(raw, profile, count):
     assert len(groups) == count
     packets = []
     for index, group in enumerate(groups):
-        assert len(group) in (16, 20, 25, 30)
+        assert len(group) == pictures
         step = 180000 // len(group)
         for i, (pts, data) in enumerate(group):
             assert pts == (index+1)*180000 + i*step
@@ -56,8 +56,8 @@ if __name__ == '__main__':
         assert units and units[0][:4] == (19, 2, 0, 360000), result.stderr
         sys.exit(0)
     frame = bytes([128]) * (192*144*3//2)
-    for mode, fps, n in [('e', '15', 30), ('e4', '12.5', 25), ('a', '10', 20), ('b', '8', 16)]:
+    for mode, fps, n in [('e', '30', 60), ('e', '25', 50), ('e', '15', 30), ('e4', '12.5', 25), ('a', '10', 20), ('b', '8', 16)]:
         cmd = [binary, '--file', mode, '192', '144', fps, '41']
         raw = sp.run(cmd, input=frame*(2*n), stdout=sp.PIPE, check=True).stdout
-        verify(raw, PROFILES[mode], 2)
+        verify(raw, PROFILES[mode], 2, n)
         assert sp.run(cmd, input=frame, capture_output=True).returncode != 0

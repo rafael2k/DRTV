@@ -27,11 +27,20 @@ inline constexpr Profile mode_e_4qam{9000, 4, 2};
 inline constexpr Profile mode_a{36000, 16, 1};
 inline constexpr Profile mode_b{36000, 12, 1};
 
+// Number of progressive pictures in each two-second closed sequence.
+inline constexpr std::array<unsigned,6> picture_counts{16, 20, 25, 30, 50, 60};
+
+struct SampleAspect {
+    unsigned width = 1, height = 1;
+    void validate() const;
+};
+
 struct Video {
     unsigned width, height;
-    unsigned pictures; // Frames in two seconds: 16, 20, 25 or 30
+    unsigned pictures; // One of picture_counts
     int qp = 40;
     int threads = 4;
+    SampleAspect sar{};
     std::size_t input_bytes() const;
 };
 
@@ -70,14 +79,15 @@ struct LogicalFrame {
 // with frame zero. No codec or source I/O runs on the multiplex thread.
 class Mux {
 public:
-    explicit Mux(Profile profile);
+    // Number of unstarted two-second intervals retained in the ring.
+    explicit Mux(Profile profile, unsigned depth = 2);
     Admission submit(std::uint64_t index, const Sequence& units);
     LogicalFrame next();
 private:
     Profile profile_;
     std::mutex mutex_;
     std::uint64_t frame_ = 0;
-    std::array<Bytes, 2> pending_;
+    std::vector<Bytes> pending_;
     Bytes current_;
 };
 } // namespace drtv

@@ -1,4 +1,4 @@
-# DRTV 001 V0.3.0 · Packet-mode video associated with a DRM audio service
+# DRTV 001 V0.4.0 · Packet-mode video associated with a DRM audio service
 
 DRTV carries H.266 video alongside a DRM audio service. Dream decodes the video and schedules each picture against the audio playback clock. The same packet format works with DRM+ (Mode E) and DRM30 at 20 kHz.
 
@@ -16,6 +16,19 @@ DRTV carries H.266 video alongside a DRM audio service. Dream decodes the video 
 - [Reproduce the codec and transport experiments](docs/experiments.md) from the technical report.
 
 DRTV 001 is an independent draft. The application marker `0xffff` is reserved for laboratory use and has no production assignment.
+
+## Full-rate SD
+
+DRTV 001 V0.4.0 adds progressive **576p25** and **480p30**, with 4:3 and
+16:9 display support. The [SD measurements](results/sd.csv) cover the packet
+demand and encoding time of moving patterns. The reference PC could deliver
+the full-rate clips from files. Live operation requires enough processing
+capacity to sustain the selected rate.
+
+[libdrtv 0.2.0](docs/libdrtv.md#full-rate-sd) adds an adjustable transmitter
+buffer for WSCS. Rebuild downstream C++ applications against this version.
+The [loopback instructions](https://github.com/Drm-tools/wscs/tree/drtv-live#live-drtv-audio-and-video)
+include a capture stall test.
 
 ## Integrated Dream receiver
 

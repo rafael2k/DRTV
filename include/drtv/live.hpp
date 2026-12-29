@@ -24,7 +24,9 @@ struct LiveStats {
 // once per logical frame. No source or encoder work runs on that thread.
 class Live {
 public:
-    Live(Profile, Video, unsigned channels, unsigned encoder_delay_samples);
+    // Extra transmitter buffering, in even seconds from zero through 60.
+    Live(Profile, Video, unsigned channels, unsigned encoder_delay_samples,
+         unsigned buffer_seconds = 0);
     ~Live();
     // False means backpressure. Retry that packet after the clock advances.
     // Positions refer to picture and sample-frame indices, respectively.

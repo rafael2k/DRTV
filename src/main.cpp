@@ -74,17 +74,22 @@ void encode(drtv::Encoder& encoder, drtv::Mux& mux, std::uint64_t index,
 
 void stream(drtv::Profile p, drtv::Video v, bool live)
 {
-    drtv::Encoder encoder(p, v);
+    if (!live && v.pictures > p.budget())
+        throw std::invalid_argument("Too few slots for the requested picture count");
     drtv::Mux mux(p);
     drtv::Bytes input(v.input_bytes());
     if (!live) {
         for (std::uint64_t i = 0; read_block(input, live); ++i) {
+            // File encoding has no CPU deadline. Keep the requested cadence
+            // and QP across independent intervals even on a slow host.
+            drtv::Encoder encoder(p,v);
             encode(encoder, mux, i, input, false);
             for (unsigned j = 0; j < p.frames(); ++j) output(mux.next());
         }
         return;
     }
 
+    drtv::Encoder encoder(p,v);
     // One capture buffer and at most one encoding job. Start the multiplex
     // clock four seconds after the first input byte, independent of encoder I/O.
     if (std::cin.peek() == EOF) return;
@@ -134,8 +139,8 @@ void stream(drtv::Profile p, drtv::Video v, bool live)
 
 int main(int argc, char** argv)
 {
-    if (argc != 7 || (std::string(argv[1]) != "--file" && std::string(argv[1]) != "--live")) {
-        std::cerr << "Usage: drtv-encode --file|--live e|e4|a|b WIDTH HEIGHT 8|10|12.5|15 QP"
+    if ((argc != 7 && argc != 8) || (std::string(argv[1]) != "--file" && std::string(argv[1]) != "--live")) {
+        std::cerr << "Usage: drtv-encode --file|--live e|e4|a|b WIDTH HEIGHT 8|10|12.5|15|25|30 QP [SAR_W:SAR_H]"
                      " < input.yuv > video.pkt\n";
         return 2;
     }
@@ -146,8 +151,15 @@ int main(int argc, char** argv)
     std::cin.tie(nullptr);
     try {
         const unsigned pictures = std::string(argv[5]) == "12.5" ? 25u : 2u * number(argv[5]);
+        drtv::SampleAspect sar;
+        if (argc == 8) {
+            const std::string ratio(argv[7]);
+            const auto colon = ratio.find(':');
+            if (colon == std::string::npos) throw std::invalid_argument("Expected SAR_W:SAR_H");
+            sar = {unsigned(number(ratio.substr(0,colon))), unsigned(number(ratio.substr(colon+1)))};
+        }
         stream(profile(argv[2]), {unsigned(number(argv[3])), unsigned(number(argv[4])),
-                                  pictures, number(argv[6])}, std::string(argv[1]) == "--live");
+                                  pictures, number(argv[6]), 4, sar}, std::string(argv[1]) == "--live");
     } catch (const std::exception& e) {
         std::cerr << "drtv-encode: " << e.what() << '\n';
         return 1;

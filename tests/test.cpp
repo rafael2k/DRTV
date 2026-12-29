@@ -26,6 +26,8 @@ void transport()
     check(slots_for(0) == 0 && slots_for(105) == 1 && slots_for(106) == 2 &&
           slots_for(952) == 8 && slots_for(953) == 9 && slots_for(1904) == 16,
           "Fragment and padding boundary");
+    invalid([] { Mux m(mode_e, 1); });
+    invalid([] { Mux m(mode_e, 33); });
     invalid([] { Mux m({0, 4, 0}); });
     invalid([] { Mux m({9000, 0, 0}); });
     invalid([] { Mux m({36000, 12, 5}); });
@@ -57,6 +59,51 @@ void transport()
         }
         if (i == 0) check(mux.submit(2, full) == Admission::accepted, "Queue next after gap");
         if (i == 5) check(mux.submit(1, full) == Admission::late, "No partial late join");
+    }
+}
+
+void buffered()
+{
+    const Video v{192,144,16,38,2};
+    invalid([&] { Live l(mode_e,v,1,0,1); });
+    invalid([&] { Live l(mode_e,v,1,0,62); });
+    invalid([] { Video{720,576,50,38,4,{0,15}}.input_bytes(); });
+    invalid([] { Video{720,480,60,38,4,{32,65536}}.input_bytes(); });
+    check(Video{720,576,50,38,4,{16,15}}.input_bytes()==31104000,"576p25 input");
+    check(Video{720,480,60,38,4,{32,27}}.input_bytes()==31104000,"480p30 input");
+
+    // Fill a seven-interval ring and cycle it twice with 60 pictures per IDR.
+    Mux m(mode_e,7);
+    Sequence full(60,Bytes{1});
+    for (unsigned i=0;i<7;++i)
+        check(m.submit(i,full)==Admission::accepted,"preload mux");
+    check(m.submit(7,full)==Admission::ahead,"bounded mux");
+    for (unsigned i=0;i<14;++i) {
+        for (unsigned f=0;f<mode_e.frames();++f) {
+            const auto frame=m.next();
+            check(!frame.missing,"buffered interval missing");
+            if (!f) check(frame.packets[2]==0x13 && frame.packets[3]==i+1,"mux ring epoch");
+        }
+        check(m.submit(i+7,full)==Admission::accepted,"reuse mux slot");
+    }
+
+    // Present all audio samples exactly once, including across ring wrap.
+    for (const Profile p : {mode_e,mode_b}) {
+        Live l(p,v,1,0,10);
+        const unsigned step=96000/p.frames();
+        std::vector<std::int16_t> pcm(step);
+        std::uint64_t read=0;
+        for (unsigned i=0;i<20*p.frames();++i) {
+            for (unsigned j=0;j<step;++j) pcm[j]=1+(i*step+j)%31000;
+            check(l.audio(i*step,pcm.data(),step),"write PCM");
+            const auto f=l.next();
+            check(!f.missing_samples,"PCM buffer underflow");
+            for (const auto sample : f.pcm) {
+                check(sample==(read < 16*48000 ? 0 : 1+(read-16*48000)%31000),
+                      "PCM buffer order");
+                ++read;
+            }
+        }
     }
 }
 
@@ -129,6 +176,7 @@ int main()
         transport();
         encode();
         programme();
+        buffered();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

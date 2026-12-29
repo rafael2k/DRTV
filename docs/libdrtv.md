@@ -42,6 +42,36 @@ and add `-DCMAKE_PREFIX_PATH="$PWD/vvc-local"` and
 `-DCMAKE_INSTALL_RPATH="$PWD/vvc-local/lib"` to the CMake configure command.
 The script installs both codecs under the chosen prefix.
 
+The default build creates a static library. With `-DBUILD_SHARED_LIBS=ON`
+and a private Linux installation prefix, add its library directory to
+`LD_LIBRARY_PATH` before running the installed executable.
+
+## Full-rate SD
+
+Version 0.2.0 adds 25 and 30 progressive pictures per second. The C++ layout
+of `Video` and `Mux` changed and the shared library now uses SONAME
+`libdrtv.so.1`. Rebuild applications using earlier headers. The packet header
+remains version 1. Receivers limited to 15 fps need an update for the new rates.
+
+| Format | Pictures per two seconds | SAR for 4:3 | SAR for 16:9 | Ticks per picture |
+|---|---:|---:|---:|---:|
+| 720×576 at 25 fps | 50 | 16:15 | 64:45 | 3600 |
+| 720×480 at 30 fps | 60 | 8:9 | 32:27 | 3000 |
+
+The final optional CLI argument is the sample aspect ratio (SAR). The default
+is 1:1. Set `Video::sar` in the C++ API. For example, encode two seconds of
+a 16:9 source at 480p30 with a 32:27 sample aspect ratio.
+
+```sh
+ffmpeg -v error -i vectors/sync.mkv -an -vf 'fps=30,scale=720:480' \
+  -frames:v 60 -pix_fmt yuv420p -f rawvideo - |
+  build/drtv-encode --file e 720 480 30 46 32:27 > build/sd.pkt
+```
+
+This example converts the timing chart to the output cadence. For native
+motion use a progressive source at the target rate or higher. Check the
+[measured SD sequences](../results/sd.csv) before choosing a live profile.
+
 ## Try a paced source
 
 ```sh
@@ -52,7 +82,7 @@ ffmpeg -v error -re -stream_loop 2 -i vectors/sync.mkv -an \
 
 Diagnostics go to standard error. The input arguments are profile, width,
 height, frames per second and initial QP. Supply contiguous 8-bit planar
-YUV 4:2:0 at 8, 10, 12.5 or 15 frames/s. Width and height must be even,
+YUV 4:2:0 at 8, 10, 12.5, 15, 25 or 30 frames/s. Width and height must be even,
 at least 64 and at most 960 and 576 respectively.
 
 For a camera, replace the FFmpeg input with `-f v4l2 -i /dev/video0`.
@@ -79,7 +109,7 @@ source-to-programme delay is therefore six seconds before channel and
 receiver delays. An incomplete final interval is discarded. The output
 consumer must drain the pipe in real time.
 
-In `--file` mode, the CLI processes complete intervals without pacing
+In `--file` mode, the CLI keeps the specified rate and QP across intervals
 and fails on budget overflow or a short input block. For WSCS PacketFile
 use a completed file. The current PacketFile reader repeats a validated
 snapshot. It cannot consume a growing file as a live feed.
@@ -87,7 +117,7 @@ snapshot. It cannot consume a growing file as a live feed.
 ## Embedding in a multiplexer
 
 Add the libdrtv install prefix and any local VVenC prefix to `CMAKE_PREFIX_PATH`. Use
-`find_package(drtv 0.1 CONFIG REQUIRED)` and
+`find_package(drtv 0.2 CONFIG REQUIRED)` and
 `target_link_libraries(my_target PRIVATE drtv::drtv)`.
 The public header is [drtv/drtv.hpp](../include/drtv/drtv.hpp).
 
@@ -118,7 +148,8 @@ drtv::LogicalFrame consume()
 
 The host starts consumption after prebuffering. Keep the original interval
 index across omissions. Submit each sequence before its first logical frame.
-The queue accepts the next two unstarted intervals. A missing sequence
+The default queue accepts the next two unstarted intervals. The optional
+second argument to `Mux` selects a depth of 2 to 32 intervals. A missing sequence
 produces a full interval of idle data units, with continuity advancing.
 Presentation timestamps remain anchored to the first packet of each access
 unit. The next complete interval begins with a fresh IDR and decoding epoch.
@@ -131,6 +162,11 @@ separate from that offset. A native WSCS adapter should use its own
 logical-frame clock and call `next()` directly.
 
 ## Controller policy
+
+Each picture occupies at least one packet. The live encoder caps its initial
+and recovered cadence at the highest supported rate that meets this minimum.
+For example, the 48-slot B allocation can carry at most 15 fps from the
+available rates, even with arbitrarily small pictures.
 
 The encoder starts a new VVenC instance per interval with picture reordering,
 look-ahead, temporal filtering and perceptual QPA disabled. It counts the
@@ -154,7 +190,7 @@ count, slots, elapsed time and idle intervals when selecting a live format.
 
 ## Live audio and video in WSCS
 
-Version 0.1.1 adds [drtv::Live](../include/drtv/live.hpp). The
+Version 0.1.1 introduced [drtv::Live](../include/drtv/live.hpp). The
 [WSCS DRTV adapter](https://github.com/Drm-tools/wscs/tree/drtv-live)
 uses this API directly. It accepts a single FFmpeg NUT stream carrying
 timestamped I420 and signed 16-bit PCM, and sends MDI to Dream over UDP.
@@ -176,14 +212,24 @@ feed the entire block to the audio encoder. In Mode E that block spans
 two logical frames. The second call delivers video and the host emits
 the second half of the same encoded audio superframe. Pass the configured
 FDK encoder's `nDelayCore` in samples per channel to the constructor.
-The first four seconds carry idle video packets. The first picture is
-scheduled at six seconds, and PCM starts that many encoder-delay samples
-before six seconds. Source, radio, interleaver and output device buffering
-can add further latency.
+The optional fifth argument to `Live` selects extra transmitter buffering
+in even seconds from 0 to 60. The library default is zero. WSCS sets ten
+seconds by default. For example, with 10 seconds of reserve the first
+14 seconds carry idle packets and the first picture is due at 16 seconds.
+PCM starts the encoder delay in samples before that instant. The on-air
+lead remains two seconds. Device and interleaver delays are additional.
 
-The encoder runs independently of the mux. A newer complete interval may
-replace one still waiting for the worker. A missing picture invalidates
-the affected sequence. Missing PCM becomes silence, and obsolete PCM is
-discarded. An eight-second ring bounds audio storage. Monitor
-`missing_samples`, `video.missing` and `stats()` for underflow or overload.
-Stop the capture producer before destroying the session.
+The encoder runs independently of the mux. With a reserve of B seconds,
+the transmitter holds up to 1 + B/2 raw intervals awaiting encoding and
+2 + B/2 packetized intervals awaiting transmission. The PCM ring holds
+8 + B seconds. The raw queue allocates storage on demand. A full two-second
+720×480/30 or 720×576/25 I420 input occupies 31,104,000 bytes. At B = 10
+the six pending inputs can occupy about 178 MiB, plus the input being
+collected, the active encoder and its working memory.
+
+A full input queue discards the oldest waiting job. An incomplete interval
+is omitted. Neither case shifts later timestamps. Missing PCM becomes
+silence and obsolete PCM is discarded. Monitor `missing_samples`,
+`video.missing` and `stats()` after the initial fill. Sustained encoding
+must average at most two seconds per interval. Stop the capture producer
+before destroying the session.
