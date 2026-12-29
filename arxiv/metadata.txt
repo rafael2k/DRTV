@@ -1,0 +1,14 @@
+Title
+Digital Radio TV Broadcast for Digital Radio Mondiale
+
+Author
+Rafael Diniz
+
+Suggested primary category
+cs.MM (Multimedia)
+
+Abstract
+Digital Radio TV (DRTV) carries moving pictures and sound in a single 20 kHz Digital Radio Mondiale (DRM) channel. The proposed system carries H.265 or H.266 video as packet data alongside an independently decodable AAC service. The default H.265 profile groups two seconds of pictures under one timing reference. The receiver derives each presentation time from the DRM logical frame carrying the first packet, the picture cadence and the audio playback position. The system was evaluated in 20 kHz channels using robustness modes A and B and in a 100 kHz channel using mode E. In each of the two H.266 waveform trials at 20 kHz, the Dream receiver recovered all 400 pictures of a 40 s interview at 320 by 180 pixels and 10 frames/s. The mean video rates were 18.23 kbit/s in mode A and 13.54 kbit/s in mode B. Luma peak signal-to-noise ratios were 32.84 and 30.88 dB, respectively, against the downsampled reference. In a separate mode E timing experiment, correcting a one-frame delay at the multiplexer reduced the median lag of video relative to audio from 119.9 to 18.5 ms at virtual outputs. Local radio-frequency tests established reception in modes A and E. Ionospheric coverage and physical display-to-loudspeaker timing remain unmeasured.
+
+Comments
+30 pages, 8 figures. Includes the DRTV 001 V0.5.0 transport specification, receiver implementation and measurements. Code and data at https://github.com/rafael2k/DRTV

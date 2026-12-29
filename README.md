@@ -1,11 +1,18 @@
 # DRTV · Packet-mode video associated with a DRM audio service
 
-DRTV carries H.265 or H.266 video alongside a DRM audio service. Dream decodes the video and schedules each picture against the audio playback clock. The same packet format works with DRM+ (Mode E) and DRM30 at 20 kHz.
+DRTV carries video alongside an independently decodable DRM audio service.
+[DRTV 001 V0.5.0](docs/report.pdf) specifies H.265 Main as the default
+and H.266 as an option. Annex H defines the [compact transport](docs/compact.md).
+Annex I compares the encoders on a common source and reports the
+[interval measurements](results/compact-codecs.csv). The original
+per-picture H.266 syntax remains available for earlier receivers.
 
-Dream uses 8-bit HEVC by default when x265 is available. The [compact
-transport](docs/compact.md) carries HEVC or VVC. Earlier VVC receivers and
-the published reference vectors use the original per-picture syntax.
-The linked report describes that earlier revision.
+![Oficina DRM in Dream with the H.265 video viewer and xHE-AAC service](docs/images/drtv-4.png)
+
+*WSCS and Dream transmitting and receiving a Mode E signal through a local
+I/Q pipe. The viewer shows 320 × 180 HEVC video at 10 fps. The audio
+allocation of 11.20 kbit/s includes framing and padding. The xHE-AAC
+demonstration uses a local video timer.*
 
 ![Dream receiving the DRTV Sync service in DRM+ Mode E alongside the H.266 video viewer showing the A/V timing chart](docs/images/drtv-1.png)
 
