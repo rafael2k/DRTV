@@ -1,14 +1,14 @@
-# Video over DRM · revision 2
+# DRTV 001 V0.3.0 · Packet-mode video associated with a DRM audio service
 
 See the [seven-slide presentation](presentation.pdf) for a short introduction, or build it from [presentation.tex](presentation.tex) with two passes of pdflatex.
 
-Read [the spec](report.pdf) on pages 4–6 for signalling and wire format, page 9 for square-pixel HD downsampling, page 10 for encoder buffering and page 11 for the system diagram.
+The [experimental specification](report.pdf) defines service signalling, data unit syntax, packet allocation, programme timing and receiver behaviour in clauses 4 to 8. Annex A specifies the H.266 profile. Informative annexes B to F cover DMB and application timing, codec evaluation, random access, RF experiments and reproducibility. This independent project draft has no assigned application identifier.
 
-The scripts are offline experiments. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The Mode E demonstration uses native silence. The DRM30 demo uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.
+The scripts are offline experiments. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The original Mode E demo (`demo.sh`) uses native silence. The timing experiment (`av.sh`) uses the audio track from the supplied video. The DRM30 demo uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.
 
 ## DRM30 at 20 kHz
 
-See pages 13–15 for the two multiplexes, the RF spectrum and the relationship to the proposed Ginga application clock. These profiles use H.266 and 336×188 at 10 fps in DRM robustness modes A and B. The application payload and 90 kHz clock are shared with DRM+. The DRM30 receiver derives timestamps using the 400 ms multiplex frame and accepts the first intact four-second cycle. It expects two 20-picture sequences and the exact lab SDC template.
+See annexes C and E for the multiplexes and RF spectrum and clause B.4 for the relation to the proposed Ginga application clock. These profiles use H.266 and 336×188 at 10 fps in DRM robustness modes A and B. The application payload and 90 kHz clock are shared with DRM+. The DRM30 receiver derives timestamps using the 400 ms multiplex frame and accepts the first intact four-second cycle. It expects two 20-picture sequences and the exact lab SDC template.
 
 Replay the synthetic Mode A Airspy capture or the Mode B file test from the report directory. Each playback run uses a separate directory. No source footage or encoder is needed. The test vectors start at the output of the Dream demodulator.
 
@@ -30,7 +30,7 @@ bash "$study/demo30.sh" /absolute/path/to/video.mp4 0 b
 
 The measured RF test used a synthetic input from the FFmpeg command below, a 16-second TX limit and a 20-second Airspy capture. The receiver recording may have a partial last AF packet, which is ignored. The raw MDI checks require AF CRCs, mode, occupancy, service signalling and contiguous logical frame counters. A new complete two-sequence cycle is required after a damaged cycle. This is a fixed demonstration, without automatic scan or general-purpose broadcast service selection.
 
-For offline analysis of an existing 192 ksample/s little-endian complex float Airspy recording, run `python3 "$study/airspy_if.py" capture.cf32` with SciPy and NumPy in a scratch directory. The capture must be centred on the occupied band. The script creates the real stereo 48 ksample/s IF file and the relative spectrum CSV used on page 14. The raw wideband capture stays local. The archive contains only the demodulated synthetic multiplex, expected video bytes and measurements.
+For offline analysis of an existing 192 ksample/s little-endian complex float Airspy recording, run `python3 "$study/airspy_if.py" capture.cf32` with SciPy and NumPy in a scratch directory. The capture must be centred on the occupied band. The script creates the real stereo 48 ksample/s IF file and the relative spectrum CSV used in clause E.3. The raw wideband capture stays local. The archive contains only the demodulated synthetic multiplex, expected video bytes and measurements.
 
 ## Replay the included Mode E receiver capture
 
@@ -126,7 +126,30 @@ for line in (d/'results/formats.jsonl').read_text().splitlines():
 PY
 ```
 
-Build the report by running pdflatex twice on report.tex. The document uses TeX Gyre Pagella, Lato, zi4, TikZ, tcolorbox and the packages listed in the preamble. The archive excludes third-party executables and the local interview recordings.
+## Audio and video timing
+
+The [Dream receiver](https://github.com/Drm-tools/dream/tree/drm-video-rx) uses ALSA playback timing for paired AAC audio and video. Clause E.5 distinguishes PCM displacement from the physical timing of the screen and loudspeaker.
+
+To repeat the experiment, set `DREAM` and `MDIGEN` to absolute executable paths and put FFmpeg and vvencapp on PATH. Use a Dream build with Mode E, a WSCS build with PacketFile and FDK, and Python with NumPy and SciPy. Start in this repository. Supply a four-second excerpt with speech and substitute its start time in seconds. Each invocation prints a separate working directory.
+
+```sh
+study="$PWD"
+work=$(mktemp -d)
+cd "$work"
+bash "$study/av.sh" /absolute/path/to/input.mp4 499 0
+bash "$study/av.sh" /absolute/path/to/input.mp4 499 3004
+for run in "$work"/drtv-av.*; do
+    python3 "$study/alignment.py" "$run"
+done
+```
+
+The third argument advances the audio by the specified number of 48 kHz samples. The second run uses the FDK `nDelayCore` value measured for DRM SBR (AOT 144), 48 kHz mono input and 22,600 bit/s. Check this value for the encoder configuration before use. The advance applies only to the initial silence in this file experiment. The [logged results](results/alignment.log) compare the first decoded channel with the original samples in three windows. The raw recordings remain local.
+
+## Reproducing the analysis and document
+
+Run `python3 analysis.py` from the repository to recompute the capacity, slot and loss calculations from archived data. Run `python3 interval.py > /tmp/interval.jsonl` with FFmpeg, vvencapp and vvdecapp on PATH to repeat the paired 12-second study in Annex D.
+
+Build [the specification](report.tex) with three passes of `pdflatex -halt-on-error report.tex`. The document uses TeX Gyre Termes, TeX Gyre Heros, zi4, TikZ, titlesec, enumitem and the packages listed in the preamble. The archive excludes third-party executables and the local interview recordings.
 
 ## VVC snapshots
 
