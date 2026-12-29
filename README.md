@@ -16,6 +16,16 @@ The [Qt receiver](https://github.com/Drm-tools/dream/blob/drm-video-rx/docs/VIDE
 
 Once the service displays **+ Video**, open **Multimedia** with **Alt+U**. The video window indicates **Audio clock** when Dream can read the queue position of the associated AAC output. The original offline tools below are provided for independent verification of the transport.
 
+### Remember the playback device on Linux
+
+With Dream's ALSA backend and the ALSA PulseAudio plugin installed, use the [dream-drtv launcher](dream-drtv) for both recorded and live Mode E reception. Set `DREAM` to the Qt executable with VVdeC support, or leave it unset to use `dream` on PATH.
+
+```sh
+DREAM=/absolute/path/to/dream ./dream-drtv -f /absolute/path/to/bearer.iq192
+```
+
+Select the desired output for Dream in the desktop volume mixer while audio is playing. The launcher gives DRTV a stable PulseAudio playback identity so `module-stream-restore` can restore that choice when the stream reopens. It leaves the desktop default unchanged. Leave `PULSE_SINK` unset for automatic restoration. For SDR reception, replace `-f` and the recording path with your usual receiver input and tuning arguments.
+
 ## DRM30 at 20 kHz
 
 See annexes C and E for the multiplexes and RF spectrum and clause B.4 for the relation to the proposed Ginga application clock. These profiles use H.266 and 336×188 at 10 fps in DRM robustness modes A and B. The application payload and 90 kHz clock are shared with DRM+. The DRM30 receiver derives timestamps using the 400 ms multiplex frame and accepts the first intact four-second cycle. It expects two 20-picture sequences and the exact lab SDC template.

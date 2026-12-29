@@ -1,0 +1,7 @@
+#!/bin/sh
+# Use one PulseAudio playback identity across recording and SDR sessions.
+# A fixed sink would override the user's saved choice on stream recreation.
+set -eu
+id=org.drmtools.Dream.DRTV
+export PULSE_PROP="${PULSE_PROP:+$PULSE_PROP }application.id=$id module-stream-restore.id=sink-input-by-application-id:$id"
+exec "${DREAM:-dream}" --mode-e -O pulse "$@"
