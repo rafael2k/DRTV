@@ -14,8 +14,9 @@
 \definecolor{line}{HTML}{8496A7}
 \definecolor{mist}{HTML}{EEF2F6}
 \newcommand{\reportauthor}{Rafael Diniz}
+\title{Digital Radio TV Broadcast for Digital Radio Mondiale}
 \author{\reportauthor}
-\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,pdftitle={Digital Radio Mondiale (DRM) - Packet-mode video associated with an audio service},pdfauthor={\reportauthor},pdfsubject={Technical specification and validation report}}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,pdftitle={Digital Radio TV Broadcast for Digital Radio Mondiale},pdfauthor={\reportauthor},pdfsubject={Technical specification and validation report}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[C]{\sffamily\small\thepage}
 \fancyhead[L]{\sffamily\small DRTV project}
@@ -54,17 +55,16 @@
 {\color{blue}\rule{\linewidth}{1.2pt}}\par
 \vspace{7mm}
 {\sffamily\bfseries\fontsize{23}{28}\selectfont
-Digital Radio Mondiale (DRM)\\[4mm]
-Packet-mode video associated\\[1mm]with an audio service\par}
+Digital Radio TV Broadcast\\[1mm]for Digital Radio Mondiale\par}
 \vspace{4mm}
 {\sffamily\large Service signalling, access unit transport, programme timing\\and receiver behaviour\par}
 \vspace{6mm}
 {\sffamily\large\bfseries\reportauthor\par}
 \vspace{6mm}
 \section*{Abstract}
-This document specifies a method for carrying a coded video sequence in the packet component of a DRM audio service. Each access unit carries a presentation offset relative to the logical frame containing its first packet. The receiver can reconstruct programme time after tuning to an ongoing transmission. The profile includes progressive 576-line video at 25 frames/s and 480-line video at 30 frames/s. The native audio component remains independently decodable.
+Digital Radio TV (DRTV) carries moving pictures and sound in a single 20~kHz Digital Radio Mondiale (DRM) channel. The proposed system transmits H.266 video as packet data alongside an independently decodable AAC audio service. Each picture carries a time offset relative to the DRM logical frame containing its first packet. The receiver uses this offset and the audio playback position to synchronise picture and sound.
 
-The evaluation covers 20~kHz DRM in robustness modes A and B and 100~kHz DRM in robustness mode E. The experiments include a comparison of video coding configurations, a controlled study of random access intervals, file-based multiplex verification and two radio-frequency bench tests. A separate experiment measures audio displacement through an AAC coding chain. The annexes distinguish measurements, analytical estimates and implementation requirements.
+This specification defines service signalling, packet allocation and recovery after loss. The video profile includes progressive 576-line video at 25 frames/s and 480-line video at 30 frames/s. The evaluation covers 20~kHz channels in robustness modes A and B and a 100~kHz channel in mode E. In the 20~kHz waveform trials, the Dream receiver recovered all 400 pictures of a 40~s interview at $320\times180$ pixels and 10 frames/s in each mode. The mean coded video rates were 18.23~kbit/s in mode A and 13.54~kbit/s in mode B. Separate radio-frequency bench tests demonstrated reception in modes A and E.
 \vfill
 \textbf{Document status}\par
 Independent DRTV project draft for technical review. The designation DRTV 001 identifies this document within the project. ETSI and the DRM Consortium have not approved this specification. The service has no assigned application identifier.
