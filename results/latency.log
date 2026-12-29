@@ -1,0 +1,14 @@
+25/2 threads=4 gop=8 qpa=0 parallel=0 first=9 max_lag=8 drain=8 output=25 bytes=6475 seconds=1.90229
+25/2 threads=4 gop=8 qpa=1 parallel=0 first=15 max_lag=14 drain=14 output=25 bytes=13323 seconds=2.63356
+25/2 threads=4 gop=8 qpa=1 parallel=1 first=21 max_lag=20 drain=20 output=25 bytes=13323 seconds=2.52852
+25/2 threads=4 gop=8 qpa=1 parallel=4 first=21 max_lag=20 drain=20 output=25 bytes=13323 seconds=3.14661
+15000/1001 threads=4 gop=8 qpa=0 parallel=0 first=9 max_lag=8 drain=8 output=30 bytes=6795 seconds=2.38872
+15000/1001 threads=4 gop=8 qpa=1 parallel=0 first=15 max_lag=14 drain=14 output=30 bytes=14224 seconds=2.49031
+15000/1001 threads=4 gop=8 qpa=1 parallel=1 first=21 max_lag=20 drain=20 output=30 bytes=14224 seconds=2.62592
+15000/1001 threads=4 gop=8 qpa=1 parallel=4 first=21 max_lag=20 drain=20 output=30 bytes=14224 seconds=2.67251
+15/1 threads=4 gop=8 qpa=0 parallel=0 first=9 max_lag=8 drain=8 output=30 bytes=6690 seconds=2.16958
+15/1 threads=4 gop=8 qpa=1 parallel=0 first=15 max_lag=14 drain=14 output=30 bytes=14184 seconds=2.49083
+15/1 threads=4 gop=8 qpa=1 parallel=4 first=21 max_lag=20 drain=20 output=30 bytes=14184 seconds=2.48783
+10/1 threads=4 gop=8 qpa=0 parallel=0 first=9 max_lag=8 drain=8 output=20 bytes=5206 seconds=1.27303
+10/1 threads=4 gop=8 qpa=1 parallel=0 first=15 max_lag=14 drain=14 output=20 bytes=10822 seconds=2.00491
+10/1 threads=4 gop=8 qpa=1 parallel=4 first=20 max_lag=19 drain=20 output=20 bytes=10822 seconds=2.00296

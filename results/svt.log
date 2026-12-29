@@ -1,0 +1,14 @@
+Svt[info]: SVT [version]:	SVT-AV2 Encoder Lib v0.1
+Svt[warn]: Low delay coding is experimental in SVT-AV2, random access is the supported mode
+Svt[warn]: TPL is disabled in low delay applications.
+Svt[info]: SVT [config]: Main_420_10_IP0 profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 336 / 192 / 15 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 5 / PSNR / low delay
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 81 / 8 / key frame
+Svt[info]: SVT [config]: BRC mode / CQP Assignment 					: CQP / 172 
+Svt[info]: SVT [config]: AQ mode / Variance Boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 				: 0 / 0
+Svt[info]: SVT [config]: QP scale compress strength 					: 0
+Average Latency:	93 ms
+Max Latency:		614 ms

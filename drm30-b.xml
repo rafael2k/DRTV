@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<drm_multiplex_configuration xmlns="http://www.drm.org/schema/drm"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!-- File-only laboratory vector. FFFF is a reserved sentinel. Do not radiate. -->
+  <mux_general>
+    <mdi_destinations><mdi_destination>dcp.file://dump.mdi</mdi_destination></mdi_destinations>
+    <transmission_offset>-1</transmission_offset>
+    <send_sdc_time>0</send_sdc_time>
+  </mux_general>
+  <channel>
+    <robustness_mode>1</robustness_mode><spectrum_occupancy>5</spectrum_occupancy>
+    <interleaver_depth>1</interleaver_depth><msc_mode>0</msc_mode><sdc_mode>1</sdc_mode>
+    <msc_protection_level><part_a>1</part_a><part_b>1</part_b><hierarchical>0</hierarchical></msc_protection_level>
+  </channel>
+  <streams>
+    <stream id="s0" xsi:type="audio">
+      <components>
+        <component xsi:type="audio" label="audio" implementor="fdk">
+          <audio_coding>0</audio_coding><sbr>1</sbr><sampling_rate>24000</sampling_rate>
+          <audio_mode>0</audio_mode><coder_field>0</coder_field>
+          <source_selector>file:audio.wav</source_selector>
+        </component>
+      </components>
+      <error_protection>eep</error_protection><bytes_per_frame>657</bytes_per_frame>
+      <bytes_better_protected>0</bytes_better_protected>
+    </stream>
+    <stream id="s1" xsi:type="data_packet_mode">
+      <components>
+        <component id="video" xsi:type="data_packet" implementor="PacketFile">
+          <encoder_id>video</encoder_id><source_selector>video.pkt</source_selector>
+          <application_domain>0</application_domain><application_data>FFFF</application_data>
+          <data_unit_indicator>1</data_unit_indicator>
+        </component>
+      </components>
+      <error_protection>eep</error_protection><bytes_per_frame>1488</bytes_per_frame>
+      <bytes_better_protected>0</bytes_better_protected><packet_length>121</packet_length>
+    </stream>
+  </streams>
+  <services>
+    <service><label>Video lab</label><service_descriptor>0</service_descriptor>
+      <service_identifier>D00001</service_identifier><country>BR</country><language>12</language>
+      <audio_ref>s0</audio_ref><data_ref>video</data_ref>
+    </service>
+  </services>
+  <afs/>
+</drm_multiplex_configuration>

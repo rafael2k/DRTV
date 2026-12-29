@@ -1,0 +1,10 @@
+0 960 540 15.0 39 156 66.016
+1 960 540 15.0 41 179 76.696
+2 854 480 15.0 37 167 72.2
+3 854 480 15.0 41 162 67.696
+Mode E MDI TX 100 logical frames
+93 MSC frames recovered
+PTS 189000 DRM+    /    H.266     •     960 × 540     •     15 fps     •     66.0 kbit/s
+PTS 369000 DRM+    /    H.266     •     960 × 540     •     15 fps     •     76.7 kbit/s
+PTS 549000 DRM+    /    H.266     •     854 × 480     •     15 fps     •     72.2 kbit/s
+PTS 729000 DRM+    /    H.266     •     854 × 480     •     15 fps     •     67.7 kbit/s

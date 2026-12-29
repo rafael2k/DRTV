@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+vvc-local/
+playback*/
+check/
+*.aux
+*.log.tmp
+*.nav
+*.snm
+*.toc
+*.out

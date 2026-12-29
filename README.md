@@ -1,0 +1,133 @@
+# Video over DRM · revision 2
+
+See the [seven-slide presentation](presentation.pdf) for a short introduction, or build it from [presentation.tex](presentation.tex) with two passes of pdflatex.
+
+Read [the spec](report.pdf) on pages 4–6 for signalling and wire format, page 9 for square-pixel HD downsampling, page 10 for encoder buffering and page 11 for the system diagram.
+
+The scripts are offline experiments. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The Mode E demonstration uses native silence. The DRM30 demo uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.
+
+## DRM30 at 20 kHz
+
+See pages 13–15 for the two multiplexes, the RF spectrum and the relationship to the proposed Ginga application clock. These profiles use H.266 and 336×188 at 10 fps in DRM robustness modes A and B. The application payload and 90 kHz clock are shared with DRM+. The DRM30 receiver derives timestamps using the 400 ms multiplex frame and accepts the first intact four-second cycle. It expects two 20-picture sequences and the exact lab SDC template.
+
+Replay the synthetic Mode A Airspy capture or the Mode B file test from the report directory. Each playback run uses a separate directory. No source footage or encoder is needed. The test vectors start at the output of the Dream demodulator.
+
+```bash
+study="$PWD"
+python3 check30.py
+mkdir -p playback-a playback-b
+(cd playback-a && python3 "$study/drm30.py" a "$study/vectors/airspy-a.rsM" && python3 "$study/receive.py" received.pkt 2 a)
+(cd playback-b && python3 "$study/drm30.py" b "$study/vectors/file-b.rsM" && python3 "$study/receive.py" received.pkt 2 b)
+mpv playback-a/receiver.mkv playback-b/receiver.mkv
+```
+
+For the full file loop set DREAM and MDIGEN as described below. The DRM30 path uses the Dream CLI directly, including raw RSCI profile M output. It does not need the C++ extractor or DREAM_SRC. Use GNU timeout. Each invocation gets its own directory. A TX or RX process that continues after input ends is stopped by the script. Only verified packet and access unit matches count as success.
+
+```bash
+bash "$study/demo30.sh" /absolute/path/to/video.mp4 0 a
+bash "$study/demo30.sh" /absolute/path/to/video.mp4 0 b
+```
+
+The measured RF test used a synthetic input from the FFmpeg command below, a 16-second TX limit and a 20-second Airspy capture. The receiver recording may have a partial last AF packet, which is ignored. The raw MDI checks require AF CRCs, mode, occupancy, service signalling and contiguous logical frame counters. A new complete two-sequence cycle is required after a damaged cycle. This is a fixed demonstration, without automatic scan or general-purpose broadcast service selection.
+
+For offline analysis of an existing 192 ksample/s little-endian complex float Airspy recording, run `python3 "$study/airspy_if.py" capture.cf32` with SciPy and NumPy in a scratch directory. The capture must be centred on the occupied band. The script creates the real stereo 48 ksample/s IF file and the relative spectrum CSV used on page 14. The raw wideband capture stays local. The archive contains only the demodulated synthetic multiplex, expected video bytes and measurements.
+
+## Replay the included Mode E receiver capture
+
+Use Linux with Python 3 and NumPy, FFmpeg and ffprobe with VVC parsing, libx264 and drawtext, VVdeC and optionally mpv. Run from this directory. Keep assertions enabled. Use separate scratch directories because the tools reuse output names.
+
+```bash
+study="$PWD"
+mkdir -p playback
+cd playback
+python3 "$study/receive.py" "$study/vectors/formats.pkt" 12
+mpv receiver.mkv
+```
+
+This decodes 12 two-second synthetic sequences from the actual recovered stream 1. The input begins with idle packets. Only packet ID 0 is consumed. The player infers cadence from the transmitted offset and logical frame, checks every PTS against that cadence, removes the initial lead and retains the time between pictures. It centres the decoded sample arrays on a 960×640 labelled canvas. It expects clean two-second VVC sequences with D at each boundary and a ten-slot allocation. Loss concealment, general format negotiation, anamorphic scaling and a live audio clock are outside this demo.
+
+## Run the full chain
+
+Use absolute paths to Dream 2.4.0pre22 (dcbcce75) and WSCS mdigen (12e98389 with PacketFile and FDK support). The test machine's WSCS checkout also contained unrelated MOT edits. Supply g++, FFTW3 development headers, VVenC 1.15.0-dev, VVdeC 3.2.0-dev and the playback dependencies. The source must have at least four seconds of 16:9 video at the selected offset. Use trusted local files. The script makes a new work directory under the current directory and prints its path.
+
+```bash
+export DREAM=/absolute/path/to/dream-executable
+export DREAM_SRC=/absolute/path/to/dream/src
+export MDIGEN=/absolute/path/to/wscs/mdigen/mdigen
+bash "$study/demo.sh" /absolute/path/to/video.mp4 0
+```
+
+For a fully synthetic input, first run the following command and use "$PWD/hd.mp4" with offset 0. Exact slot counts vary with source content and codec build.
+
+```bash
+ffmpeg -f lavfi -i testsrc2=size=1920x1080:rate=30:duration=5 -c:v libx264 -preset ultrafast hd.mp4
+```
+
+The sender extracts the same four seconds twice, scales with Lanczos, sets square pixels and encodes at 15 fps. Each new pair of sequences starts at QP 37 and retries a two-second segment in steps of two up to 51 until it fits 180 slots. A failure is an admission rejection. The second segment keeps the first accepted QP as its starting value.
+
+| Stage | Source | Inspect |
+|---|---|---|
+| Encode and packetize | send.py, transport.py | 0.266 through 3.266 and video.pkt |
+| Create MDI | wide.xml, mdigen.conf, demo.sh | mux.log and dump.mdi |
+| Modulate | Dream CLI in demo.sh | bearer.iq192 |
+| Demodulate and parse SDC | extract.cpp linked with Dream | received.pkt |
+| Reassemble and display | receive.py | rx-0.266 through rx-3.266 and receiver.mkv |
+
+Receiver input contains no source video or encoder metadata. Only after independent decoding does demo.sh compare each recovered bitstream with its source. Use mpv on receiver.mkv. The presentation file uses lossless H.264 after conversion to 8-bit and annotation. VVC is the payload in the DRM packets.
+
+## Check the smaller paired vectors and the loss model
+
+```bash
+mkdir -p "$study/check"
+cd "$study/check"
+cp "$study"/vectors/*.266 "$study"/vectors/av2160.ivf .
+python3 "$study/transport.py" "$study/vectors/received.pkt"
+cmp video.pkt "$study/vectors/video.pkt"
+python3 "$study/metrics.py" < "$study/results/codecs.jsonl"
+python3 "$study/cadence.py" "$study/vectors/formats.pkt"
+```
+
+The paired-vector check uses known reference bytes for alignment and deliberately damages one packet to exercise the CRC. It also restores IVF headers for avmdec. The separate receive.py path needs no reference. The cadence check overwrites video.pkt with a 16-QAM vector after the 4-QAM check.
+
+To rebuild the 4-QAM signal, rerun transport.py, copy mux.xml and mdigen.conf here, generate 12 s of 48 kHz mono PCM using FFmpeg's sine source at 870 Hz, then use the mdigen, Dream and g++ lines in demo.sh. Run ./extract without the wide argument. To inspect the normal Dream audio decode run the following command.
+
+```bash
+QT_QPA_PLATFORM=offscreen "$DREAM" -n --mode-e -f bearer.iq192 -w rx.wav
+```
+
+## Repeat the codec and delay probes
+
+The included results record one run per setting. Timing depends on CPU load. AVM revision 966a7d7 used the Release examples avmenc and avmdec with TensorFlow Lite, ML partition splitting and DIP extended pruning disabled. SVT-AV2 v0.1 revision 3864e44 used the static Release build. Put their binaries on PATH. The VVC-only tests work independently. Run the following in a fresh directory.
+
+```bash
+python3 "$study/bench.py" vvc 36
+python3 "$study/bench.py" av2 160
+python3 "$study/bench.py" svt 162
+python3 "$study/matrix.py" vvc 336 188 15 1 38
+python3 "$study/matrix.py" minimal 336 188 15 1 38
+python3 "$study/matrix.py" wide 720 576 15 1 41
+g++ -std=c++17 -O2 "$study/delay.cpp" -lvvenc -o delay
+./delay 15 4 336-188-15.yuv
+./delay 15 0 336-188-15.yuv 4 8 minimal
+g++ -std=c++17 -O2 "$study/aspect.cpp" -lvvdec -o aspect
+./aspect wide-720-576-15-41.266
+```
+
+matrix.py takes encoder, width, height, cadence numerator, denominator and control. The no-argument historical sweep includes 15000/1001. The proposed choices are 10/1, 25/2 and 15/1. To repeat all recorded settings run the following command from a scratch directory with study set as above.
+
+```bash
+python3 - "$study" <<'PY'
+import json, pathlib, subprocess, sys
+d=pathlib.Path(sys.argv[1])
+for line in (d/'results/formats.jsonl').read_text().splitlines():
+    r=json.loads(line)
+    subprocess.run([sys.executable,d/'matrix.py',r['codec'],str(r['width']),str(r['height']),
+                    *r['fps'].split('/'),str(r['q'])],check=True)
+PY
+```
+
+Build the report by running pdflatex twice on report.tex. The document uses TeX Gyre Pagella, Lato, zi4, TikZ, tcolorbox and the packages listed in the preamble. The archive excludes third-party executables and the local interview recordings.
+
+## VVC snapshots
+
+The historical measurements in the PDF name the tool versions used for those runs. For new work, [build-vvc.sh](build-vvc.sh) pins the [VVenC](https://github.com/fraunhoferhhi/vvenc/commit/529cef5f31baf6cf3cdd602c701e6314548164e7) and [VVdeC](https://github.com/fraunhoferhhi/vvdec/commit/87e001ab2f0620798143982fb32032834e5c8cd4) upstream heads checked on 29 December 2026. Run it with Bash on Linux and put the printed bin directory first on PATH. Pass the same prefix as CMAKE_PREFIX_PATH when configuring a fresh Dream build with ENABLE_VVC_VIDEO=ON. CMake caches previously selected libraries. Check the actual paths with ldd before comparing builds.

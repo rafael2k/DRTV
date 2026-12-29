@@ -1,0 +1,14 @@
+Adding FDK codec
+Got FAAD2 library
+No usable FAAC aac encoder library found
+Mode E 4-QAM, offset 0.104031 Hz
+Service 0 Video lab stream 0
+DecOpen AAC+SBR+SCL+ER+SBR+SBR-CRC+DRM
+Mode E FAC=119 SDC=30 MSC=113 audio=280 errors=0 rate=48000
+Adding FDK codec
+Got FAAD2 library
+No usable FAAC aac encoder library found
+Mode E 16-QAM, offset -0.152407 Hz
+Service 0 Video lab stream 0
+DecOpen AAC+SBR+SCL+ER+SBR+SBR-CRC+DRM
+Mode E FAC=259 SDC=65 MSC=253 audio=630 errors=0 rate=48000

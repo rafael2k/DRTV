@@ -1,0 +1,118 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lato,tikz,booktabs}
+\usefonttheme{professionalfonts}
+\renewcommand{\sfdefault}{lato-TLF}
+\definecolor{navy}{HTML}{142E42}
+\definecolor{sea}{HTML}{006B66}
+\definecolor{ice}{HTML}{E8F4F2}
+\definecolor{rust}{HTML}{A34527}
+\setbeamercolor{normal text}{fg=navy,bg=white}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{structure}{fg=sea}
+\setbeamercolor{footline}{fg=sea}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hspace{9mm}\textbf{DRTV}\quad VIDEO OVER DRM\hfill ENGINEERING STUDY\quad / \quad\insertframenumber\hspace{9mm}\vspace{4mm}}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\newcommand{\point}[1]{\par\medskip{\large\bfseries\color{sea}#1\par}}
+\newcommand{\smallprint}[1]{\par\medskip{\footnotesize #1\par}}
+\begin{document}
+{\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+\color{white}
+{\small\bfseries DRTV\qquad / \qquad ENGINEERING STUDY\qquad / \qquad 29 DEC 2026}
+\vspace{11mm}\par
+{\fontsize{31}{35}\selectfont\bfseries Video over Digital Radio Mondiale\par}
+\vspace{4mm}
+{\large From source pictures to a 20 kHz receiver\par}
+\vspace{10mm}
+\begin{tikzpicture}[x=1.15mm,y=1mm]
+\fill[sea] (0,0) rectangle (28,6);
+\foreach \x in {29,33,...,89}{\fill[white](\x,0)rectangle(\x+3,6);}
+\node[white,font=\scriptsize\bfseries] at(14,3){AUDIO};
+\node[white,anchor=west,font=\small] at(94,3){16 data packets};
+\end{tikzpicture}
+\end{frame}}
+\begin{frame}{Keep radio audio available to every listener}
+\point{A receiver joins one audio service.}
+The service description links native audio and a packet stream to the same short ID. A compatible viewer can join at the next intact random access point.
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={align=center,font=\small\bfseries,rounded corners=1mm,minimum height=11mm}]
+\node[fill=navy,text=white,minimum width=30mm](a) at(15,10){DRM service};
+\node[fill=ice,minimum width=42mm](b) at(62,20){Type 9\\AAC audio};
+\node[fill=ice,minimum width=42mm](c) at(62,0){Type 5\\Video data};
+\node[fill=sea,text=white,minimum width=38mm](d) at(113,20){Audio clock};
+\node[fill=sea,text=white,minimum width=38mm](e) at(113,0){Picture queue};
+\draw[->](a.east)--++(5,0)|-(b.west);\draw[->](a.east)--++(5,0)|-(c.west);
+\draw[->](b)--(d);\draw[->](c)--(e);\draw[->,dashed](d)--(e);
+\end{tikzpicture}
+\end{center}
+\smallprint{Diveemo motivates fast joining. DMB motivates explicit timing. The Ginga radio proposal shows how service association and an audio time base can work together.}
+\end{frame}
+\begin{frame}{Three allocations for the same transport}
+\renewcommand\arraystretch{1.35}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+&\textbf{DRM30 A}&\textbf{DRM30 B}&\textbf{DRM+ E}\\\midrule
+Nominal bandwidth&20 kHz&20 kHz&100 kHz\\
+MSC rate in kbit/s&54.98&42.90&122.40\\
+Audio allocation in kbit/s&15.30&13.14&23.20\\
+Packets per logical frame&16&12&10\\
+Logical frame duration&400 ms&400 ms&100 ms\\
+\textbf{Video slots per 2 s with guard}&\textbf{64}&\textbf{48}&\textbf{180}\\\bottomrule
+\end{tabular*}
+\point{Charge complete packets for every fragment.}
+\smallprint{Each packet occupies 124 bytes. Each video fragment adds 16 bytes inside the packet data fields. Reserve the last 400 ms in DRM30 or 200 ms in Mode E.}
+\end{frame}
+\begin{frame}{The first picture matters as much as the average}
+Both encoders used 71 of 80 slots at the small 4-QAM Mode E operating point.
+\begin{center}
+\begin{tikzpicture}[x=1.55mm,y=1mm]
+\foreach \y/\n/\lbl in {18/14/VVC (VVenC),0/34/AV2 (AVM)}{
+\node[anchor=west,font=\small\bfseries] at(0,\y+11){\lbl};
+\fill[ice](0,\y)rectangle(80,\y+7);
+\fill[navy](0,\y)rectangle(71,\y+7);
+\fill[sea](0,\y)rectangle(\n,\y+7);
+\node[white,font=\small\bfseries]at(\n/2,\y+3.5){\n};
+\node[anchor=east,font=\small]at(80,\y+11){first picture in teal};}
+\end{tikzpicture}
+\end{center}
+\point{Start with VVC. Keep AV2 as a comparison.}
+\smallprint{The AVM reconstruction scored 1.47 dB higher on this synthetic sample. The first VVC picture took 0.4 s of channel time versus 0.9 s for AVM. SVT-AV2 needed 15 slots for its first picture and 72 overall.}
+\end{frame}
+\begin{frame}{Choose a frame rate that fits the radio clock}
+\point{DRM+ at 15 pictures per second}
+Downsample 1920$\times$1080 to 960$\times$540. Three pictures fit a 200 ms AAC superframe. A four-second interview averaged 71.36 kbit/s of VVC.
+\point{DRM30 at 10 pictures per second}
+Use 336$\times$188. Four pictures fit one 400 ms AAC superframe. The same interview averaged 22.28 kbit/s in A and 16.57 kbit/s in B.
+\point{A 12.5 fps option fits five pictures in 400 ms.}
+\smallprint{The presentation clock advances by 6000, 9000 or 7200 ticks respectively at 90 kHz. A reduced-buffer VVenC configuration still took eight picture intervals of source fill in the original test.}
+\end{frame}
+\begin{frame}{A four-second video cycle survived the RF chain}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.45\linewidth}
+{\fontsize{37}{42}\selectfont\bfseries\color{sea}40 / 40\par}
+\textbf{pictures matched}\par\medskip
+160 packets, 19840 bytes\\
+14.57 kbit/s video\\
+870 Hz tone decoded
+\end{column}
+\begin{column}{.51\linewidth}
+\textbf{WSCS to Dream}\par
+MDI carried ordinary audio and VVC packets. Dream generated Mode A, 20 kHz, 64-QAM.\par\medskip
+\textbf{LimeSDR Mini to Airspy HF+}\par
+The receiver recovered a complete cycle from a recording. The reconstructed VVC bytes and decoded samples matched.
+\end{column}
+\end{columns}
+\smallprint{A timed dummy-load run at a 145.300 MHz reference verifies this waveform and receiver path. It leaves HF propagation, live lip sync and emission measurements open.}
+\end{frame}
+\begin{frame}{What remains before deployment}
+\point{Receiver}
+Exercise the native viewer across tuning changes and loss. Measure audio and picture timing with a flash and click.
+\point{Transmitter}
+Replace file retries with bounded rate control. Test speech, captions, hands, movement and scene cuts over long runs.
+\point{Interoperability}
+Request an application identifier and publish verified vectors. The reserved lab marker must stay out of public services.
+\smallprint{See the companion report for the wire format, complete measurements and references. The included check30.py replays the demodulated bench capture without radio hardware.}
+\end{frame}
+\end{document}
