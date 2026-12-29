@@ -167,6 +167,8 @@ Run `python3 tools/analysis.py` from the repository to recompute the capacity, s
 
 From `docs/`, build [the specification](report.tex) with three passes of `pdflatex -halt-on-error report.tex`. The document uses TeX Gyre Termes, TeX Gyre Heros, zi4, TikZ, titlesec, enumitem and the packages listed in the preamble. The archive excludes third-party executables and the local interview recordings.
 
+Build the [presentation](presentation.tex) in the same directory with two passes of `pdflatex -halt-on-error presentation.tex`.
+
 ## VVC snapshots
 
 The historical measurements in the PDF name the tool versions used for those runs. For new work, [build-vvc.sh](../scripts/build-vvc.sh) pins the [VVenC](https://github.com/fraunhoferhhi/vvenc/commit/529cef5f31baf6cf3cdd602c701e6314548164e7) and [VVdeC](https://github.com/fraunhoferhhi/vvdec/commit/87e001ab2f0620798143982fb32032834e5c8cd4) upstream heads checked on 29 December 2026. Run it with Bash on Linux and put the printed bin directory first on PATH. Pass the same prefix as CMAKE_PREFIX_PATH when configuring a fresh Dream build with ENABLE_VVC_VIDEO=ON. CMake caches previously selected libraries. Check the actual paths with ldd before comparing builds.

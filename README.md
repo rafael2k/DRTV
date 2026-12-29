@@ -1,10 +1,12 @@
 # DRTV 001 V0.3.0 · Packet-mode video associated with a DRM audio service
 
-See the [seven-slide presentation](docs/presentation.pdf) for a short introduction, or build it from [presentation.tex](docs/presentation.tex) by running `pdflatex presentation.tex` twice in `docs/`.
+DRTV carries H.266 video alongside a DRM audio service. Dream decodes the video and schedules each picture against the audio playback clock. The same packet format works with DRM+ (Mode E) and DRM30 at 20 kHz.
 
-The [technical specification](docs/report.pdf) defines service signalling, data unit syntax, packet allocation, programme timing and receiver behaviour in clauses 4 to 8. Annex A specifies the H.266 profile. Informative annexes B to F cover DMB and application timing, codec evaluation, random access, RF experiments and reproducibility. This independent project draft has no assigned application identifier.
+![Dream receiving the DRTV Sync service in DRM+ Mode E alongside the H.266 video viewer showing the A/V timing chart](docs/images/drtv-1.png)
 
-[libdrtv](docs/libdrtv.md) provides the C++17 video encoder, packet scheduler and a paced command-line sender. It accepts raw video from FFmpeg and adapts VVenC quantization and frame rate to a fixed DRM packet allocation.
+*Dream receiving the [A/V synchronization test](docs/experiments.md#synchronized-beep-and-picture-test) with an Airspy HF+. The video runs at 854 × 480 and 15 fps. The white flash at frame zero on the scale should coincide with the 1 kHz beep.*
+
+[Technical specification (PDF)](docs/report.pdf) · [Presentation (PDF)](docs/presentation.pdf) · [libdrtv guide](docs/libdrtv.md)
 
 ## Getting started
 
@@ -13,7 +15,7 @@ The [technical specification](docs/report.pdf) defines service signalling, data 
 - [Replay a capture](docs/experiments.md#replay-the-included-mode-e-receiver-capture) or [check A/V synchronization](docs/experiments.md#synchronized-beep-and-picture-test) without radio hardware.
 - [Reproduce the codec and transport experiments](docs/experiments.md) from the technical report.
 
-The application marker `0xffff` is reserved for laboratory use.
+DRTV 001 is an independent draft. The application marker `0xffff` is reserved for laboratory use and has no production assignment.
 
 ## Integrated Dream receiver
 
