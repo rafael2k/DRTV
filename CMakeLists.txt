@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.18)
-project(drtv VERSION 0.1.0 LANGUAGES CXX)
+project(drtv VERSION 0.1.1 LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(vvenc 1 CONFIG REQUIRED)
 
-add_library(drtv src/transport.cpp src/encoder.cpp)
+add_library(drtv src/transport.cpp src/encoder.cpp src/live.cpp)
 add_library(drtv::drtv ALIAS drtv)
 target_compile_features(drtv PUBLIC cxx_std_17)
 target_include_directories(drtv PUBLIC

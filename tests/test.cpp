@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include <drtv/drtv.hpp>
+#include <drtv/live.hpp>
+#include <chrono>
+#include <thread>
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>
@@ -58,6 +60,48 @@ void transport()
     }
 }
 
+void programme()
+{
+    const Video v{192,144,16,38,2};
+    invalid([&]{ Live l(mode_e, v, 3, 0); });
+    invalid([&]{ Live l(mode_e, v, 1, 96000); });
+    for (const Profile p : {mode_e, mode_b}) {
+        Live l(p, v, 2, 3004);
+        const std::int16_t pair[] = {100,-200,300,-400};
+        check(!l.audio(48000, pair, 2), "Audio backpressure");
+        check(l.audio(0, pair, 2), "Audio accepted");
+        check(l.audio(3, pair, 1), "Audio after a timestamp gap");
+        const auto block = p.frame_ticks == 9000 ? 9600u : 19200u;
+        const Bytes pic(v.input_bytes()/v.pictures,128);
+        check(!l.picture(16, pic.data(), pic.size()), "Video backpressure");
+        unsigned sent = 0;
+        for (unsigned i = 0; i < p.frames()*3; ++i) {
+            while (sent < v.pictures && l.picture(sent,pic.data(),pic.size())) ++sent;
+            if (i == p.frames()*2) {
+                for (int j = 0; j < 500 && !l.stats().encoded; ++j)
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                check(l.stats().encoded == 1, "First sequence accepted");
+            }
+            const auto f = l.next();
+            check(f.video.number == i && f.video.missing == (i < p.frames()*2),
+                  "Video prebuffer and presentation lead");
+            if (p.frame_ticks == 9000 && i % 2) {
+                check(f.pcm.empty(), "Second half reuses encoded audio");
+                continue;
+            }
+            check(f.pcm.size() == block*2, "Audio superframe");
+            if (i + (p.frame_ticks == 9000 ? 2 : 1) == p.frames()*3) {
+                const auto* x = f.pcm.data() + (block-3004)*2;
+                check(x[-1] == 0 && x[0] == 100 && x[1] == -200 && x[2] == 300 &&
+                      x[3] == -400 && x[4] == 0 && x[5] == 0 && x[6] == 100 &&
+                      f.missing_samples == 3001, "Exact FDK advance and silence in gap");
+            } else check(!f.missing_samples, "No underflow during priming");
+        }
+        check(l.audio(0,pair,1), "Discard obsolete PCM");
+        check(l.next().missing_samples == block, "Never replay obsolete PCM");
+    }
+}
+
 void encode()
 {
     Video v{192, 144, 16, 38, 2};
@@ -84,6 +128,7 @@ int main()
     try {
         transport();
         encode();
+        programme();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

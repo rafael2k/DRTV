@@ -138,3 +138,39 @@ These thresholds are implementation choices. Packet limits and media
 timestamps are independent of them. A slow worker can lose a complete
 interval, never part of a prediction chain. Monitor the reported QP, picture
 count, slots, elapsed time and idle intervals when selecting a live format.
+
+## Live audio and video in WSCS
+
+Version 0.1.1 adds [drtv::Live](include/drtv/live.hpp). The
+[WSCS DRTV adapter](https://github.com/Drm-tools/wscs/tree/drtv-live)
+uses this API directly. It accepts a single FFmpeg NUT stream carrying
+timestamped I420 and signed 16-bit PCM, and sends MDI to Dream over UDP.
+The adapter and capture commands are in the WSCS README. The standalone
+`drtv-encode` command remains video-only.
+
+One producer calls `picture()` and `audio()` with absolute indices relative
+to a common origin, after capture clock correction. Index zero is the
+first source instant for both streams. At 12.5 fps, picture 25 and sample
+frame 96000 both represent two seconds. Retry a packet when the call
+returns false. The producer may run up to half a second ahead of the mux.
+The input raster, nominal picture cadence and channel count remain fixed
+for the session. Use one or two channels of interleaved PCM at 48 kHz,
+in packets of at most one second.
+
+The mux calls `next()` at each logical frame, including startup. Route
+`video.packets` to the dedicated packet stream. When `pcm` is nonempty,
+feed the entire block to the audio encoder. In Mode E that block spans
+two logical frames. The second call delivers video and the host emits
+the second half of the same encoded audio superframe. Pass the configured
+FDK encoder's `nDelayCore` in samples per channel to the constructor.
+The first four seconds carry idle video packets. The first picture is
+scheduled at six seconds, and PCM starts that many encoder-delay samples
+before six seconds. Source, radio, interleaver and output device buffering
+can add further latency.
+
+The encoder runs independently of the mux. A newer complete interval may
+replace one still waiting for the worker. A missing picture invalidates
+the affected sequence. Missing PCM becomes silence, and obsolete PCM is
+discarded. An eight-second ring bounds audio storage. Monitor
+`missing_samples`, `video.missing` and `stats()` for underflow or overload.
+Stop the capture producer before destroying the session.
