@@ -6,7 +6,7 @@ import subprocess as sp
 import sys
 import zlib
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from bearer import PROFILES
 from receive import units_from_msc
 from transport import H, DU_MAX, IDLE, append_du

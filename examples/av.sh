@@ -4,7 +4,7 @@
 set -euo pipefail
 : "${MDIGEN:?Set MDIGEN to a WSCS mdigen executable}"
 : "${DREAM:?Set DREAM to a Dream executable with Mode E support}"
-dir=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$(dirname "$0")/.." && pwd)
 source_file=$(realpath "${1:?Input video with an audio track required}")
 start=${2:?Start time in seconds}
 delay=${3:?Supply the measured encoder core delay at 48000 Hz}
@@ -14,9 +14,9 @@ scratch=$(mktemp -d "$PWD/drtv-av.XXXXXXXX")
 cd "$scratch"
 echo "Working directory $scratch"
 export PYTHONDONTWRITEBYTECODE=1
-python3 "$dir/send.py" "$source_file" "$start" e
-cp "$dir/wide.xml" mux.xml
-sed 's/>119</>159</' "$dir/mdigen.conf" >mdigen.conf
+python3 "$root/tools/send.py" "$source_file" "$start" e
+cp "$root/examples/wscs/wide.xml" mux.xml
+sed 's/>119</>159</' "$root/examples/wscs/mdigen.conf" >mdigen.conf
 ffmpeg -loglevel error -ss "$start" -i "$source_file" -map 0:a:0 -vn -ac 1 -ar 48000 \
     -af 'aresample=48000,atrim=end_sample=192000,asetpts=N/SR/TB' part.wav
 python3 - "$lead" <<'PY'
@@ -31,7 +31,7 @@ with wave.open('audio.wav','wb') as out:
 PY
 "$MDIGEN" mdigen.conf >mux.log 2>&1
 grep 'PacketFile: loaded video.pkt' mux.log
-python3 "$dir/checkmux.py" "$scratch"
+python3 "$root/tools/checkmux.py" "$scratch"
 QT_QPA_PLATFORM=offscreen "$DREAM" -n -t --mode-e --mdiin dump.mdi --iq-out bearer.iq192
 QT_QPA_PLATFORM=offscreen "$DREAM" -n --mode-e -f "$scratch/bearer.iq192" -O - >decoded.pcm
 echo "Recording $scratch/bearer.iq192"

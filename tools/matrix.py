@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Low-delay screen. Run in an empty scratch directory, see README.md."""
+"""Low-delay screen. Run in an empty scratch directory, see docs/experiments.md."""
 from bench import *
 def case(codec,w,h,num,den,q):
     frames=round(2*num/den)

@@ -5,7 +5,7 @@ from drm30 import PROFILES,extract,require
 from receive import units_from_msc
 from transport import WIRE,slots
 
-vectors=Path(__file__).resolve().parent/'vectors'
+vectors=Path(__file__).resolve().parents[1]/'vectors'
 for name,file in [('a','airspy-a'),('b','file-b')]:
     p=PROFILES[name]
     data=(vectors/(file+'.rsM')).read_bytes()

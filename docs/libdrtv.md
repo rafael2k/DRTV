@@ -8,13 +8,13 @@ signalling and a separately timed audio component.
 
 ## Build and install
 
-Use CMake 3.18 or newer, a C++17 compiler and zlib development files.
+Run the commands below from the repository root. Use CMake 3.18 or newer, a C++17 compiler and zlib development files.
 The repository's build script installs the tested VVenC and VVdeC revisions.
 Only VVenC is linked by libdrtv. With a compatible VVenC 1.x CMake package
 already installed, the first build step is optional.
 
 ```sh
-bash build-vvc.sh "$PWD/vvc-local"
+bash scripts/build-vvc.sh "$PWD/vvc-local"
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="$PWD/vvc-local" \
   -DCMAKE_INSTALL_RPATH="$PWD/vvc-local/lib" \
@@ -76,7 +76,7 @@ snapshot. It cannot consume a growing file as a live feed.
 With both install prefixes on CMAKE_PREFIX_PATH, use
 `find_package(drtv 0.1 CONFIG REQUIRED)` and
 `target_link_libraries(my_target PRIVATE drtv::drtv)`.
-The public header is [drtv/drtv.hpp](include/drtv/drtv.hpp).
+The public header is [drtv/drtv.hpp](../include/drtv/drtv.hpp).
 
 ```cpp
 #include <drtv/drtv.hpp>
@@ -141,7 +141,7 @@ count, slots, elapsed time and idle intervals when selecting a live format.
 
 ## Live audio and video in WSCS
 
-Version 0.1.1 adds [drtv::Live](include/drtv/live.hpp). The
+Version 0.1.1 adds [drtv::Live](../include/drtv/live.hpp). The
 [WSCS DRTV adapter](https://github.com/Drm-tools/wscs/tree/drtv-live)
 uses this API directly. It accepts a single FFmpeg NUT stream carrying
 timestamped I420 and signed 16-bit PCM, and sends MDI to Dream over UDP.

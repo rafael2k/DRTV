@@ -11,3 +11,9 @@ check/
 *.toc
 *.out
 /build/
+
+# Local demonstration runs and LaTeX logs
+/drm-video.*/
+/drm30-[ab].*/
+/drtv-av.*/
+/docs/*.log

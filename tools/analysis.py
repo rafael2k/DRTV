@@ -4,7 +4,7 @@ from pathlib import Path
 from statistics import mean
 from bench import slots
 def rows(name):
-    return [json.loads(line) for line in (Path(__file__).parent/'results'/name).read_text().splitlines()]
+    return [json.loads(line) for line in (Path(__file__).resolve().parents[1]/'results'/name).read_text().splitlines()]
 def fraction(lengths,p):
     return mean((1-p)**sum(lengths[:i+1]) for i in range(len(lengths)))
 for n in (18,30):

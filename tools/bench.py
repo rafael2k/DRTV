@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure a two-second, low-delay codec probe.
 Run in a scratch directory with vvencapp, vvdecapp, avmenc and avmdec on PATH.
-Output is one JSON record per run. See README.md for the toolchain.
+Output is one JSON record per run. See docs/experiments.md for the toolchain.
 """
 import json
 import math
