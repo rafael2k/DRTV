@@ -13,7 +13,9 @@
 \definecolor{ink}{HTML}{172838}
 \definecolor{line}{HTML}{8496A7}
 \definecolor{mist}{HTML}{EEF2F6}
-\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,pdftitle={Digital Radio Mondiale (DRM) - Packet-mode video associated with an audio service},pdfauthor={DRTV project},pdfsubject={Experimental application specification and validation report}}
+\newcommand{\reportauthor}{Rafael Diniz}
+\author{\reportauthor}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,pdftitle={Digital Radio Mondiale (DRM) - Packet-mode video associated with an audio service},pdfauthor={\reportauthor},pdfsubject={Experimental application specification and validation report}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[C]{\sffamily\small\thepage}
 \fancyhead[L]{\sffamily\small DRTV project}
@@ -56,7 +58,9 @@ Digital Radio Mondiale (DRM)\\[4mm]
 Packet-mode video associated\\[1mm]with an audio service\par}
 \vspace{4mm}
 {\sffamily\large Service signalling, access unit transport, programme timing\\and receiver behaviour\par}
-\vspace{16mm}
+\vspace{6mm}
+{\sffamily\large\bfseries\reportauthor\par}
+\vspace{6mm}
 \section*{Abstract}
 This document specifies a method for carrying a coded video sequence in the packet component of a DRM audio service. Each access unit carries a presentation offset relative to the logical frame containing its first packet. The receiver can reconstruct programme time after tuning to an ongoing transmission. The method retains independent decoding of the native audio component.
 
