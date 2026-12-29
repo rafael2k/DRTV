@@ -19,7 +19,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[C]{\sffamily\small\thepage}
 \fancyhead[L]{\sffamily\small DRTV project}
-\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.4.0 (2026-12)}
+\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.4.1 (2026-12)}
 \fancyfoot[C]{\sffamily\small Independent technical draft}
 \renewcommand{\headrulewidth}{0.35pt}
 \titleformat{\section}{\sffamily\large\bfseries\color{blue}}{\thesection}{1em}{}
@@ -46,7 +46,7 @@
 \begin{document}
 \thispagestyle{empty}
 \begin{flushright}
-{\sffamily\bfseries\Large DRTV 001 V0.4.0}\\[3pt]
+{\sffamily\bfseries\Large DRTV 001 V0.4.1}\\[3pt]
 {\sffamily December 2026}
 \end{flushright}
 \vspace{14mm}
@@ -81,7 +81,8 @@ Within the normative clauses, \emph{shall} expresses a requirement, \emph{should
 \textbf{Revision}&\textbf{Subject}\\\midrule
 0.2 & Initial transport experiments, codec evaluation and DRM30 verification.\\
 0.3 & Consolidated syntax and timing requirements, receiver implementation, Mode E RF experiment, random access study and audio delay measurements.\\
-0.4 & Progressive SD at 25 and 30 frames/s, display geometry, transmitter buffering and full-rate measurements. The DU version remains 1.\\\bottomrule
+0.4 & Progressive SD at 25 and 30 frames/s, display geometry, transmitter buffering and full-rate measurements. The DU version remains 1.\\
+0.4.1 & Integrated 20~kHz DRM30 picture quality measurements in modes A and B.\\\bottomrule
 \end{tabularx}\par
 \clearpage
 \section{Scope}
@@ -592,6 +593,37 @@ Maximum $\epsilon_j$ (ms)&130.5&30.9\\\bottomrule
 \textbf{Origin of the displacement}\quad The initial packet file comprised 99\,200 octets. WSCS validated this file in two batches. While the second batch was pending, the multiplexer transmitted one logical frame containing only idle packets in the video stream. Audio advanced by 100~ms during this interval. In the 248\,000-octet interview case, four validation batches introduced three such frames. The presentation offset in each AU was relative to its actual anchor frame. Consequently, the receiver reproduced the delay introduced at the multiplexer.
 
 WSCS revision \href{https://github.com/Drm-tools/wscs/commit/c601ac0823d1754444833d9e4c616cf975c66240}{\code{c601ac0}} completes validation of the initial packet file before the multiplex clock starts. The revised output matched the input packet sequence from logical frame zero for 640 frames of the marker test and 1\,280 frames of the interview. The measurement includes display polling, audio monitor buffering and capture uncertainty. It does not determine the physical loudspeaker-to-screen displacement.
+\clearpage
+\subsection{Picture quality over a 20~kHz DRM30 channel}
+\textbf{Test arrangement}\quad A 40~s interview excerpt was transmitted in robustness modes A and B using the integrated Dream transmitter and receiver. The source comprised $1\,920\times1\,080$ progressive pictures at $30\,000/1\,001$ frames/s. The reference for the quality measurements was the $320\times180$ sequence obtained by temporal conversion to 10 frames/s and Lanczos downsampling. It contained 400 pictures in 8-bit 4:2:0 format with square samples. The measurements therefore exclude the loss of spatial and temporal resolution in the conversion of the source.
+
+Dream generated a real intermediate-frequency signal at 7~kHz, sampled at 48~ksample/s. The receiver demodulated the recorded waveform. Both trials used spectrum occupancy 5, short interleaving, 4-QAM SDC, 64-QAM MSC and equal error protection at level 1. No RF path or simulated propagation impairment was applied.
+
+\textbf{Multiplex and encoder}\quad Each logical frame carried 657 octets of mono HE-AAC, including framing, corresponding to 13.14~kbit/s. The encoder reported an audio payload rate of 12.60~kbit/s. Each video packet comprised 124 octets. Mode A carried 16 packets per frame and mode B carried 12. The mode A allocation left 108 octets per frame outside these two streams. This differs from the audio allocation in table C.1.
+
+The transmitter reserved the last of every five logical frames as a scheduling margin. The resulting limits were 64 and 48 packets per two-second sequence. VVenC started at QP 36 in both trials. The controller adjusted the quantizer for subsequent sequences according to packet demand and encoding time. The additional input buffer was 4~s and the nominal programme delay was 10~s.
+
+\tab{Received video and reconstruction quality for the same 40~s excerpt}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+\textbf{Quantity}&\textbf{Mode A}&\textbf{Mode B}\\\midrule
+Gross packet stream rate (kbit/s)&39.68&29.76\\
+Occupied packets per sequence, minimum to maximum&46--60&38--48\\
+Occupied packets over 20 sequences&1\,020&844\\
+Recovered H.266 elementary stream (octets)&91\,143&67\,707\\
+Mean H.266 rate (kbit/s)&18.23&13.54\\
+Complete pictures with valid CRC&400&400\\
+Luma PSNR (dB)&32.84&30.88\\
+Lowest one-second luma PSNR (dB)&32.08&29.46\\
+Mean luma SSIM&0.9391&0.9118\\\bottomrule
+\end{tabularx}\par
+
+\textbf{Verification}\quad For each mode the receiver supplied 100 consecutive logical frames through RSCI profile M. The analysis verified the AF and packet CRCs, packet continuity, access unit CRCs and sequence numbers. All 399 consecutive presentation intervals were 9\,000 ticks at 90~kHz. VVdeC reconstructed 400 pictures in display order. The elementary stream rate excludes idle packets, padding, packet overhead and application headers.
+
+Luma PSNR was calculated from the mean squared error over all luma samples as in clause C.2. The one-second result is the minimum over 40 non-overlapping groups of ten pictures. The structural similarity index (SSIM) is the arithmetic mean of the per-picture luma scores reported by FFmpeg with both inputs at 10 bits.
+
+For this excerpt, mode A carried 4.69~kbit/s more coded video and yielded a 1.96~dB increase in luma PSNR. Both modes maintained the same picture cadence. The result characterizes the two rate-controlled encodes for this material. It provides no comparison of reception thresholds or resistance to fading.
+
+\textbf{Test record}\quad \code{drm30-quality.csv} records each two-second interval of this trial. The test used Dream \href{https://github.com/Drm-tools/dream/commit/ff7e96cbde8c081cc62d78ad5af6048e4a36d064}{\code{ff7e96cb}} and libdrtv \href{https://github.com/rafael2k/DRTV/commit/fa5fd7f4fc101f683be31eb143512bfe77c69f8e}{\code{fa5fd7f}}.
 \annex{informative}{Reproducibility and limits of the evidence}
 \setcounter{table}{0}
 \subsection{Test environment}
@@ -609,7 +641,7 @@ Measurements were conducted on Debian 13, x86-64, Intel Core i7-6700HQ, with FFm
 \end{tabularx}\par
 The WSCS working copy included unrelated MOT changes. The experiments used its PacketFile and FDK audio components. The playback tests in clauses E.5 and E.6 used the timing code of Dream revision \href{https://github.com/Drm-tools/dream/commit/19dbe7a8c7540680429a30930a534e92c04e220f}{\code{19dbe7a8}} with an ALSA output connected to a virtual PulseAudio sink.
 \subsection{Test material}
-The \href{https://github.com/rafael2k/DRTV}{DRTV repository} contains the LaTeX source, multiplex configurations, coded synthetic sequences, recovered packets, test programs and measurement records. The private interview material and raw RF recordings are excluded. The source-dependent figures in tables C.4, E.2 and E.3 document the measured excerpts. Exact replication of these figures requires the original source.
+The \href{https://github.com/rafael2k/DRTV}{DRTV repository} contains the LaTeX source, multiplex configurations, coded synthetic sequences, recovered packets, test programs and measurement records. The private interview material and raw RF recordings are excluded. Reproducing tables C.4, E.2, E.3 and E.5 requires the original excerpts.
 \begin{itemize}
 \item \code{sd.sh} and \code{sd.cpp} generate the observations in table C.5. The corresponding measurements are recorded in \code{sd.csv}.
 \item \code{check30.py} verifies the recovered DRM30 multiplexes. \code{transport.py} and \code{receive.py} check packet integrity, reassembly and timestamps.

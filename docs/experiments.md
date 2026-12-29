@@ -4,6 +4,41 @@ Run these commands from the repository root unless a step specifies a scratch di
 
 The original reference scripts run offline. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The [Mode E demo](../examples/demo.sh) uses native silence. The [timing experiment](../examples/av.sh) uses the audio track from the supplied video. The [DRM30 demo](../examples/demo30.sh) uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.
 
+## DRM30 picture quality at 20 kHz
+
+Clause E.7 compares the same 40 seconds in robustness modes A and B. The
+[per-interval results](../results/drm30-quality.csv) contain no programme material.
+For each mode, divide the sum of `vvc_bytes` by 5,000 for the mean kbit/s.
+Calculate luma PSNR as `10 log10(255² / mean(luma_mse))` and the lowest
+one-second value using `max(worst_second_mse)` in the denominator. The mean
+of `ssim_y` is the overall luma SSIM because each row represents 20 pictures.
+
+To repeat the measurement with local material, prepare a 40 s reference at
+320×180, 10 fps, square samples, 8-bit 4:2:0 and 48 kHz mono PCM. Use a
+fresh directory for each mode and the same reference file. With Dream
+`ff7e96cb`, use a real IF at 7 kHz and 48 ksample/s, occupancy 5, short
+interleaving, 64-QAM MSC protection level 1 and 4-QAM SDC. Set the
+robustness mode in Dream.ini before each run. These commands produce and
+receive a file locally. Allow the demodulator to finish processing before
+stopping it if it waits for further input at EOF.
+
+```sh
+dream -n -t --video "$reference" --video-size 320x180 --video-dar 16:9 \
+  --video-fps 10 --video-qp 36 --video-buffer 4 -O - > signal.pcm
+dream -n -I - -O - -c 0 -E 7000 -S 1200 --rsirecordprofile M \
+  --rsirecordtype raw < signal.pcm > decoded.pcm
+```
+
+With NumPy, FFmpeg and vvdecapp installed, pass the two raw profile M
+recordings in A, B order. The script checks the allocation, continuity,
+CRC and presentation times before decoding. It expects epoch 5 at the
+start of the programme and a complete 400-picture run at 10 fps. A more
+demanding source can trigger a cadence change or a dropped sequence.
+
+```sh
+python3 "$study/tools/drm30_quality.py" "$reference" a/*.rsM b/*.rsM measured.csv
+```
+
 ## Progressive SD measurements
 
 Use a Release static build of libdrtv 0.2.0 and run from the DRTV root.
