@@ -1,5 +1,9 @@
 # DRTV reference experiments
 
+These packet-mode experiments use the archived Dream receiver at
+`archive/drtv-packet-20261230`. For DRTV 001 V0.6.0 see the
+[synchronous profile and validation procedure](synchronous.md).
+
 Run these commands from the repository root unless a step specifies a scratch directory. Set `study="$PWD"` at the repository root before using the examples. For the live transmitter, see the [libdrtv guide](libdrtv.md#live-audio-and-video-in-wscs).
 
 The original reference scripts run offline. The reserved application marker FFFF was confined to files and an isolated dummy-load test. It has no production assignment. No radio is needed to replay the included captures. The [Mode E demo](../examples/demo.sh) uses native silence. The [timing experiment](../examples/av.sh) uses the audio track from the supplied video. The [DRM30 demo](../examples/demo30.sh) uses a test tone. The silent previews validate packet timing and picture recovery. Measuring lip sync requires an audio playback clock.

@@ -26,21 +26,21 @@ of the interval payload. A field without data shall contain only zeroes.
 | Offset | Octets | Meaning |
 |---:|---:|---|
 | 0 | 1 | `2B` for HEVC or `23` for VVC |
-| 1 | 1 | Presentation interval number modulo 256 |
-| 2 | 2 | Nominal picture count N, one of 16, 20, 25, 30, 50, 60 |
+| 1 | 1 | Transmission interval index plus one modulo 256 |
+| 2 | 2 | Nominal picture count C, one of 16, 20, 25, 30, 50, 60 |
 | 4 | 4 | Presentation delay from the start of the first field, 180000 ticks at 90 kHz |
-| 8 | 2 | Total interval payload length L, including the directory |
+| 8 | 2 | Total interval payload length S, including the directory |
 | 10 | 2 | Offset of this fragment in the payload, starting at zero |
-| 12 | 4 | CRC-32/ISO-HDLC over exactly L payload octets |
+| 12 | 4 | CRC-32/ISO-HDLC over exactly S payload octets |
 
 The fragment offset increases by B − 16 in consecutive active fields.
 The final fragment shall be followed by zeroes to the field boundary.
-The interval payload starts with N unsigned 16-bit big-endian picture
+The interval payload starts with C unsigned 16-bit big-endian picture
 lengths, followed by the corresponding access units in display order.
-Their total length shall equal L − 2N. The first unit is independently
+Their total length shall equal S − 2C. The first unit is independently
 decodable. Only HEVC permits a suffix of zero lengths, extending the last
 coded picture to the end of the interval. Picture i has presentation offset
-180000 + i × 180000/N ticks from the first logical frame, starting at i = 0.
+180000 + i × 180000/C ticks from the first logical frame, starting at i = 0.
 
 A receiver shall discard incomplete or inconsistent intervals, including
 those failing the length, padding, directory or CRC checks. It shall be
@@ -83,3 +83,79 @@ HEVC decoding yielded 32 pictures per mode. FDK reported AAC CRC errors
 during acquisition in logical frames 9 and 10. For each mode, all 270
 audio units in logical frames 11 through 37 passed before the file ended.
 These tests used local files and no RF channel.
+
+## Reproducing Annex H
+
+[DRTV 001 V0.6.0](report.pdf) specifies the byte layout in clause 5,
+the admission limit in clause 6 and the timing model in clause 7.
+The test records a local 7 kHz IF waveform at 48 ksample/s and feeds
+it to Dream in receiver mode. No SDR or audio device is required.
+The four capture directories contain a 40 s programme plus startup
+and drain time. They use 64-QAM MSC, level 1, short interleaving and
+16-QAM SDC.
+
+| Directory | Mode | Width | Initial QP | Pictures decoded | Mean HEVC rate | Luma PSNR |
+|---|---|---|---:|---:|---:|---:|
+| A20 | A | 20 kHz | 36 | 400 | 28.09 kbit/s | 35.11 dB |
+| B20 | B | 20 kHz | 36 | 400 | 22.97 kbit/s | 33.95 dB |
+| B10 | B | 10 kHz | 36 | 379 | 9.49 kbit/s | Incomplete |
+| B10q44 | B | 10 kHz | 44 | 400 | 9.84 kbit/s | 28.22 dB |
+
+Use Dream `08821111` with libdrtv `1b3acce`, x265 and FDK AAC.
+The input is a NUT file with 400 frames of raw 320 × 180 YUV420P at
+10 fps and a 997 Hz mono 48 kHz PCM tone. The private interview is
+excluded. The SHA-256 of the raw video track is
+`7ab8536217010dcb4c075940266e7b6f8929b7e2935aec1b63cd595a21d6c73b`.
+The capture script accepts other material with the same format.
+The analyser checks this specific test sequence including the missing
+first interval at QP 36 in B10. Different material may require different
+startup expectations in `CASES`. Python 3, NumPy, FFmpeg, a C++17
+compiler, zlib headers and GNU coreutils are required.
+
+From the DRTV repository root, set `DREAM` to the Dream executable,
+`DREAM_SRC` to its source tree and `REFERENCE` to the input file.
+Use a new captures directory and a new CSV filename.
+
+```sh
+tools/synchronous_capture.sh "$DREAM" "$REFERENCE" captures
+c++ -std=c++17 -I"$DREAM_SRC/src" tools/erase_field.cpp \
+  "$DREAM_SRC/src/datadecoding/VideoStream.cpp" -lz -o erase_field
+python3 tools/synchronous_quality.py "$REFERENCE" captures measured.csv \
+  --erasure ./erase_field
+cmp measured.csv results/synchronous-quality.csv
+```
+
+The [recorded results](../results/synchronous-quality.csv) contain one
+row per two seconds. Divide the sum of HEVC bytes by 5,000 to obtain the
+mean kbit/s over 40 seconds. For complete runs compute luma PSNR as
+`10 log10(255² / mean(luma_mse))`. The held position repeats the preceding
+picture. A missing interval has no MSE. The erasure test removes one of
+the 100 recovered video fields in each trial and checks the access units
+released by Dream. It preserves frame numbers and repeats the first
+sequence after the last interval. It tests reassembly with an intact
+time base. It does not simulate fading, loss of synchronisation or loss
+of the audio stream.
+
+## Comparing the two budgets
+
+Clause H.7 holds the encoder, initial QP, source, frame rate, audio
+allocation and scheduling margin fixed within each pair. The packet
+case is an encoder and multiplexer test. It needs no packet receiver.
+The synchronous case must reproduce the HEVC bytes from the corresponding
+captured waveform. The probe rejects runs affected by the controller's CPU
+time thresholds. With the development packages for the codecs installed,
+run the following from the same directory as the previous commands.
+
+```sh
+c++ -O2 -std=c++17 -Iinclude -DDRTV_HEVC tools/compare_budget.cpp \
+  src/transport.cpp src/encoder.cpp src/hevc.cpp \
+  $(pkg-config --libs libvvenc libavcodec libavutil) -lz -pthread -o compare_budget
+python3 tools/compare_budget.py ./compare_budget "$REFERENCE" captures paired.csv
+cmp paired.csv results/paired-budget.csv
+```
+
+The [paired measurements](../results/paired-budget.csv) cover the three
+runs with a complete reference timeline. Each row represents two seconds.
+Each controller starts fresh and updates the next interval's QP from the
+actual use of its own budget. In 18 of 60 paired intervals the synchronous
+run used a QP one step lower. In the rest the luma errors were equal.

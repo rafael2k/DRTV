@@ -22,7 +22,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[C]{\sffamily\small\thepage}
 \fancyhead[L]{\sffamily\small DRTV project}
-\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.5.0 (2026-12)}
+\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.6.0 (2026-12)}
 \fancyfoot[C]{\sffamily\small Independent technical draft}
 \renewcommand{\headrulewidth}{0.35pt}
 \titleformat{\section}{\sffamily\large\bfseries\color{blue}}{\thesection}{1em}{}
@@ -49,7 +49,7 @@
 \begin{document}
 \thispagestyle{empty}
 \begin{flushright}
-{\sffamily\bfseries\Large DRTV 001 V0.5.0}\\[3pt]
+{\sffamily\bfseries\Large DRTV 001 V0.6.0}\\[3pt]
 {\sffamily December 2026}
 \end{flushright}
 \vspace{14mm}
@@ -64,14 +64,12 @@ Digital Radio TV Broadcast\\[1mm]for Digital Radio Mondiale\par}
 {\sffamily\large\bfseries\reportauthor\par}
 \vspace{6mm}
 \section*{Abstract}
-Digital Radio TV (DRTV) carries moving pictures and sound in a single 20~kHz Digital Radio Mondiale (DRM) channel. The proposed system carries H.265 or H.266 video as packet data alongside an independently decodable AAC service. The default H.265 profile groups two seconds of pictures under one timing reference. The receiver derives each presentation time from the DRM logical frame carrying the first packet, the picture cadence and the audio playback position.
-
-This specification defines service signalling, packet allocation and recovery after loss. The video profile includes progressive 576-line video at 25 frames/s and 480-line video at 30 frames/s. The evaluation covers 20~kHz channels in robustness modes A and B and a 100~kHz channel in mode E. In the H.266 waveform trials at 20~kHz, the Dream receiver recovered all 400 pictures of a 40~s interview at $320\times180$ pixels and 10 frames/s in each mode. The mean coded video rates were 18.23~kbit/s in mode A and 13.54~kbit/s in mode B. Separate radio-frequency bench tests demonstrated reception in modes A and E.
+A Digital Radio Mondiale (DRM) receiver can reproduce the sound of a television programme without decoding its pictures. Digital Radio TV (DRTV) retains the native DRM audio service and carries video in an associated synchronous stream. Each two-second sequence begins with an independently decodable picture. A directory gives the length of each access unit. The receiver derives presentation times from the DRM logical frame index and the audio playback position. At equal audio allocation and scheduling margin, synchronous carriage increases the maximum video rate over the previous packet format by 3.44~kbit/s in robustness mode A and 0.912~kbit/s in mode B at 20~kHz. In recorded waveform tests, Dream recovered all 400 pictures of a 40~s interview at $320\times180$ pixels and 10 frames/s in both modes. Mean H.265 rates were 28.09 and 22.97~kbit/s, with luma peak signal-to-noise ratios of 35.11 and 33.95~dB respectively. At 10~kHz in mode B, increasing the initial quantisation parameter from 36 to 44 enabled delivery of all 400 pictures at 9.84~kbit/s. With the same H.265 encoder, the synchronous budget improved luma quality by 0.11 to 0.31~dB over compact packet carriage on this source. In 300 single-field erasure trials the receiver recovered every following sequence. Separate audio tests in modes A, B and E yielded identical decoded samples in two versions of Dream.
 \vfill
 \textbf{Document status}\par
 Independent DRTV project draft for technical review. The designation DRTV 001 identifies this document within the project. ETSI and the DRM Consortium have not approved this specification. The service has no assigned application identifier.
 \par\medskip
-{\small\textsf{Revision date}\quad 29 December 2026\hfill\href{https://github.com/rafael2k/DRTV}{Project repository}}
+{\small\textsf{Revision date}\quad 30 December 2026\hfill\href{https://github.com/rafael2k/DRTV}{Project repository}}
 \clearpage
 {\small\setlength{\parskip}{0pt}
 \makeatletter
@@ -79,7 +77,7 @@ Independent DRTV project draft for technical review. The designation DRTV 001 id
 \makeatother
 \tableofcontents}
 \section*{Foreword}
-The DRTV project developed the application syntax, packet allocation method and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the video profiles. Annexes B to F provide the engineering rationale and measurement results. Annex G considers ionospheric reception. Annex H specifies compact transport. Annex I gives the rationale for the H.265 default.
+The DRTV project developed the application syntax, synchronous field format and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the video profiles. Annexes B to F provide the engineering rationale and measurement results. Annex G considers ionospheric reception. Annex H evaluates synchronous transmission. Annex I gives the rationale for the H.265 default.
 \section*{Verbal forms}
 Within the normative clauses, \emph{shall} expresses a requirement, \emph{should} a recommendation and \emph{may} a permission. Notes, examples and informative annexes impose no requirements. Conformance in this document refers solely to the proposed DRTV profile.
 \section*{Revision history}
@@ -90,13 +88,14 @@ Within the normative clauses, \emph{shall} expresses a requirement, \emph{should
 0.4 & Progressive SD at 25 and 30 frames/s, display geometry, transmitter buffering and full-rate measurements. The DU version remains 1.\\
 0.4.1 & Integrated 20~kHz DRM30 picture quality measurements in modes A and B.\\
 0.4.2 & Ionospheric propagation and programme recovery at MF and HF.\\
-0.5.0 & Compact transport, H.265 default, optional H.266 and capacity overrun handling.\\\bottomrule
+0.5.0 & Compact transport, H.265 default, optional H.266 and capacity overrun handling.\\
+0.6.0 & Synchronous video fields, sequence admission, receiver recovery and waveform tests.\\\bottomrule
 \end{tabularx}\par
 \clearpage
 \section{Scope}
-The present document specifies the carriage of progressive video in a DRM packet-mode stream associated with an audio service. It defines the service description, segmentation and reassembly of coded pictures, the relation between multiplex time and presentation time, and receiver recovery following loss.
+The present document specifies the carriage of progressive video in a synchronous DRM data stream associated with an independently decodable audio service in robustness modes A, B and E. It defines signalling, the field format, admission of closed sequences, presentation timing and recovery following loss. H.265 is the default coding format. H.266 is optional.
 
-The profile applies to DRM robustness modes A, B and E with one video component per associated AAC audio service. Version 2 uses compact transport as specified in Annex H. H.265 is the default coding format. H.266 and the version 1 H.266 transport are optional. The xHE-AAC demonstration in Annex I is informative. A normative xHE-AAC sample mapping, AV2 receiver profile, transmitter spectral masks and application identifier allocation remain outside the scope of this revision.
+The mapping of continued xHE-AAC access units to output samples, transmitter spectral masks and the assignment of an application identifier are outside the scope of this revision. Annexes C to E and I document earlier packet-mode trials. Annex H reports measurements of the synchronous profile.
 \section{References}
 \subsection{Normative references}
 The following editions apply to the proposed profile.
@@ -124,25 +123,24 @@ The following editions apply to the proposed profile.
 \subsection{Definitions}
 \textbf{access unit (AU)}\quad Coded data corresponding to one displayed picture, including the parameter sets and other associated data specified in Annex A.
 
-\textbf{anchor frame}\quad DRM logical frame carrying the first packet of fragment zero of an AU (version 1) or a closed sequence (version 2).
-
+\textbf{anchor frame}\quad Logical frame carrying the first field of a closed sequence.
 \textbf{closed sequence}\quad Sequence beginning with a random access picture in which decoding is independent of pictures preceding that sequence.
 
-\textbf{epoch}\quad Configuration identifier in version 1 or interval identifier in version 2. Equality of epoch values alone does not establish continuity.
+\textbf{epoch}\quad Eight-bit identifier of a presentation interval. Equality of epoch values alone does not establish continuity.
 
+\textbf{field}\quad Entire allocation of the synchronous video component in one logical frame.
 \textbf{programme time}\quad Time coordinate common to the video component and the associated audio samples, independent of the receiver's local clock origin.
 
-\textbf{slot}\quad Capacity occupied by one complete DRM packet in one logical frame.
+\textbf{slot}\quad One DRM packet position in the earlier packet format.
 
 \subsection{Symbols}
 \begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
-$M,A,X$ & MSC capacity, audio allocation and other allocations, in octets per logical frame\\
-$P,K$ & Packet data field length in octets and number of allocated packet slots per logical frame\\
-$T,F$ & Logical frame duration in seconds and its equivalent in 90~kHz ticks\\
-$L_i$ & Local index of the anchor frame for AU $i$\\
-$a(L)$ & Programme time of the first audio sample corresponding to logical frame $L$\\
-$\Delta_i,t_i$ & Transmitted offset and reconstructed presentation time of AU $i$, in ticks\\
-$f_s$ & Audio output sampling frequency, in samples per second per channel\\\bottomrule
+$M,A,X,B$ & MSC capacity, audio, other and video allocations, in octets per logical frame\\
+$U,N,G$ & Payload capacity per field in octets, fields per interval and reserved fields\\
+$C,S,J$ & Picture positions per sequence, payload size in octets and active field count\\
+$T,F$ & Logical frame duration in seconds and in 90~kHz ticks\\
+$L_0,a(L)$ & Anchor frame index and programme time of logical frame $L$\\
+$t_i,f_s$ & Presentation time of picture $i$ and audio sample rate per channel\\\bottomrule
 \end{tabularx}\par
 \subsection{Abbreviations}
 \begin{tabularx}{\linewidth}{@{}lYlY@{}}
@@ -163,7 +161,7 @@ MDI & Multiplex Distribution Interface & VVC & Versatile Video Coding\\
 \clearpage
 \section{Service organization and signalling}
 \subsection{Service association}
-The FAC shall identify an audio service in accordance with \refn{1}. The SDC audio information entity and the application information entity shall carry the same short identifier. The video stream identifier shall differ from the audio stream identifier. The audio component shall be decodable independently of the video component.
+The FAC shall identify an audio service in accordance with \refn{1}. The SDC audio information entity and the application information entity shall carry the same short identifier. Stream 0 shall carry audio and stream 1 shall carry video, both with equal error protection. The audio component shall be decodable independently of the video component.
 
 \begin{center}
 \begin{tikzpicture}[x=1mm,y=1mm,font=\small\sffamily,
@@ -173,7 +171,7 @@ arrow/.style={-{Latex[length=2mm]},draw=ink}]
 \node[box] (a) at (52,10) {SDC type 9\\Short ID $s$};
 \node[box] (v) at (52,-10) {SDC type 5\\Short ID $s$};
 \node[box] (pcm) at (105,10) {Audio stream\\AAC superframes};
-\node[box] (vid) at (105,-10) {Packet stream\\Video data units};
+\node[box] (vid) at (105,-10) {Synchronous stream\\Video fields};
 \draw[arrow] (svc.east) -- ++(5,0) |- (a.west);
 \draw[arrow] (svc.east) -- ++(5,0) |- (v.west);
 \draw[arrow] (a)--(pcm);\draw[arrow] (v)--(vid);
@@ -181,132 +179,132 @@ arrow/.style={-{Latex[length=2mm]},draw=ink}]
 \fig{Association of the two MSC components by short identifier}
 \end{center}
 \subsection{Application information entity}
-The multiplex description (type 0) shall specify the lengths of both streams. The application information entity (type 5) shall have the values in table 1. The audio information entity (type 9) shall describe the actual AAC configuration. The entity formats are specified in \refn{1}, clauses 6.4.3.1, 6.4.3.6 and 6.4.3.10.
+The multiplex description (type 0) shall specify the lengths of both streams. The application information entity (type 5) shall have the values in table 1. The audio information entity (type 9) shall describe the actual audio configuration. The entity formats are specified in \refn{1}, clauses 6.4.3.1, 6.4.3.6 and 6.4.3.10.
 \tab{Fields of the application information entity}
 \begin{tabularx}{\linewidth}{@{}Yll@{}}\toprule
 \textbf{Field}&\textbf{Value}&\textbf{Interpretation}\\\midrule
-Packet mode indicator & 1 & Packet mode\\
-Data unit indicator & 1 & Data units present\\
-Packet identifier & 0 & Dedicated video component\\
+Packet mode indicator & 0 & Synchronous stream mode\\
+Reserved bits & 000 & Three bits reserved for future use\\
+Enhancement flag & 0 & Base component\\
 Application domain & 0 & DRM-specific application\\
-Packet length & 121 & Octets in the packet data field\\
 Application data & 2 octets & DRM application identifier\\\bottomrule
 \end{tabularx}\par
 \subsection{Application identifier}
-A publicly deployed service shall use an identifier allocated in accordance with \refn{2}, clause 4.1. The identifier for this proposal remains unassigned. The value \code{0xFFFF} is reserved. Its use in the supplied test vectors is restricted to identification of this profile under laboratory conditions.
-\note{The test entity for short ID 0 and stream ID 1 is \code{08 51 C0 79 FF FF}. The laboratory identifier conveys no information about the video codec.}
+The laboratory value \code{0xFFFF} falls within the proprietary range of \refn{2}, clause 4.3.2.1. No public identifier has been assigned to DRTV. A receiver shall use the laboratory value only by prior agreement. The type 5 entity for short ID 0, stream ID 1 and version 0 is \code{06 51 00 FF FF}. The field header identifies the video codec.
 \clearpage
-\section{Data unit syntax}
-\subsection{General requirements}
-A transmitter shall use version 2 with H.265 by default. A receiver conforming to this revision shall support that combination. A service may use H.266 with either version. For version 2, Annex H specifies the header, payload, timing and admission rules. Clauses 5.1 to 5.3 below specify the version 1 H.266 syntax.
+\section{Synchronous video field}
+\subsection{Field boundaries}
+The video component shall occupy one synchronous data stream in accordance with \refn{2}, clause 5.1.1. Its field of $B$ octets shall coincide with the component allocation in each logical frame. The field size shall remain constant until multiplex reconfiguration. A field shall contain either one fragment with its header or $B$ zero octets. No DRM packet header, packet CRC or data unit indicator shall be inserted.
 
-One version 1 video DU shall contain a header followed by one fragment of a single AU. The header length shall be 16 octets. Octet numbering starts at zero. Multi-octet integers shall be unsigned and transmitted most significant octet first. Within an octet, bit 7 denotes the most significant bit.
-\tab{Video DU header, version 1}
-\begin{tabularx}{\linewidth}{@{}llrY@{}}\toprule
-\textbf{Octet}&\textbf{Field}&\textbf{Bits}&\textbf{Semantics}\\\midrule
-0 & \code{version} &4& Bits 7 to 4. Value 1.\\
-0 & \code{codec} &2& Bits 3 and 2. Value 0 denotes H.266. Value 1 is reserved for AV2 (clause A.6). Values 2 and 3 are reserved.\\
-0 & \code{R} &1& Bit 1. A value of 1 identifies a RAP.\\
-0 & \code{D} &1& Bit 0. A value of 1 signals a discontinuity and requires $R=1$.\\
-1 & \code{epoch} &8& Decoding configuration identifier.\\
-2--3 & \code{sequence} &16& AU sequence number modulo $2^{16}$.\\
-4--7 & \code{pts\_delta} &32& Presentation offset $\Delta_i$ in 90~kHz ticks. The permitted range is 0 to 450\,000 inclusive.\\
-8--9 & \code{au\_size} &16& Total coded length of the AU, from 1 to 65\,535 octets.\\
-10--11 & \code{offset} &16& Position of the first coded octet of the fragment within the AU.\\
-12--15 & \code{au\_crc} &32& CRC-32 of the complete coded AU.\\\bottomrule
+A transmission interval shall span two seconds. Consecutive active fields shall carry one closed sequence, beginning in the first logical frame of the interval. Any unused fields at the end of the interval shall contain only zeroes. An interval may be entirely idle.
+\subsection{Header}
+An active field shall begin with the 16 octets in table 2. Integers occupying more than one octet shall be unsigned, most significant octet first. Offsets in the table start at zero.
+\tab{Header of an active video field}
+\begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
+\textbf{Octets}&\textbf{Field}&\textbf{Value or interpretation}\\\midrule
+0&Format&\code{0x2B} for H.265 or \code{0x23} for H.266. Other nonzero values are reserved.\\
+1&Epoch&Transmission interval index plus one, modulo 256. The first interval has index zero.\\
+2--3&Picture count $C$&Number of nominal picture positions, including held positions, as specified in table A.1.\\
+4--7&Presentation delay&180\,000 ticks at 90~kHz from the anchor frame.\\
+8--9&Payload length $S$&Total number of octets in the directory and coded pictures.\\
+10--11&Offset $o$&Index of the first payload octet carried in this field.\\
+12--15&Sequence CRC&CRC-32 over the $S$ payload octets in transmission order.\\\bottomrule
 \end{tabularx}\par
-\subsection{Sequence continuity}
-The sequence number shall increase by one per AU, except when $D=1$. A change of codec or decoding configuration shall increment the epoch modulo 256 and set both R and D. The first AU after a restart shall have $R=D=1$. Each fragment of an AU shall repeat all header fields except \code{offset}.
+All fields of the same sequence shall repeat the header with only the offset changing. The interval index shall advance through idle intervals. Its value at acquisition need not be known.
+\subsection{Picture directory}
+The payload shall start with $C$ unsigned, big-endian, 16-bit lengths $\ell_i$, followed by the corresponding AUs in display order. Each positive length shall specify one complete AU. The first length shall be positive. Only H.265 permits zero lengths, subject to clause 6.3. The length shall satisfy
+\begin{equation}
+ S=2C+\sum_{i=0}^{C-1}\ell_i,\qquad 2C<S\leq65\,535.
+\end{equation}
 \subsection{Integrity check}
-The CRC input shall consist of the coded AU octets in increasing offset order. The application header and packet padding shall be excluded. The polynomial is \code{0x04C11DB7}. The input and output are reflected. The initial register and final exclusive-OR mask are both \code{0xFFFFFFFF}. The check value for the nine ASCII characters \code{123456789} is \code{0xCBF43926}.
-\subsection{Idle data unit}
-A DU comprising the single octet \code{00} shall denote an idle slot. An idle DU shall occur only outside a fragmented payload. The receiver shall discard it without advancing the AU sequence number.
+The CRC input shall include the directory and coded pictures. It shall exclude the field headers and zero fill. CRC-32/ISO-HDLC uses polynomial \code{0x04C11DB7}, reflected input and output and the initial register and final exclusive-OR mask \code{0xFFFFFFFF}. The check value for the ASCII string \code{123456789} is \code{0xCBF43926}.
 \clearpage
-\section{Packetization and capacity allocation}
-\subsection{Segmentation}
-Packetization shall conform to \refn{1}, clause 6.6 and \refn{2}, clause 5.1.3. A DU shall occupy one to eight consecutive packets of the video component. The eight-packet limit is specific to this profile. A DU may span logical frames.
-
-With $P=121$, the maximum coded fragment length is $B=8P-16=952$ octets. Each non-final fragment shall contain $B$ coded octets. The first offset shall be zero and subsequent offsets shall increase by the length of the preceding coded fragment. The final fragment shall end at the declared AU or sequence length. Interleaving of distinct payloads is prohibited.
-\subsection{Packet construction}
-The first and last flags shall delimit each DU. The continuity index shall increase modulo eight for successive packets of the same packet identifier, including idle packets. An incompletely occupied final packet shall use the padding indicator and the useful-length field specified in \refn{1}. The DRM packet CRC applies independently of the application CRC.
-\subsection{Allocation rule}
-Let $s$ denote the AU size in version 1 or the complete payload size in version 2, in octets. With $q=\lfloor s/B\rfloor$ and $r=s-qB$, the required number of slots is
+\section{Allocation and admission}
+\subsection{Logical frame allocation}
+Let $M$ be the MSC capacity in whole octets per logical frame, $A$ the allocation for the audio stream including its framing, and $X$ the capacity used by other components. For the two-stream service $X=0$. The allocation shall satisfy $16<B\leq\min\{4\,095,M-A-X\}$. The number of payload octets available per active field is $U=B-16$. The first fragment shall start at offset zero. Fragment $j$, numbered from zero, shall start at $o_j=jU$ and carry $\min(U,S-o_j)$ payload octets. Any remaining octets in that field shall be zero.
+\subsection{Admission criterion}
+There are $N=2/T$ logical frames in a transmission interval. A transmitter may reserve $G$ trailing idle fields as a scheduling margin, with $0\leq G<N$. For $U(N-G)>2C$, the number $J$ of active fields and the maximum video elementary stream rate $R_{\max}$ for $C$ positions satisfy
 \begin{equation}
- n(s)=8q+
- \begin{cases}
- 0,&r=0,\\
- \lceil(r+16)/P\rceil,&r>0.
- \end{cases}
+ J=\left\lceil S/U\right\rceil\leq N-G,\qquad
+ R_{\max}=\frac{8}{2\,000}\left(\min\{65\,535,(N-G)U\}-2C\right)
+ \quad\text{(kbit/s)}.
 \end{equation}
-The number of allocated slots shall satisfy
-\begin{equation}
- K\leq\left\lfloor\frac{M-A-X}{P+3}\right\rfloor .
-\end{equation}
-For version 1, in an interval of $N$ logical frames with $G$ frames reserved for scheduling margin, the transmitter shall ensure that $\sum_i n(s_i)\leq K(N-G)$. The transmitter shall also satisfy each AU presentation deadline. The aggregate inequality alone does not ensure timely delivery if coded AUs become available late.
+The transmitter shall admit a sequence only if the entire payload fits and is available by the first field deadline. The margin is a transmitter choice. Its value need not be signalled.
+\tab{Example allocations with equal error protection, level 1, at 10 frames/s}
+\begin{tabularx}{\linewidth}{@{}Yrrrrrrr@{}}\toprule
+\textbf{Mode and bandwidth}&$M$&$A$&$B$&$N$&$G$&\textbf{Max. $S$}&$R_{\max}$\\\midrule
+A, 20 kHz &2\,749&657&2\,092&5&0&10\,380&41.360\\
+B, 20 kHz &2\,145&657&1\,488&5&0&7\,360&29.280\\
+B, 10 kHz &1\,048&411&637&5&0&3\,105&12.260\\
+E, 100 kHz, AAC-LC &1\,530&131&1\,399&20&2&24\,894&99.416\\
+E, 100 kHz, xHE-AAC &1\,530&140&1\,390&20&2&24\,732&98.768\\\bottomrule
+\end{tabularx}\par
+The examples use 64-QAM in modes A and B and 16-QAM in mode E. The directory occupies 40 octets in each example. The rate is a ceiling for one interval. Actual rates are given in Annex H.
+\subsection{Capacity overrun}
+For H.265 the transmitter may retain the longest prefix of complete AUs satisfying clause 6.2. It shall set the remaining lengths to zero, preserve $C$ and recalculate $S$ and the CRC. The receiver shall hold the last retained picture for the omitted positions. A transmitter shall send an idle interval if the directory and first AU cannot fit, if an H.266 sequence exceeds capacity or if the transmission deadline expires. The audio timeline and subsequent interval boundaries shall remain unchanged.
 \subsection{Example of segmentation}
-The first AU in the supplied 4-QAM VVC test vector comprises 1\,597 octets. Its first header, in hexadecimal, is
-\begin{center}\code{13 01 0000 0002BF20 063D 0000 1A7BAAC7}.\end{center}
-The two fragments contain 952 and 645 coded octets. Their offsets are 0 and 952. The first DU occupies eight packets and the second occupies six. For $K=4$ and an initial slot index of zero, the last packet occurs in logical frame 3, counting from zero.
+In the first mode A interval of table H.2, $S=5\,229$ and $U=2\,076$. The field offsets are 0, 2\,076 and 4\,152. The third field carries 1\,077 payload octets and 999 zero octets after its header. The last two fields are idle. The same payload in mode B at 20~kHz occupies four fields.
 \clearpage
 \section{Programme timing}
 \subsection{Reference time}
-The presentation time scale shall be 90\,000 ticks per second. The multiplex time origin may be chosen locally at acquisition. All components of the selected service shall use the same origin. The 90~kHz unit follows the convention in \refn{i.3}. No PCR or PES syntax is required by this profile.
+The presentation time scale shall be 90\,000 ticks per second. A receiver may choose a local origin at acquisition. All components of the service shall use the same origin. The unit follows the convention in \refn{i.3}. The profile requires neither PCR nor PES syntax.
 
-Let $L$ be the index of a logical frame at the output of MSC deinterleaving. The index shall advance once per logical frame, including an erased frame when the duration of the erasure is known. A receiver unable to establish the number of missing frames shall reacquire the timing reference. The index shall not be derived by counting received video DUs.
-\tab{Mapping of programme time to AAC superframes}
+Let $L$ be the logical frame index at the output of MSC deinterleaving. The index shall advance once per logical frame, including an erased frame when the duration of the erasure is known. A receiver unable to establish the number of missing frames shall reacquire the timing reference. The start of the field at offset zero defines the anchor $L_0$.
+\tab{Logical frame and audio superframe durations}
 \begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
 \textbf{Quantity}&\textbf{Modes A and B}&\textbf{Mode E}\\\midrule
-Logical frame duration $T$ &400 ms&100 ms\\
+Logical frame duration $T$&400 ms&100 ms\\
 Ticks per logical frame $F=90\,000T$&36\,000&9\,000\\
-AAC superframe duration&400 ms&200 ms\\
-Logical frames per AAC superframe&1&2\\
+Audio superframe duration&400 ms&200 ms\\
+Logical frames per audio superframe&1&2\\
 PCM samples per channel per superframe at 48 kHz&19\,200&9\,600\\\bottomrule
 \end{tabularx}\par
-For AAC, the first programme sample of the audio superframe shall coincide with the start of its first logical frame. The start of the second logical frame in mode E corresponds to the sample 100~ms later. The reference shall satisfy
-\begin{equation}
- a(L+m)=a(L)+mF,\qquad t_i=a(L_i)+\Delta_i .
+\subsection{Presentation time}
+Let $a(L)$ denote the programme time at the beginning of logical frame $L$. For $m$ logical frames and picture position $i$ in the closed sequence, the following relations shall apply.
+\begin{equation}\label{eq:time}
+ a(L+m)=a(L)+mF,\qquad t_i=a(L_0)+180\,000+i\frac{180\,000}{C},\quad 0\leq i<C.
 \end{equation}
-The first packet of fragment zero determines the anchor. In version 2 all pictures share this anchor and clause H.3 determines the offsets. The remaining provisions for individual AU offsets apply to version 1. A multiplexer that changes the anchor frame shall recompute $\Delta_i$ to preserve $t_i$. If the new offset is outside the range in table 2, the transmitter shall reschedule the AU or omit the affected prediction chain.
-\subsection{Timestamp generation}
-In version 1, for a constant picture rate $f_v$, the picture interval is $d=90\,000/f_v$. If slot $k_i$ is the first slot of AU $i$, relative to the beginning of a transmission interval with $K$ dedicated slots per frame, the offset for a lead of $H$ ticks is
-\begin{equation}
- \Delta_i=H+i\,d-F\lfloor k_i/K\rfloor .
-\end{equation}
-The encoder shall align the associated programme audio with the intended presentation time, accounting for encoder priming once. The receiver shall compensate its own decoding and playout delays. Transport lead, coding delay and random access interval are distinct parameters.
+The anchor shall refer to the first field even when the last fragment is received several frames later. The next interval shall begin at $L_0+N$. An omitted picture shall retain its position in the time scale.
+
+For AAC the first programme sample of the audio superframe shall coincide with the start of its first logical frame. In mode E the second logical frame begins 100~ms later. For xHE-AAC, a coded audio AU may cross a superframe boundary. The mapping from a continued AU to the output sample clock is outside the present profile (clause B.5).
 \subsection{Transmitter buffering}
-A transmitter may buffer the programme before multiplexing. It shall apply equal additional programme delay to all associated components and shall preserve the original source time of each retained picture and audio sample. A change in the amount of queued material shall not advance the presentation time of a subsequent sequence. The anchor shall be the actual first packet of the AU or compact sequence, as applicable.
-\note{In the 4-QAM test, $H=180\,000$, $K=4$, $d=11\,250$ and $k_1=14$. The second picture has $\Delta_1=164\,250$ ticks and $t_1-a(0)=191\,250$ ticks.}
+The transmitter shall align the associated programme audio to the intended picture presentation time and compensate for encoder priming once. Additional buffering shall delay all components equally. The receiver shall compensate its own decoding and playout delays.
+
+\note{The reference HEVC transmitter uses two seconds for capture, two seconds for coding and two seconds for transmission. The six-second nominal programme delay includes the two-second presentation delay carried in the header.}
 \clearpage
 \section{Receiver requirements}
 \subsection{Acquisition and reassembly}
-The receiver shall select the associated component by service identity and application signalling. It shall verify the packet CRC, packet identifier, continuity index, first and last indicators and padding before accepting a DU. Reassembly shall commence at offset zero. In version 2 the receiver shall validate the entire payload in accordance with clause H.2. In version 1 the receiver shall reject an AU if a fragment is missing, duplicated, overlaps an earlier fragment, changes the AU metadata, exceeds the declared length or fails the AU CRC.
+The receiver shall select the associated component by service identity, application domain, stream mode and application identifier. It shall accept the start of a sequence only in an active field with offset zero. It shall verify the format, picture count, delay, length, offset and fill before accepting a fragment. A continuation shall match the current header, expected offset and successive logical frame index. A new offset-zero field shall supersede any incomplete sequence.
 
-The receiver shall enter the decoding state only after receiving an intact RAP with a supported configuration. A valid RAP may be used for acquisition at any sequence number. If configuration data are unavailable, the receiver shall continue the audio service and await a subsequent RAP.
+The receiver shall verify the total length, sequence CRC and all directory entries before releasing any AU. It shall reject a missing first picture, a zero entry between coded pictures or a zero length in H.266. An idle field during incomplete reassembly shall invalidate that sequence.
 \subsection{Presentation}
-The receiver shall associate each decoded audio block with its position in programme time. It shall account for samples pending in the decoder, resampler, application queue and audio device. The receiver shall use the resulting estimate of audio presentation time to schedule pictures. Arrival time at the packet interface shall not determine presentation time.
+The receiver shall initialize decoding at a complete random access picture with a supported configuration. For audio-referenced playout it shall estimate the position of the audible programme from decoded sample counts and samples pending in the decoder, resampler, application queue and output device. Picture scheduling shall use equation~\eqref{eq:time}. An implementation using a local timer in the absence of an audio position estimate should indicate this condition to the user.
 
-At each display opportunity the receiver should present the most recent decoded picture whose timestamp is due. It may suppress late pictures while retaining the references needed for decoding. A receiver joining an ongoing service shall discard obsolete presentation events. The act of opening a display window shall not establish a new programme time origin.
+At each display opportunity the receiver should present the most recent decoded picture whose timestamp is due. It may suppress late pictures while retaining required prediction references. Opening a display window shall preserve the established programme time origin.
 \subsection{Discontinuity and loss}
 \tab{Receiver actions following loss or discontinuity}
 \begin{tabularx}{\linewidth}{@{}p{49mm}Y@{}}\toprule
 \textbf{Condition}&\textbf{Required action}\\\midrule
-Invalid DU or AU, missing sequence number or failed decode & Discard the affected prediction chain and wait for an intact RAP.\\
-Change of epoch with R and D & Initialize the new configuration. Retain valid pictures from the preceding epoch with earlier presentation times.\\
-Unknown elapsed time, change of service or loss of multiplex synchronization & Invalidate the prior time mapping and discard pending fragments and pictures.\\
-Receiver queue overflow & Discard complete prediction chains as necessary. Resume from a retained or subsequently received RAP.\\
-Unsupported version or codec & Reject the video component and preserve independent audio reception.\\\bottomrule
+Missing, duplicate or inconsistent continuation, invalid directory or failed CRC & Discard the incomplete sequence and resume acquisition at an offset-zero field.\\
+Failed video decode & Suppress dependent pictures until the next intact random access point.\\
+New closed sequence & Initialize the signalled configuration. Retain any earlier pictures that are still due for presentation.\\
+Unknown elapsed time, change of service or loss of multiplex synchronization & Invalidate the previous time mapping and discard pending fragments and pictures.\\
+Receiver queue overflow & Discard complete prediction chains as necessary. Resume from a retained or subsequently received random access point.\\
+Unsupported format & Reject the video component and preserve independent audio reception.\\\bottomrule
 \end{tabularx}\par
 \subsection{Resource limits}
-Implementations shall validate the signalled sizes before allocating storage. A receiver shall maintain at most one incomplete payload per selected video component. It shall bound its presentation queue. A video decoding failure shall not suspend the audio decoder.
+Implementations shall validate the signalled sizes before allocating storage. A receiver shall maintain at most one incomplete payload per selected video component and shall bound its presentation queue. A video decoding failure shall not suspend the audio decoder.
+
+\clearpage
 \appendix
 \renewcommand{\theHtable}{annex.\thesection.\arabic{table}}
 \annex{normative}{H.265 and H.266 video application profiles}
 \subsection{Coded representation}
-Each coded AU shall contain one progressive picture. The default coding format shall be H.265 High Efficiency Video Coding (HEVC), Main profile, 8-bit 4:2:0, in the Annex B byte stream format of \refn{4}. The AU boundaries shall be given by the compact directory. An AU delimiter is optional for HEVC.
+Each coded AU shall contain one progressive picture. The default coding format shall be H.265 High Efficiency Video Coding (HEVC), Main profile, 8-bit 4:2:0, in the Annex B byte stream format of \refn{4}. The directory in clause 5.3 shall specify the AU boundaries. An AU delimiter is optional for HEVC.
 
 The optional H.266 Versatile Video Coding (VVC) format shall use the Annex B byte stream format of \refn{3}, an AU delimiter and 8-bit or 10-bit 4:2:0 samples. Both formats shall use a single layer. Each closed sequence shall begin with an IDR picture and include all parameter sets required for independent decoding. No picture shall depend on a preceding sequence. Decoding order shall equal presentation order. The maximum active luma dimensions shall be 960 by 576 samples.
 \subsection{Picture cadence and random access}
-Each closed sequence shall occupy two seconds of programme time, including any held positions in clause H.3. The frame rate shall be constant within a sequence and shall be selected from table A.1. A format or cadence change shall be signalled at the beginning of a new sequence as specified in clause 5.2 or Annex H.
+Each closed sequence shall occupy two seconds of programme time, including any held positions in clause 6.3. The frame rate shall be constant within a sequence and shall be selected from table A.1. A change of codec or cadence shall be signalled in the header at a sequence boundary. Any change of geometry shall be signalled in the parameter sets of the new sequence.
 \renewcommand{\thetable}{\thesection.\arabic{table}}\setcounter{table}{0}
 \tab{Picture cadence and presentation interval}
 \begin{center}
@@ -332,18 +330,17 @@ A receiver shall support the progressive SD formats specified in table A.2. The 
 576p25&$720\times576$&25&$16:15$&$64:45$\\
 480p30&$720\times480$&30&$8:9$&$32:27$\\\bottomrule
 \end{tabularx}\par
-At 25 and 30 frames/s respectively, five and six picture periods occupy one mode E AAC superframe. The corresponding counts in modes A and B are ten and twelve. Packet allocation shall satisfy clause 6 for the complete sequence, including fragmentation and padding.
+At 25 and 30 frames/s respectively, five and six picture periods occupy one mode E AAC superframe. The corresponding counts in modes A and B are ten and twelve. Each complete sequence shall satisfy the admission criterion in clause 6.2.
 \subsection{Timing of full-rate SD pictures}
 Let $t_0$ denote the presentation time of the first picture of a closed sequence. If $s_0$ denotes the corresponding programme sample index at 48~kHz, the subsequent presentation times and sample indices shall satisfy
 \begin{align*}
  \mathrm{576p25}:\quad & t_i=t_0+3\,600i, & s_i&=s_0+1\,920i, & 0&\leq i<50,\\
  \mathrm{480p30}:\quad & t_i=t_0+3\,000i, & s_i&=s_0+1\,600i, & 0&\leq i<60.
 \end{align*}
-In the absence of a programme gap, the first picture of the following sequence shall have presentation time $t_0+180\,000$ and correspond to sample $s_0+96\,000$, including when the format changes. A receiver shall derive the cadence from reconstructed presentation times. It shall not infer the cadence from the number of packets received during a logical frame.
+In the absence of a programme gap, the first picture of the following sequence shall have presentation time $t_0+180\,000$ and correspond to sample $s_0+96\,000$, including when the format changes. A receiver shall derive the cadence from reconstructed presentation times. It shall not infer the cadence from the number of active fields.
 
 \note{A square-sample representation of a 16:9 picture may use $960\times540$. The choice of raster and cadence is independent of the amount of data available in the multiplex.}
-\subsection{AV2 code point}
-The code point 1 in table 2 is reserved within this draft for experiments using \refn{i.8}. The experiments place the coded temporal unit for one displayed picture in the AU, excluding the IVF file and record headers. Support for this code point is outside the conformance requirements.
+\note{The AV2 measurements in Annex C concern source coding only. This profile assigns no AV2 format value.}
 \annex{informative}{Relation to digital radio and television systems}
 \setcounter{table}{0}
 \subsection{Prior work}
@@ -354,10 +351,10 @@ The terrestrial DMB video service in \refn{i.1} specifies MPEG-4 SL encapsulatio
 \begin{tabularx}{\linewidth}{@{}p{31mm}YY@{}}\toprule
 \textbf{Function}&\textbf{DMB video service \refn{i.1}}&\textbf{DRTV profile}\\\midrule
 Service signalling & DAB FIG 0/13 and MPEG programme signalling & DRM audio service with an associated SDC type 5 entity\\
-Media transport & MPEG-4 SL and MPEG-2 TS & AAC stream and separate DRM packet stream\\
-Timing & MPEG clock references and media timestamps & Logical frame index, AU offset and audio sample position\\
+Media transport & MPEG-4 SL and MPEG-2 TS & Native audio and associated synchronous video stream\\
+Timing & MPEG clock references and media timestamps & Anchor frame, picture index and audio sample position\\
 Video coding & H.264 Baseline, level 1.3, up to 30 frames/s & H.265 or H.266, up to $960\times576$ at 30 frames/s\\
-Additional protection & Outer Reed--Solomon coding and convolutional interleaving \refn{i.2} & Packet and AU integrity checks followed by RAP recovery\\\bottomrule
+Additional protection & Outer Reed--Solomon coding and convolutional interleaving \refn{i.2} & Sequence CRC and recovery at the next RAP\\\bottomrule
 \end{tabularx}\par
 \subsection{Transport capacity bound}
 The DMB outer code maps a 188-octet packet to 204 octets. A TS packet with the minimum header provides at most 184 payload octets. With one packet each per PAT and PMT transmission every 500~ms, at least four protected packets per second convey these tables. For a hypothetical post-channel-coding allocation $R$ in kbit/s the resulting upper bound is
@@ -385,15 +382,15 @@ Single sample at 48 kHz &1.875&0.0625\\\bottomrule
 \end{tabularx}\par
 A 3~kHz scale represents all picture intervals in table A.1 exactly. Changing the unit alone leaves the four-octet field unchanged. Quantizing the offset at the sample interface would reduce timing resolution. The proposed wire format retains the 90~kHz scale. Receivers can maintain exact sample counts internally and round at the interface.
 \subsection{Relation to application event timing}
-The Ginga-over-DRM proposal \refn{i.6}, Annex A.1, defines a 33-bit time base advancing by 1\,000 units per audio superframe. Its reference is determined by the packet completing the time-base message. Clause 7 instead specifies the first packet of a video AU as the anchor.
+The Ginga-over-DRM proposal \refn{i.6}, Annex A.1, defines a 33-bit time base advancing by 1\,000 units per audio superframe. Its reference is determined by the packet completing the time-base message. In clause 7 the anchor is the first field of a closed video sequence.
 
 For a matched pair $(g_0,p_0)$ on a running application timeline, the conversion is $p=p_0+(g-g_0)S/1000$, where $S$ denotes the audio superframe duration in 90~kHz ticks. The conversion yields 36 ticks per unit in modes A and B and 18 in mode E. A pause suspends the mapping. A discontinuity requires a new pair. The experiments did not include a Ginga application.
 \subsection{Applicability to xHE-AAC}
 In \refn{1}, clause 5.3.1.3, an xHE-AAC access unit may cross an audio superframe boundary. The bit reservoir also affects initial buffering. Counting complete decoded AUs in a received superframe does not determine the position of its first programme sample. An extension requires a sample mapping that survives variable AU counts, reservoir changes and acquisition within a continued AU.
-\annex{informative}{Multiplex configurations and source coding experiments}
+\annex{informative}{Packet-mode multiplex and source coding experiments}
 \setcounter{table}{0}
 \subsection{Multiplex capacity}
-The experiments used equal error protection and no other MSC reservations. The data stream used $P=121$ octets. The reported audio allocation includes its framing. The field ceiling $8KP/(1000T)$, in decimal kbit/s, excludes the three octets of DRM packet overhead and includes DU headers and padding. Annex H of \refn{1} provides indicative capacities. The figures in table C.1 use the whole-octet allocations generated by WSCS.
+The experiments used equal error protection and no other MSC reservations. Each frame contained $K$ packet slots with $P=121$ data octets per slot. The reported audio allocation includes its framing. The field ceiling $8KP/(1000T)$, in decimal kbit/s, excludes the three octets of DRM packet overhead and includes DU headers and padding. Annex H of \refn{1} provides indicative capacities. The figures in table C.1 use the whole-octet allocations generated by WSCS.
 \tab{Test allocations and two-second scheduling limits}
 \begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}\toprule
 \textbf{Mode, MSC, level}&$M$&$A$&$K$&\textbf{MSC kbit/s}&\textbf{Field kbit/s}&\textbf{Slot limit}\\\midrule
@@ -473,7 +470,7 @@ Let $c_j$ be the time in seconds taken by a single encoder to process sequence $
 With $B$ seconds of additional buffering, the sequence is ready for its assigned interval if $w_j+c_j\leq 2+B$, neglecting multiplex preparation time. A finite buffer can absorb a temporary increase in processing time. A sustained mean processing time above two seconds exhausts any finite reserve.
 
 In a separate mode E software loopback, a low-complexity $720\times480$ source at 30 frames/s and a 997~Hz tone were supplied through WSCS. A three-second interruption of the capture process was introduced with $B=10$~s. Four video intervals were transmitted without a reported missed deadline or audio underflow. The detected audio onset was 16.075~s from the start of decoded PCM. This test measured recovery from input interruption. In a second run, a three-second pause was inserted in the first encoder job in place of the capture interruption. The first job took 4.58~s. The transmitter delivered all four scheduled intervals without a missed deadline. The measured audio onset remained 16.075~s. With no reserve and no pause the measured onset was 6.075~s.
-\annex{informative}{Random access, loss sensitivity and encoder latency}
+\annex{informative}{Random access and loss in packet mode}
 \setcounter{table}{0}
 \subsection{Controlled change of random access interval}
 A single 12~s sequence of 180 frames was generated with \code{testsrc2} at $336\times188$ and 15 frames/s. The same source samples were partitioned into ten 18-picture or six 30-picture closed sequences. Each sequence used a fresh VVenC instance at QP 38, the faster preset, four threads and the reduced-buffer configuration in clause D.3. Decoded luma squared errors were pooled before conversion to dB. A 1.2~s interval accommodates 18 pictures at 15 frames/s but only 9.6 picture periods at 8 frames/s. The two-second interval in Annex A accommodates an integral number of pictures at each specified cadence.
@@ -489,14 +486,14 @@ Expected displayed pictures, $p=0.01$&71.66\%&62.37\%\\\bottomrule
 \end{tabularx}\par
 Shortening the interval increased coded rate by 13.9\% and occupied slots by 9.8\%. For a uniformly distributed acquisition instant, the mean time to the next sequence boundary decreases from 1.0~s to 0.6~s. This excludes acquisition of service information, delivery of the RAP and the presentation lead. Under the loss model below the shorter interval increased expected picture availability by 9.28 percentage points.
 \subsection{Residual loss model}
-Let $p$ be the probability of independent packet loss after channel decoding. The model suppresses all dependent pictures following the first unrecoverable AU of a sequence. It assumes acquisition of the multiplex, no concealment and no application FEC. For a sequence of $m$ AUs the expected fraction of new pictures displayed is
+Let $p$ be the probability of independent packet loss after channel decoding. The model suppresses all dependent pictures following the first unrecoverable AU of a sequence. It assumes acquisition of the multiplex, no concealment and no application FEC. An AU of $s=952q+r$ octets, $0\leq r<952$, occupies $n(s)=8q$ packets plus $\lceil(r+16)/121\rceil$ packets if $r>0$. For a sequence of $m$ AUs the expected fraction of new pictures displayed is
 \begin{equation}
  \eta(p)=\frac{1}{m}\sum_{i=0}^{m-1}(1-p)^{\sum_{j=0}^{i} n(s_j)} .
 \end{equation}
 For the VVenC, AVM and SVT-AV2 cases in table C.2, respectively, $\eta(0.01)$ is 66.17\%, 58.75\% and 65.16\%. If a single, uniformly selected logical frame out of 20 is erased instead, the corresponding means are 45.00\%, 31.25\% and 42.50\%. These calculations do not estimate the packet loss distribution of an RF channel.
 \subsection{VVenC input buffering}
 The submission probe used $336\times188$, 15 frames/s, QP 38 and four threads. With picture reordering, look-ahead and temporal filtering disabled, four parallel frames and perceptual quantization enabled, the encoder first returned an AU on submission 21. Disabling parallel frames reduced this to 15. Disabling QPA, BIM and parallel GOP processing reduced it to 9. The corresponding source fill times were 1.333, 0.933 and 0.533~s. Processing, transport and output delay are additional.
-\annex{informative}{Implementation and validation}
+\annex{informative}{Validation of the earlier packet transport}
 \setcounter{table}{0}
 \subsection{Signal processing chain}
 Video encoding and packetization were performed before transmission. The WSCS content server combined the packet stream with FDK-encoded AAC and produced MDI frames \refn{i.5}. Dream generated the DRM waveform. Receiver tests used either a complex sample file or a LimeSDR Mini transmitter and Airspy HF+ receiver in a dummy-load bench arrangement.
@@ -515,7 +512,7 @@ arrow/.style={-{Latex[length=2mm]},draw=ink}]
 \end{tikzpicture}
 \fig{Transmission and reception paths}
 \end{center}
-The MDI logical frame count identifies the multiplex frame at the modulator input. Its numerical value is unnecessary at the broadcast receiver. The receiver derives a local sequence of logical frames and applies equation (3).
+The MDI logical frame count identifies the multiplex frame at the modulator input. Its numerical value is unnecessary at the broadcast receiver. In these tests each AU carried an offset from the logical frame containing its first packet.
 \subsection{File-based validation}
 The mode E extractor recovered the MSC packet component, verified the service description and compared complete sequences with their pre-modulation representation. Capture boundaries exclude some frames from the recovered interval.
 \tab{Mode E file experiments}
@@ -663,10 +660,11 @@ Measurements were conducted on Debian 13, x86-64, Intel Core i7-6700HQ, with FFm
 \href{https://github.com/Drm-tools/dream/tree/2.4.0pre22}{Dream 2.4.0pre22}&\code{dcbcce75}&Initial file experiments\\
 \href{https://github.com/Drm-tools/dream/commit/6034c3325b27ac4d856a84b8db90c5b8b9c41ede}{Dream receiver with VVdeC}&\code{6034c332}&Mode E RF demonstration\\\bottomrule
 \end{tabularx}\par
-The WSCS working copy included unrelated MOT changes. The experiments used its PacketFile and FDK audio components. The playback tests in clauses E.5 and E.6 used the timing code of Dream revision \href{https://github.com/Drm-tools/dream/commit/19dbe7a8c7540680429a30930a534e92c04e220f}{\code{19dbe7a8}} with an ALSA output connected to a virtual PulseAudio sink.
+The earlier tests used WSCS PacketFile and FDK audio. The playback tests in clauses E.5 and E.6 used the timing code of Dream revision \href{https://github.com/Drm-tools/dream/commit/19dbe7a8c7540680429a30930a534e92c04e220f}{\code{19dbe7a8}} with an ALSA output connected to a virtual PulseAudio sink.
 \subsection{Test material}
-The \href{https://github.com/rafael2k/DRTV}{DRTV repository} contains the LaTeX source, multiplex configurations, coded synthetic sequences, recovered packets, test programs and measurement records. The private interview material and raw RF recordings are excluded. Reproducing tables C.4, E.2, E.3 and E.5 requires the original excerpts.
+The \href{https://github.com/rafael2k/DRTV}{DRTV repository} contains the LaTeX source, multiplex configurations, coded synthetic sequences, recovered packets, test programs and measurement records. Private source material for tables C.4, E.2, E.3, E.5 and H.2 and raw RF recordings are excluded.
 \begin{itemize}
+\item Annex H uses Dream \code{08821111}, libdrtv \code{1b3acce} and WSCS \code{fa0e509}. The files \code{synchronous\_quality.py} and \code{erase\_field.cpp} check the recordings. Per-interval results are in \code{synchronous-quality.csv}.
 \item \code{sd.sh} and \code{sd.cpp} generate the observations in table C.5. The corresponding measurements are recorded in \code{sd.csv}.
 \item \code{check30.py} verifies the recovered DRM30 multiplexes. \code{transport.py} and \code{receive.py} check packet integrity, reassembly and timestamps.
 \item \code{interval.py} generates the paired inputs for table D.1. \code{analysis.py} recomputes the transport bound, packet occupancy and loss model from the archived records.
@@ -674,7 +672,7 @@ The \href{https://github.com/rafael2k/DRTV}{DRTV repository} contains the LaTeX 
 \item \code{av.sh} produces a mode E recording from a local audiovisual input and a specified encoder advance. \code{alignment.py} estimates the displacement of the decoded PCM.
 \end{itemize}
 \subsection{Limits of validation}
-The present experiments do not establish mobile reception performance, interoperability with independent receivers, sustained live SD encoding, broadcast coverage or a perceptual quality advantage over DMB. Qualification requires independent test implementations, channel measurements under controlled fading, longer runs with independent sample clocks and physical measurements of relative audio and video presentation times.
+Validation remains limited to the tested equipment and sources. Coverage, mobile reception, sustained live SD operation and perceptual comparisons with DMB require further trials. Tests with independent clocks and receivers should measure relative timing at the loudspeaker and display.
 \annex{informative}{Ionospheric propagation of television signals}
 \setcounter{table}{0}
 \subsection{Transatlantic reception}
@@ -736,40 +734,129 @@ For example, a receiver could retain a map delivered by MOT while displaying liv
 In clause E.7, mode A yielded 1.96~dB higher luma PSNR than mode B for the same excerpt. Both decoders recovered all 400 pictures from recorded intermediate-frequency signals. The separate RF trials used 145.300~MHz on a local bench. DRTV availability on an ionospheric path remains unmeasured.
 
 A controlled comparison could replay both waveforms through channels 3 and 5 of \refn{1}, table B.1, with matched fading realisations and a sweep of carrier-to-noise ratio. For each run, the fraction of scheduled pictures presented on time, the longest freeze, the interval to the first correct picture after a fade and the fraction of programme audio recovered would quantify continuity. A subsequent field trial would record the route, frequency, UTC interval and received waveform alongside these measures.
-\annex{normative}{Compact video transport, version 2}
+\annex{informative}{Validation of synchronous video transport}
 \setcounter{table}{0}
-\subsection{Application and signalling}
-Version 2 shall carry one closed sequence per two-second interval. Clauses 4 and 6 apply. This annex replaces the version 1 rules for header fields, admission and timing. The high nibble of octet 0 identifies the version. The single-octet idle DU of clause 5.4 shall remain unchanged.
-\tab{Compact video DU header}
-\begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
-\textbf{Octets}&\textbf{Field}&\textbf{Value or interpretation}\\\midrule
-0&Version and flags&\code{0x2B} for H.265 or \code{0x23} for H.266. The version is 2. Both R and D are set.\\
-1&Epoch&Index of the transmission interval plus one, modulo 256.\\
-2--3&Picture positions $C$&16, 20, 25, 30, 50 or 60, in accordance with table A.1.\\
-4--7&Presentation offset&180\,000 ticks relative to the anchor frame.\\
-8--9&Payload length $S$&Directory and coded data in octets, up to 65\,535.\\
-10--11&Offset&Octet index of the fragment within the payload.\\
-12--15&Sequence CRC&CRC-32 as specified in clause 5.3, over the complete transmitted payload including the directory.\\\bottomrule
+\subsection{Separation of transport capacity and coding rate}
+The synchronous profile removes the packet size constraint from the video allocation. A comparison at fixed audio allocation, picture count and scheduling margin isolates this contribution. The reference is the compact packet format of DRTV 001 V0.5.0. Both formats carry the same directory and a sequence CRC. They differ in the size and placement of fragments.
+
+Let $K=\lfloor B/124\rfloor$ be the number of complete packets per logical frame in the reference format. Over $N-G$ available frames, $Q=K(N-G)$ packets provide $121Q$ octets. One 16-octet header is required per group of up to eight packets. For the allocations considered here, the reference payload limit is therefore
+\[
+ S_{\rm p}=121Q-16\lceil Q/8\rceil .
+\]
+In synchronous mode $S_{\rm s}=(B-16)(N-G)$. For the same $C$, the directory cancels in the difference. Each additional octet per two seconds provides 0.004~kbit/s of elementary stream capacity.
+\tab{Payload limits at equal audio allocation and scheduling margin}
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}\toprule
+\textbf{Configuration}&$B$&$Q$&$S_{\rm p}$&$S_{\rm s}$&\textbf{Gain (kbit/s)}\\\midrule
+A, 20 kHz&2\,092&80&9\,520&10\,380&3.440\\
+B, 20 kHz&1\,488&60&7\,132&7\,360&0.912\\
+B, 10 kHz&637&25&2\,961&3\,105&0.576\\
+E, 100 kHz, AAC-LC&1\,399&198&23\,558&24\,894&5.344\\
+E, 100 kHz, xHE-AAC&1\,390&198&23\,558&24\,732&4.696\\\bottomrule
 \end{tabularx}\par
-Multioctet integers shall be unsigned, most significant octet first. Only the offset shall change between fragments. Contiguous fragments shall start at offset zero and occupy consecutive slots in ascending order. Each non-final fragment shall carry 952 payload octets.
-\subsection{Directory and admission}
-The payload shall start with $C$ unsigned 16-bit lengths $\ell_i$ in network byte order followed by the corresponding AUs in display order. Each positive length shall specify one complete AU. The first entry shall be positive. Only H.265 permits trailing zeros (clause H.3). For $N$ logical frames and $G$ guard frames, clause 6.3 applies once per payload.
-\[
- S=2C+\sum_{i=0}^{C-1}\ell_i,\qquad S\leq65\,535,\qquad n(S)\leq K(N-G).
-\]
-The remaining slots shall carry idle DUs. The receiver shall verify the fragment sequence, length, CRC and directory before releasing the first AU. Failure of any check shall invalidate the interval. Reception shall resume at the next valid random access point.
+For mode A, 16 packets occupy 1\,984 octets per logical frame. The unused 108 octets account for 540 of the 860 additional octets per interval. Removing three octets of packet overhead per packet recovers 240 octets. Replacing ten fragment headers with five recovers the remaining 80 octets. In mode B at 20~kHz the former allocation already contained an integral number of packets.
 
-\subsection{Timing and capacity overrun}
-Let $L_0$ denote the logical frame carrying the first packet of fragment zero. The first packet shall occupy the first assigned slot of the interval. The presentation time for position $i$ shall be
-\[
- t_i=a(L_0)+180\,000+i\,180\,000/C,\qquad 0\leq i<C.
-\]
-If the H.265 payload exceeds either limit in clause H.2, the transmitter may retain the longest prefix of complete AUs satisfying both limits. It shall set the remaining lengths to zero, preserve $C$ and recalculate $S$ and the CRC. If the directory and initial IDR cannot fit, the transmitter shall send idle DUs throughout the interval. The receiver shall hold the last retained picture for the omitted positions. The audio timeline and the start time of the next interval shall remain unchanged.
+\subsection{Waveform and reference sequence}
+The four trials used the same 400-picture reference as clause E.7, at $320\times180$ and 10 frames/s. The transmitter encoded H.265 Main with an initial quantisation parameter (QP) of 36 or 44. Subsequent QP values followed the live controller. Each interval began with an IDR. The nominal programme delay was 6~s. A 997~Hz tone supplied the audio reference.
 
+Dream generated a 7~kHz real intermediate frequency at 48~ksample/s. The receiver demodulated the recording and exported the recovered MSC streams in RSCI profile M. All runs used short interleaving, 64-QAM MSC, level 1 equal protection and 16-QAM SDC. The 20~kHz runs used 657 HE-AAC octets per logical frame. At 10~kHz this allocation was 411 octets. The trials used no RF path or simulated fading.
+\clearpage
+\subsection{Reconstruction quality and startup}
+The analysis checked the AF CRC, application signalling, frame count, stream sizes, offsets, zero fill, sequence CRC and directory before decoding the recovered H.265 elementary stream with FFmpeg. Each interval contributed 20 scheduled picture positions. The measured rate counts the coded pictures alone over 40~s. The PSNR uses the mean squared error over the full 8-bit luma raster of all 400 positions. A run with a missing interval has no full-duration score.
+\tab{DRM30 reception from the same 40 s source}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+\textbf{Quantity}&\textbf{A, 20 kHz}&\textbf{B, 20 kHz}&\textbf{B, 10 kHz}&\textbf{B, 10 kHz}\\\midrule
+Initial QP&36&36&36&44\\
+Intervals transmitted&20&20&19&20\\
+Active fields out of 100&77&87&85&88\\
+H.265 octets&140\,438&114\,831&47\,474&49\,198\\
+Mean rate (kbit/s)&28.09&22.97&9.49&9.84\\
+Decoded pictures&400&400&379&400\\
+Held positions&0&0&1&0\\
+Luma PSNR (dB)&35.11&33.95&---&28.22\\\bottomrule
+\end{tabularx}\par
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.985\linewidth,height=68mm,xmin=0,xmax=40,ymin=0,ymax=44,
+ xlabel={Programme time (s)},ylabel={Coded picture rate (kbit/s)},
+ xtick={0,4,...,40},ytick={0,10,20,30,40},grid=major,grid style={line!25},
+ tick label style={font=\small},legend style={font=\small,draw=none,at={(.5,-.27)},anchor=north},
+ legend columns=3,legend cell align=left]
+\addplot[const plot,thick,mark=none,blue] coordinates {
+(0,20.756) (2,20.484) (4,20.776) (6,23.048) (8,23.552) (10,20.824) (12,25.156) (14,28.964) (16,29.312) (18,35.108) (20,26.168) (22,24.552) (24,31.396) (26,36.424) (28,31.348) (30,39.576) (32,33.808) (34,30.456) (36,30.720) (38,29.324) (40,29.324)
+};
+\addlegendentry{A, 20 kHz}
+\addplot[const plot,thick,mark=none,teal!70!black,dashed] coordinates {
+(0,20.756) (2,20.484) (4,20.776) (6,23.048) (8,23.552) (10,20.824) (12,22.460) (14,25.708) (16,25.960) (18,27.752) (20,19.504) (22,17.928) (24,22.644) (26,26.412) (28,22.820) (30,28.840) (32,24.512) (34,22.164) (36,21.968) (38,21.212) (40,21.212)
+};
+\addlegendentry{B, 20 kHz}
+\addplot[const plot,thick,mark=none,orange!80!black,densely dotted] coordinates {
+(0,9.612) (2,9.400) (4,9.348) (6,9.664) (8,9.460) (10,8.952) (12,9.364) (14,11.608) (16,10.424) (18,10.720) (20,9.008) (22,8.544) (24,10.248) (26,10.420) (28,9.216) (30,11.068) (32,10.488) (34,9.968) (36,9.624) (38,9.656) (40,9.656)
+};
+\addlegendentry{B, 10 kHz}
+
+\end{axis}
+\end{tikzpicture}
+\fig{Mean HEVC rate in each two-second interval for the three complete runs}
+\end{center}
+At QP 36 the initial IDR measured 3\,398 octets in both 20~kHz runs. Even without the 40-octet directory this exceeds the 3\,105-octet limit at 10~kHz. In the QP 36 trial at 10~kHz the first interval was idle. The second carried 19 pictures followed by one held position. Starting at QP 44 reduced the initial IDR to 1\,570 octets and allowed delivery of all 400 pictures. This result identifies a startup constraint for the tested sequence. Other material can require a different initial quantizer.
+
+Clause E.7 used H.266, per-picture packetization, a different SDC configuration and a one-frame scheduling margin. The differences in measured rate and PSNR between that trial and table H.2 include all these changes. Table H.1 isolates the transport contribution.
+\clearpage
+\subsection{Effect of one erased field}
+For each complete run in table H.2, a separate test omitted each of the 100 logical video fields in turn. Dream's reassembler received the original logical frame indices. Each trial continued through the following interval. For the last interval, the first sequence was replayed as a new random access point. The check counted released AUs before video decoding.
+
+\tab{One omitted field per trial, 100 trials per configuration}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}\toprule
+\textbf{Outcome}&\textbf{A, 20 kHz}&\textbf{B, 20 kHz}&\textbf{B, 10 kHz}\\\midrule
+Affected interval discarded&77&87&88\\
+Affected interval retained&23&13&12\\
+Next interval fully recovered&100&100&100\\\bottomrule
+\end{tabularx}\par
+Every erasure of an active field suppressed all pictures in that interval. Omitting an idle field left the interval intact. An interval using $J$ fields therefore survives independent field erasures of probability $p$ with probability $(1-p)^J$, conditional on retained timing and correct reception of all other fields. This calculation describes application reassembly. The trial did not inject errors into the audio stream or the demodulator.
+
+\subsection{Audio reception with a previous receiver}
+A separate four-second test used a $160\times120$ HEVC pattern at 8 frames/s with a 997~Hz tone. Each recording was decoded by the synchronous receiver and by Dream 2.4.0pre23 for Debian amd64, which lacks the video application. The two PCM files for each recording were compared byte for byte.
+\tab{Comparison of complete decoded stereo PCM outputs, 16 bits per sample}
+\begin{tabularx}{\linewidth}{@{}Ylrrl@{}}\toprule
+\textbf{Channel}&\textbf{Audio}&\textbf{Rate (kHz)}&\textbf{Octets per file}&\textbf{Comparison}\\\midrule
+A, 20 kHz&HE-AAC&48&2\,227\,200&Identical\\
+B, 20 kHz&HE-AAC&48&2\,227\,200&Identical\\
+E, 100 kHz&AAC-LC&24&1\,036\,800&Identical\\
+E, 100 kHz&xHE-AAC&48&2\,015\,232&Identical\\\bottomrule
+\end{tabularx}\par
+The PCM files include startup and drain time. In modes A and B the receiver recorded AAC CRC failures during acquisition in logical frames 9 and 10. All 270 audio units checked in frames 11 to 37 passed in each mode. Both mode E runs reported zero audio errors. The test establishes agreement between two versions of Dream. Independent receiver implementations remain to be tested.
+
+\subsection{Live multiplex generation}
+WSCS supplied mode E MDI frames to Dream through a local UDP connection. The transmitter and receiver exchanged complex samples through a pipe. Runs with VVC and HE-AAC and with HEVC and xHE-AAC each delivered four complete intervals. Audio onset occurred at 6.075~s and 6.005~s respectively. A 480p30 capture test with a 10~s reserve and a 3~s source interruption delivered four intervals with onset at 16.075~s. These are elapsed times to decoded audio onset. They do not measure display synchronisation.
+\clearpage
+\subsection{Paired comparison with the same H.265 encoder}
+The measurements in clause H.3 include the effects of both coding and transport. To isolate the effect of the transport budget on rate control, a second experiment encoded the raw reference twice for each of the three complete configurations. Both members of each pair used the same libdrtv encoder, the x265 medium preset, zero look-ahead, four worker threads, one frame thread and no picture reordering. The initial QP, cadence, audio allocation and scheduling margin were identical within each pair.
+
+The first run charged each sequence the number of packet slots required by the compact format. The second charged the payload length in octets under clause 6.2. The multiplexer accepted all 20 sequences in each run. Each encoding operation took less than 1.5~s, below the first time threshold in the controller. Comparison of the synchronous coded pictures with the corresponding receiver output in clause H.3 gave byte-for-byte agreement in every interval.
+
+\tab{Effect of the admission rule at 320 by 180 pixels and 10 frames/s}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}\toprule
+\textbf{Quantity}&\textbf{A, 20 kHz}&\textbf{B, 20 kHz}&\textbf{B, 10 kHz}\\\midrule
+Initial QP&36&36&44\\
+Mean rate, packet (kbit/s)&26.52&22.56&9.61\\
+Mean rate, synchronous (kbit/s)&28.09&22.97&9.84\\
+Luma PSNR, packet (dB)&34.80&33.83&28.06\\
+Luma PSNR, synchronous (dB)&35.11&33.95&28.22\\
+Change in luma PSNR (dB)&+0.31&+0.11&+0.15\\
+Intervals with lower QP out of 20&10&3&5\\\bottomrule
+\end{tabularx}\par
+Differences in table H.5 were calculated before rounding. Each run delivered 400 coded pictures. For every interval in which the selected QP differed, the synchronous encoder selected a value one step lower. For all remaining intervals the luma errors were equal.
+
+\textbf{Example of controller operation}\quad In mode A, the sequence beginning at programme time 18~s contained 8\,777 coded octets and a 40-octet directory. It occupied 75 of the 80 packet slots, or 93.75\,\%. With synchronous transmission the same sequence occupied 8\,817 of 10\,380 payload octets, or 84.94\,\%. The controller raises QP for the following interval when utilisation exceeds 92\,\%. The packet run therefore changed from QP 33 to QP 34 at 20~s. The synchronous run retained QP 33.
+
+The measured increase in mean video rate was smaller than the additional capacity in table H.1 in all three configurations. The improvement depends on when the encoder crosses a control threshold. It cannot be inferred from channel bandwidth alone. These pairs concern one source under error-free delivery. They provide no subjective quality score or estimate of reception under fading.
+
+The comparison uses \code{compare\_budget.cpp} and \code{compare\_budget.py}. The file \code{paired-budget.csv} records the QP, coded size, picture count and luma error for each interval.
 \annex{informative}{Selection of H.265 for live transmission}
 \setcounter{table}{0}
 \subsection{Selection criterion}
-The reference chain collects two seconds of pictures, encodes the sequence and transmits it during a subsequent two-second interval. A nominal programme delay of six seconds leaves two seconds for encoding. A sequence that meets the packet limit can still miss its scheduled transmission time.
+The compact packet-mode reference chain used for this comparison collects two seconds of pictures, encodes the sequence and transmits it during a subsequent two-second interval. A nominal programme delay of six seconds leaves two seconds for encoding. A sequence that meets the packet limit can still miss its scheduled transmission time.
 
 The x265 encoder accepts 8-bit 4:2:0 samples directly. The H.266 configuration also accepts 8-bit input. Both configurations disable picture reordering, start each interval with an IDR and repeat the parameter sets. Both use the same compact directory and timing. The results below apply to these encoder configurations.
 \subsection{Comparison on a common source}

@@ -3,15 +3,21 @@
 DRTV carries video alongside an independently decodable DRM audio service.
 The `drtv-sync-video` branches of Dream and WSCS use the
 [synchronous video profile](docs/synchronous.md) in libdrtv 0.4.0.
-Rebuild both against the same library. The published report, captures and
-historical packet experiments below describe the preceding transport.
-To replay those recordings, use Dream tag `archive/drtv-packet-20261230`.
+Rebuild both against the same library. [DRTV 001 V0.6.0](docs/report.pdf)
+specifies synchronous transmission of H.265 Main or H.266 video. The
+audio service remains independently decodable. See the [preprint](arxiv/DRTV-preprint.pdf)
+for the discussion of the results.
 
-[DRTV 001 V0.5.0](docs/report.pdf) specifies H.265 Main as the default
-and H.266 as an option. Annex H defines the [compact transport](docs/compact.md).
-Annex I compares the encoders on a common source and reports the
-[interval measurements](results/compact-codecs.csv). The original
-per-picture H.266 syntax remains available for earlier receivers.
+Annex H reports reception at 10 and 20 kHz, [per-interval measurements](results/synchronous-quality.csv)
+and [single-field loss tests](docs/synchronous.md#reproducing-annex-h).
+The receiver delivered the next complete sequence in all 300 loss trials
+with logical frame timing preserved. A missing active field costs the
+entire affected two-second sequence.
+
+The screenshots, bundled recordings, slides and packet examples below
+document the earlier [packet transport](docs/compact.md). Use Dream tag
+`archive/drtv-packet-20261230` to replay them. Annex I compares H.265 and
+H.266 on a common source using that transport.
 
 ![Oficina DRM in Dream with the H.265 video viewer and xHE-AAC service](docs/images/drtv-4.png)
 
@@ -30,21 +36,22 @@ demonstration uses a local video timer.*
 
 - [Build libdrtv and run the encoder](docs/libdrtv.md#build-and-install) with the Hermes Debian packages or [pinned VVC codecs](scripts/build-vvc.sh).
 - [Transmit live audio and video](docs/libdrtv.md#live-audio-and-video-in-wscs) from a camera, file or Icecast stream through [WSCS](https://github.com/Drm-tools/wscs/tree/drtv-sync-video#live-drtv-audio-and-video).
-- [Replay a capture](docs/experiments.md#replay-the-included-mode-e-receiver-capture) or [check A/V synchronization](docs/experiments.md#synchronized-beep-and-picture-test) without radio hardware.
+- [Check the synchronous receiver](docs/synchronous.md#reproducing-annex-h) with a local waveform.
+- With the archived receiver, [replay a packet capture](docs/experiments.md#replay-the-included-mode-e-receiver-capture) or [check A/V synchronization](docs/experiments.md#synchronized-beep-and-picture-test) without radio hardware.
 - [Reproduce the codec and transport experiments](docs/experiments.md) from the technical report.
 
-DRTV 001 is an independent draft. The application marker `0xffff` is reserved for laboratory use and has no production assignment.
+DRTV 001 is an independent draft. The laboratory marker `0xffff` belongs to the proprietary range. DRTV has no public identifier assignment.
 
 ## Full-rate SD
 
 DRTV 001 V0.4.0 adds progressive **576p25** and **480p30**, with 4:3 and
-16:9 display support. The [SD measurements](results/sd.csv) cover the packet
+16:9 display support. The earlier [SD measurements](results/sd.csv) cover the packet
 demand and encoding time of moving patterns. The reference PC could deliver
 the full-rate clips from files. Live operation requires enough processing
 capacity to sustain the selected rate.
 
 [libdrtv 0.2.0](docs/libdrtv.md#full-rate-sd) adds an adjustable transmitter
-buffer for WSCS. Rebuild downstream C++ applications against this version.
+buffer for WSCS. Use the current library for the synchronous profile.
 The [loopback instructions](https://github.com/Drm-tools/wscs/tree/drtv-sync-video#live-drtv-audio-and-video)
 include a capture stall test.
 
