@@ -22,7 +22,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[C]{\sffamily\small\thepage}
 \fancyhead[L]{\sffamily\small DRTV project}
-\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.6.0 (2026-12)}
+\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.6.1 (2026-12)}
 \fancyfoot[C]{\sffamily\small Independent technical draft}
 \renewcommand{\headrulewidth}{0.35pt}
 \titleformat{\section}{\sffamily\large\bfseries\color{blue}}{\thesection}{1em}{}
@@ -49,7 +49,7 @@
 \begin{document}
 \thispagestyle{empty}
 \begin{flushright}
-{\sffamily\bfseries\Large DRTV 001 V0.6.0}\\[3pt]
+{\sffamily\bfseries\Large DRTV 001 V0.6.1}\\[3pt]
 {\sffamily December 2026}
 \end{flushright}
 \vspace{14mm}
@@ -64,7 +64,7 @@ Digital Radio TV Broadcast\\[1mm]for Digital Radio Mondiale\par}
 {\sffamily\large\bfseries\reportauthor\par}
 \vspace{6mm}
 \section*{Abstract}
-A Digital Radio Mondiale (DRM) receiver can reproduce the sound of a television programme without decoding its pictures. Digital Radio TV (DRTV) retains the native DRM audio service and carries video in an associated synchronous stream. Each two-second sequence begins with an independently decodable picture. A directory gives the length of each access unit. The receiver derives presentation times from the DRM logical frame index and the audio playback position. At equal audio allocation and scheduling margin, synchronous carriage increases the maximum video rate over the previous packet format by 3.44~kbit/s in robustness mode A and 0.912~kbit/s in mode B at 20~kHz. In recorded waveform tests, Dream recovered all 400 pictures of a 40~s interview at $320\times180$ pixels and 10 frames/s in both modes. Mean H.265 rates were 28.09 and 22.97~kbit/s, with luma peak signal-to-noise ratios of 35.11 and 33.95~dB respectively. At 10~kHz in mode B, increasing the initial quantisation parameter from 36 to 44 enabled delivery of all 400 pictures at 9.84~kbit/s. With the same H.265 encoder, the synchronous budget improved luma quality by 0.11 to 0.31~dB over compact packet carriage on this source. In 300 single-field erasure trials the receiver recovered every following sequence. Separate audio tests in modes A, B and E yielded identical decoded samples in two versions of Dream.
+Digital Radio Mondiale (DRM) allows a broadcaster to associate data applications with an audio service. This report proposes the signalling, transport and presentation of moving pictures associated with such a service. In Digital Radio TV (DRTV), a conventional DRM receiver reproduces the programme audio. A receiver implementing the application also decodes a synchronous video stream and derives picture presentation times from the DRM logical frames and the audio playback position. The proposed profile specifies H.265 and H.266 coding and a common two-second random access interval. At 20~kHz, synchronous carriage increased the available video rate over the previous packet format by 3.44~kbit/s in mode A and 0.912~kbit/s in mode B at equal audio allocation and scheduling margin. We evaluated the transport using a 40~s interview at $320\times180$ pixels and 10 frames/s. In recorded DRM waveforms with a bandwidth of 20~kHz, all 400 pictures were recovered at mean H.265 rates of 28.09~kbit/s in robustness mode A and 22.97~kbit/s in mode B. At 10~kHz in mode B, increasing the initial quantisation parameter from 36 to 44 enabled recovery of all 400 pictures at 9.84~kbit/s. With frame timing preserved, omission of one field suppressed the affected sequence in all 252 active-field trials and in none of the 48 idle-field trials. The receiver reassembled the following sequence in all 300 trials.
 \vfill
 \textbf{Document status}\par
 Independent DRTV project draft for technical review. The designation DRTV 001 identifies this document within the project. ETSI and the DRM Consortium have not approved this specification. The service has no assigned application identifier.
@@ -89,7 +89,8 @@ Within the normative clauses, \emph{shall} expresses a requirement, \emph{should
 0.4.1 & Integrated 20~kHz DRM30 picture quality measurements in modes A and B.\\
 0.4.2 & Ionospheric propagation and programme recovery at MF and HF.\\
 0.5.0 & Compact transport, H.265 default, optional H.266 and capacity overrun handling.\\
-0.6.0 & Synchronous video fields, sequence admission, receiver recovery and waveform tests.\\\bottomrule
+0.6.0 & Synchronous video fields, sequence admission, receiver recovery and waveform tests.\\
+0.6.1 & Receiver admission limits, application identification and interpretation of the loss trials.\\\bottomrule
 \end{tabularx}\par
 \clearpage
 \section{Scope}
@@ -185,12 +186,12 @@ The multiplex description (type 0) shall specify the lengths of both streams. Th
 \textbf{Field}&\textbf{Value}&\textbf{Interpretation}\\\midrule
 Packet mode indicator & 0 & Synchronous stream mode\\
 Reserved bits & 000 & Three bits reserved for future use\\
-Enhancement flag & 0 & Base component\\
+Enhancement flag & 0 & No enhancement available\\
 Application domain & 0 & DRM-specific application\\
 Application data & 2 octets & DRM application identifier\\\bottomrule
 \end{tabularx}\par
 \subsection{Application identifier}
-The laboratory value \code{0xFFFF} falls within the proprietary range of \refn{2}, clause 4.3.2.1. No public identifier has been assigned to DRTV. A receiver shall use the laboratory value only by prior agreement. The type 5 entity for short ID 0, stream ID 1 and version 0 is \code{06 51 00 FF FF}. The field header identifies the video codec.
+DRTV has no assigned application identifier. For an openly specified application, \refn{2}, clause 4.3.2.1, defines the range \code{0x0000} to \code{0x7FFF}. Tables 3 and 4 of \refn{2} list the assignments and reserved values. The test vectors use \code{0xFFFF}, a reserved value in the proprietary range, by prior agreement between the test endpoints. A receiver shall interpret this value as DRTV only under that agreement. It conveys no public assignment. For short ID 0, stream ID 1 and version 0 the test entity is \code{06 51 00 FF FF}. The field header identifies the video codec.
 \clearpage
 \section{Synchronous video field}
 \subsection{Field boundaries}
@@ -243,7 +244,7 @@ The examples use 64-QAM in modes A and B and 16-QAM in mode E. The directory occ
 \subsection{Capacity overrun}
 For H.265 the transmitter may retain the longest prefix of complete AUs satisfying clause 6.2. It shall set the remaining lengths to zero, preserve $C$ and recalculate $S$ and the CRC. The receiver shall hold the last retained picture for the omitted positions. A transmitter shall send an idle interval if the directory and first AU cannot fit, if an H.266 sequence exceeds capacity or if the transmission deadline expires. The audio timeline and subsequent interval boundaries shall remain unchanged.
 \subsection{Example of segmentation}
-In the first mode A interval of table H.2, $S=5\,229$ and $U=2\,076$. The field offsets are 0, 2\,076 and 4\,152. The third field carries 1\,077 payload octets and 999 zero octets after its header. The last two fields are idle. The same payload in mode B at 20~kHz occupies four fields.
+In the first mode A interval of table H.2, $S=5\,229$ and $U=2\,076$. The field offsets are 0, 2\,076 and 4\,152. The third field carries 1\,077 payload octets and 999 zero octets after its header. The last two fields are idle. The same payload in mode B at 20~kHz occupies four fields. In mode B at 10~kHz, $U=621$ and the payload would require nine fields. The receiver shall reject its declared length under clause 8.1.
 \clearpage
 \section{Programme timing}
 \subsection{Reference time}
@@ -266,7 +267,7 @@ Let $a(L)$ denote the programme time at the beginning of logical frame $L$. For 
 \end{equation}
 The anchor shall refer to the first field even when the last fragment is received several frames later. The next interval shall begin at $L_0+N$. An omitted picture shall retain its position in the time scale.
 
-For AAC the first programme sample of the audio superframe shall coincide with the start of its first logical frame. In mode E the second logical frame begins 100~ms later. For xHE-AAC, a coded audio AU may cross a superframe boundary. The mapping from a continued AU to the output sample clock is outside the present profile (clause B.5).
+For AAC the first programme sample of the audio superframe shall coincide with the start of its first logical frame. In mode E the second logical frame begins 100~ms later. For xHE-AAC, a coded audio AU may cross a superframe boundary. The mapping from a continued AU to the output sample clock is outside the present profile (clause B.5). A local timer alone does not establish synchronisation with the audio output.
 \subsection{Transmitter buffering}
 The transmitter shall align the associated programme audio to the intended picture presentation time and compensate for encoder priming once. Additional buffering shall delay all components equally. The receiver shall compensate its own decoding and playout delays.
 
@@ -274,7 +275,7 @@ The transmitter shall align the associated programme audio to the intended pictu
 \clearpage
 \section{Receiver requirements}
 \subsection{Acquisition and reassembly}
-The receiver shall select the associated component by service identity, application domain, stream mode and application identifier. It shall accept the start of a sequence only in an active field with offset zero. It shall verify the format, picture count, delay, length, offset and fill before accepting a fragment. A continuation shall match the current header, expected offset and successive logical frame index. A new offset-zero field shall supersede any incomplete sequence.
+The receiver shall select the component by service identity, application domain, stream mode and application identifier. It shall accept the start of a sequence only in an active field with offset zero. It shall validate the format, delay, offset and fill of each fragment. Before appending payload data, the receiver shall verify that $C$ is listed in table A.1 and that $2C < S \leq \min\{65\,535, N(B-16)\}$. This limit uses $N=5$ in modes A and B and $N=20$ in mode E, independently of the transmitter's choice of $G$. A continuation shall match the current header, expected offset and successive logical frame index. A new offset-zero field shall supersede any incomplete sequence.
 
 The receiver shall verify the total length, sequence CRC and all directory entries before releasing any AU. It shall reject a missing first picture, a zero entry between coded pictures or a zero length in H.266. An idle field during incomplete reassembly shall invalidate that sequence.
 \subsection{Presentation}
@@ -384,7 +385,7 @@ A 3~kHz scale represents all picture intervals in table A.1 exactly. Changing th
 \subsection{Relation to application event timing}
 The Ginga-over-DRM proposal \refn{i.6}, Annex A.1, defines a 33-bit time base advancing by 1\,000 units per audio superframe. Its reference is determined by the packet completing the time-base message. In clause 7 the anchor is the first field of a closed video sequence.
 
-For a matched pair $(g_0,p_0)$ on a running application timeline, the conversion is $p=p_0+(g-g_0)S/1000$, where $S$ denotes the audio superframe duration in 90~kHz ticks. The conversion yields 36 ticks per unit in modes A and B and 18 in mode E. A pause suspends the mapping. A discontinuity requires a new pair. The experiments did not include a Ginga application.
+For a matched pair $(g_0,p_0)$ on a running application timeline, the conversion is $p=p_0+(g-g_0)F_{\rm a}/1000$, where $F_{\rm a}$ denotes the audio superframe duration in 90~kHz ticks. The conversion yields 36 ticks per unit in modes A and B and 18 in mode E. A pause suspends the mapping. A discontinuity requires a new pair. The experiments did not include a Ginga application.
 \subsection{Applicability to xHE-AAC}
 In \refn{1}, clause 5.3.1.3, an xHE-AAC access unit may cross an audio superframe boundary. The bit reservoir also affects initial buffering. Counting complete decoded AUs in a received superframe does not determine the position of its first programme sample. An extension requires a sample mapping that survives variable AU counts, reservoir changes and acquisition within a continued AU.
 \annex{informative}{Packet-mode multiplex and source coding experiments}
@@ -813,7 +814,7 @@ Affected interval discarded&77&87&88\\
 Affected interval retained&23&13&12\\
 Next interval fully recovered&100&100&100\\\bottomrule
 \end{tabularx}\par
-Every erasure of an active field suppressed all pictures in that interval. Omitting an idle field left the interval intact. An interval using $J$ fields therefore survives independent field erasures of probability $p$ with probability $(1-p)^J$, conditional on retained timing and correct reception of all other fields. This calculation describes application reassembly. The trial did not inject errors into the audio stream or the demodulator.
+The 252 active-field omissions each suppressed one two-second sequence. The 48 idle-field omissions left the corresponding sequences intact. An interval using $J$ fields therefore survives independent field erasures of probability $p$ with probability $(1-p)^J$, conditional on retained timing and correct reception of all other fields. This calculation describes application reassembly. The trial did not inject errors into the audio stream or the demodulator.
 
 \subsection{Audio reception with a previous receiver}
 A separate four-second test used a $160\times120$ HEVC pattern at 8 frames/s with a 997~Hz tone. Each recording was decoded by the synchronous receiver and by Dream 2.4.0pre23 for Debian amd64, which lacks the video application. The two PCM files for each recording were compared byte for byte.

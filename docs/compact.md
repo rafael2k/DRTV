@@ -1,7 +1,7 @@
 # DRTV compact transport, version 2
 
 These packet-mode experiments use the archived Dream receiver at
-`archive/drtv-packet-20261230`. For DRTV 001 V0.6.0 see the
+`archive/drtv-packet-20261230`. For DRTV 001 V0.6.1 see the
 [synchronous profile and validation procedure](synchronous.md).
 
 ## Scope

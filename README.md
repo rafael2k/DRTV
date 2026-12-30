@@ -1,18 +1,21 @@
 # DRTV · Synchronous video associated with a DRM audio service
 
-DRTV carries video alongside an independently decodable DRM audio service.
-The `drtv-sync-video` branches of Dream and WSCS use the
-[synchronous video profile](docs/synchronous.md) in libdrtv 0.4.0.
-Rebuild both against the same library. [DRTV 001 V0.6.0](docs/report.pdf)
-specifies synchronous transmission of H.265 Main or H.266 video. The
-audio service remains independently decodable. See the [preprint](arxiv/DRTV-preprint.pdf)
-for the discussion of the results.
+A broadcaster can transmit an interview as a DRM audio service and carry
+the corresponding pictures in a second, synchronous stream. An audio
+receiver plays the programme independently. A DRTV receiver uses the
+same service identifier to associate the pictures with the audio.
 
-Annex H reports reception at 10 and 20 kHz, [per-interval measurements](results/synchronous-quality.csv)
+[DRTV 001 V0.6.1](docs/report.pdf) specifies the [synchronous video
+profile](docs/synchronous.md) for H.265 Main and H.266. The
+[preprint](arxiv/DRTV-preprint.pdf) describes the proposal and its
+evaluation. Build the `drtv-sync-video` branches of Dream and WSCS against
+the same libdrtv 0.4.0 installation.
+
+Annex H reports [measurements at 10 and 20 kHz](results/synchronous-quality.csv)
 and [single-field loss tests](docs/synchronous.md#reproducing-annex-h).
-The receiver delivered the next complete sequence in all 300 loss trials
-with logical frame timing preserved. A missing active field costs the
-entire affected two-second sequence.
+Omitting an active field suppressed the affected two-second sequence in
+252 trials. The 48 idle-field omissions left the sequence intact. Dream
+reassembled the following sequence in all 300 trials with frame timing preserved.
 
 The screenshots, bundled recordings, slides and packet examples below
 document the earlier [packet transport](docs/compact.md). Use Dream tag

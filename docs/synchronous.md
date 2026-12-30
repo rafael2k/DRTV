@@ -6,8 +6,9 @@ The FAC shall identify an audio service. SDC type 0 shall describe two
 streams with equal error protection. Type 9 shall describe native DRM
 audio on stream 0. Type 5 shall associate stream 1 with the same Short ID.
 Its packet mode indicator, reserved bits, enhancement flag and application
-domain shall be zero. The two application octets are `FF FF` for laboratory
-interoperability pending assignment. With Short ID zero and version zero,
+domain shall be zero. The test endpoints use `FF FF` by prior agreement. ETSI TS 101 968
+V1.4.1, clause 4.3.2.1 and tables 3 and 4, reserve this value in the
+proprietary range. DRTV has no assigned application identifier. With Short ID zero and version zero,
 the complete type 5 entity is `06 51 00 FF FF`. The two streams shall have
 distinct stream IDs. Audio decoding shall be independent of video reception.
 
@@ -32,6 +33,13 @@ of the interval payload. A field without data shall contain only zeroes.
 | 8 | 2 | Total interval payload length S, including the directory |
 | 10 | 2 | Offset of this fragment in the payload, starting at zero |
 | 12 | 4 | CRC-32/ISO-HDLC over exactly S payload octets |
+
+Before collecting the payload, check that C is a supported picture count
+and that `2C < S <= min(65535, N * (B - 16))`. The two-second interval
+contains N = 5 fields in modes A and B and N = 20 in mode E. Transmitter
+guards are optional and unsignalled. For example, 5,229 octets require
+three fields at B = 2,092 and four at B = 1,488. At B = 637 they require
+nine fields, exceeding the five available in mode B.
 
 The fragment offset increases by B − 16 in consecutive active fields.
 The final fragment shall be followed by zeroes to the field boundary.
@@ -86,7 +94,7 @@ These tests used local files and no RF channel.
 
 ## Reproducing Annex H
 
-[DRTV 001 V0.6.0](report.pdf) specifies the byte layout in clause 5,
+[DRTV 001 V0.6.1](report.pdf) specifies the byte layout in clause 5,
 the admission limit in clause 6 and the timing model in clause 7.
 The test records a local 7 kHz IF waveform at 48 ksample/s and feeds
 it to Dream in receiver mode. No SDR or audio device is required.
@@ -135,6 +143,17 @@ released by Dream. It preserves frame numbers and repeats the first
 sequence after the last interval. It tests reassembly with an intact
 time base. It does not simulate fading, loss of synchronisation or loss
 of the audio stream.
+
+## Checking the receiver limit
+
+Dream [b51a61a3](https://github.com/Drm-tools/dream/commit/b51a61a3)
+adds mode-specific checks in the `video_transport` test. With a field
+of 968 octets, the payload limits are 4,760 octets in modes A and B
+and 19,040 octets in mode E. The test rejects the first fragment of a
+sequence exceeding either limit by one octet, then accepts a sequence
+at the exact limit. The limit includes the directory. These tests use
+synthetic transport data and do not require a video decoder to interpret
+the synthetic access units.
 
 ## Comparing the two budgets
 
