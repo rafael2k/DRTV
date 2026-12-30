@@ -24,9 +24,16 @@ struct Profile {
     unsigned slots;             // Dedicated 124-byte packets per logical frame
     unsigned guard_frames;
     Format format = Format::legacy_vvc;
+    // With sync_bytes set, each logical frame contains one compact fragment
+    // and slots must be zero. Rate control then counts payload bytes.
+    unsigned sync_bytes = 0;
+    static constexpr unsigned header_bytes = 16;
+    unsigned frame_bytes() const { return sync_bytes ? sync_bytes : slots * packet_bytes; }
+    std::size_t cost(std::size_t bytes) const;
     void validate() const;
     unsigned frames() const { return sequence_ticks / frame_ticks; }
-    unsigned budget() const { return (frames() - guard_frames) * slots; }
+    unsigned budget() const { return (frames() - guard_frames) *
+        (sync_bytes ? sync_bytes - header_bytes : slots); }
 };
 
 inline constexpr Profile mode_e{9000, 10, 2};
@@ -53,7 +60,7 @@ struct Video {
 
 struct Result {
     Sequence units; // Empty if the sequence could not be admitted
-    unsigned slots; // Actual slots processed, a lower bound if rejected early
+    unsigned slots; // Actual packets or synchronous payload bytes processed, a lower bound if rejected early
     unsigned pictures; // Nominal count, including any held positions
     int qp;
     double seconds;
@@ -84,7 +91,7 @@ enum class Admission { accepted, oversized, late, ahead, duplicate };
 struct LogicalFrame {
     std::uint64_t number;
     bool missing; // No complete sequence was ready at its first frame
-    Bytes packets;
+    Bytes packets; // Entire stream field, raw logical frame in synchronous mode
 };
 
 // Submit from a worker. Call next() once per MSC logical frame, starting

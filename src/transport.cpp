@@ -6,7 +6,7 @@
 
 namespace drtv {
 namespace {
-constexpr unsigned payload = 121, header = 16, fragment = 8 * payload - header;
+constexpr unsigned payload = 121, header = Profile::header_bytes, fragment = 8 * payload - header;
 
 void put(std::uint8_t* p, std::uint32_t value, unsigned n)
 {
@@ -45,6 +45,27 @@ void idle(std::uint8_t* out, unsigned ci)
 {
     constexpr std::uint8_t zero = 0;
     packet(out, ci, &zero, 1, true, true);
+}
+
+// A compact interval always starts at a logical frame boundary. Repeat the
+// existing v2 header once per active frame. Unused octets and guards are zero.
+Bytes packStream(Profile p, std::uint64_t index, const Bytes& data, unsigned pictures)
+{
+    Bytes result(p.frames() * p.sync_bytes);
+    const unsigned step = p.sync_bytes - header;
+    const auto crc = crc32(0, data.data(), static_cast<uInt>(data.size()));
+    for (unsigned off = 0, pos = 0; off < data.size(); off += step, pos += p.sync_bytes) {
+        auto* out = result.data() + pos;
+        out[0] = p.format == Format::hevc ? 0x2b : 0x23;
+        out[1] = std::uint8_t(index + 1);
+        put(out + 2, pictures, 2);
+        put(out + 4, sequence_ticks, 4);
+        put(out + 8, data.size(), 2);
+        put(out + 10, off, 2);
+        put(out + 12, crc, 4);
+        std::copy_n(data.data() + off, std::min(step, unsigned(data.size()) - off), out + header);
+    }
+    return result;
 }
 
 Bytes pack(Profile p, std::uint64_t index, const Sequence& units, unsigned pictures)
@@ -88,7 +109,10 @@ Bytes pack(Profile p, std::uint64_t index, const Sequence& units, unsigned pictu
 
 void Profile::validate() const
 {
-    if ((frame_ticks != 9000 && frame_ticks != 36000) || !slots || slots > 255 ||
+    const bool badSize = sync_bytes ?
+        (slots || sync_bytes <= header || sync_bytes > 4095 || format == Format::legacy_vvc) :
+        (!slots || slots > 255);
+    if ((frame_ticks != 9000 && frame_ticks != 36000) || badSize ||
         guard_frames >= frames() || (format != Format::legacy_vvc &&
         format != Format::hevc && format != Format::vvc))
         throw std::invalid_argument("Invalid DRM frame allocation");
@@ -98,6 +122,11 @@ std::size_t slots_for(std::size_t bytes)
 {
     const auto remainder = bytes % fragment;
     return 8 * (bytes / fragment) + (remainder ? (remainder + header + payload - 1) / payload : 0);
+}
+
+std::size_t Profile::cost(std::size_t bytes) const
+{
+    return sync_bytes ? bytes : slots_for(bytes);
 }
 
 Mux::Mux(Profile profile, unsigned depth) : profile_(profile)
@@ -128,7 +157,7 @@ Admission Mux::submit(std::uint64_t index, const Sequence& units)
     const bool compact = profile_.format != Format::legacy_vvc;
     Sequence group;
     if (compact) {
-        if (bytes > 65535 || slots_for(bytes) > profile_.budget()) return Admission::oversized;
+        if (bytes > 65535 || profile_.cost(bytes) > profile_.budget()) return Admission::oversized;
         // A single directory and CRC cover the entire closed sequence.
         auto& payload = group.emplace_back(2 * units.size());
         payload.reserve(bytes);
@@ -137,7 +166,9 @@ Admission Mux::submit(std::uint64_t index, const Sequence& units)
             payload.insert(payload.end(), units[i].begin(), units[i].end());
         }
     } else if (slots > profile_.budget()) return Admission::oversized;
-    auto packed = pack(profile_, index, compact ? group : units, units.size());
+    auto packed = profile_.sync_bytes ?
+        packStream(profile_, index, group.front(), units.size()) :
+        pack(profile_, index, compact ? group : units, units.size());
     std::lock_guard<std::mutex> lock(mutex_);
     const auto first = frame_ / profile_.frames() + (frame_ % profile_.frames() != 0);
     if (index < first) return Admission::late;
@@ -150,7 +181,7 @@ Admission Mux::submit(std::uint64_t index, const Sequence& units)
 
 LogicalFrame Mux::next()
 {
-    const unsigned size = profile_.slots * packet_bytes;
+    const unsigned size = profile_.frame_bytes();
     LogicalFrame out{0, false, Bytes(size)};
     {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -165,7 +196,7 @@ LogicalFrame Mux::next()
         if (!out.missing)
             std::copy_n(current_.data() + offset * size, size, out.packets.data());
     }
-    if (out.missing) {
+    if (out.missing && !profile_.sync_bytes) {
         for (unsigned i = 0; i < profile_.slots; ++i)
             idle(out.packets.data() + i * packet_bytes, unsigned(out.number * profile_.slots + i));
     }

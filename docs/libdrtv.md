@@ -2,8 +2,8 @@
 
 This C++17 library encodes a live video component for the DRTV profile. It
 links to VVenC, zlib and optionally libavcodec with 8-bit x265. A producer supplies YUV pictures, and the multiplex
-clock consumes one logical frame at a time. The output is a stream of
-124-byte DRM packets with packet identifier zero. The host supplies service
+clock consumes one logical frame at a time. Dream and WSCS consume one
+[synchronous video field](synchronous.md) per logical frame. The host supplies service
 signalling and a separately timed audio component.
 
 ## Build and install
@@ -48,7 +48,14 @@ and a private Linux installation prefix, add its library directory to
 
 ## Selecting the transport and codec
 
-Version 0.3.0 adds `Profile::format`. Rebuild consumers for `libdrtv.so.2`.
+Version 0.4.0 adds `Profile::sync_bytes`. Rebuild consumers for `libdrtv.so.3`.
+Use `drtv::Profile{9000, 0, 2, drtv::Format::hevc, 1399}` for a 1,399-byte
+synchronous Mode E field. Set the slot count to zero. The budget and
+reported cost then count directory and video bytes. A raw field is returned
+in `LogicalFrame::packets` for direct insertion into the MSC.
+
+The standalone packet encoder and historical examples below remain useful
+for reproducing the report with the archived receiver.
 The original profiles and the command-line tool retain the legacy VVC
 default for compatibility. Dream selects compact HEVC where
 `drtv::hevc_available()` reports an 8-bit libx265 encoder.
@@ -232,7 +239,7 @@ count, slots, elapsed time and idle intervals when selecting a live format.
 ## Live audio and video in WSCS
 
 Version 0.1.1 introduced [drtv::Live](../include/drtv/live.hpp). The
-[WSCS DRTV adapter](https://github.com/Drm-tools/wscs/tree/drtv-live)
+[WSCS DRTV adapter](https://github.com/Drm-tools/wscs/tree/drtv-sync-video)
 uses this API directly. It accepts a single FFmpeg NUT stream carrying
 timestamped I420 and signed 16-bit PCM, and sends MDI to Dream over UDP.
 The adapter and capture commands are in the WSCS README. The standalone
@@ -248,15 +255,14 @@ for the session. Use one or two channels of interleaved PCM at 48 kHz,
 in packets of at most one second.
 
 The mux calls `next()` at each logical frame, including startup. Route
-`video.packets` to the dedicated packet stream. When `pcm` is nonempty,
+`video.packets` unchanged to the synchronous video stream. When `pcm` is nonempty,
 feed the entire block to the audio encoder. In Mode E that block spans
 two logical frames. The second call delivers video and the host emits
 the second half of the same encoded audio superframe. Pass the configured
 FDK encoder's `nDelayCore` in samples per channel to the constructor.
 The optional fifth argument to `Live` selects extra transmitter buffering
-in even seconds from 0 to 60. The library default is zero. WSCS sets ten
-seconds by default. For example, with 10 seconds of reserve the first
-14 seconds carry idle packets and the first picture is due at 16 seconds.
+in even seconds from 0 to 60. The library default is zero. WSCS sets ten seconds for VVC and zero for HEVC. For example, with 10 seconds of reserve the first
+14 seconds carry zero fill and the first picture is due at 16 seconds.
 PCM starts the encoder delay in samples before that instant. The on-air
 lead remains two seconds. Device and interleaver delays are additional.
 

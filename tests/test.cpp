@@ -23,6 +23,29 @@ template<class F> void invalid(F fn)
 
 void transport()
 {
+    invalid([] { Mux m({9000, 0, 2, Format::hevc, 16}); });
+    invalid([] { Mux m({9000, 0, 2, Format::hevc, 4096}); });
+    invalid([] { Mux m({9000, 1, 2, Format::hevc, 1399}); });
+    invalid([] { Mux m({9000, 0, 2, Format::legacy_vvc, 1399}); });
+    for (Profile p : {Profile{36000,0,0,Format::hevc,2092},
+                      Profile{9000,0,2,Format::vvc,1399}}) {
+        Mux mux(p);
+        Sequence units(20, Bytes(1, 0x42));
+        units.front().resize(p.budget()-59, 0x41);
+        check(mux.submit(0,units)==Admission::accepted, "Exact synchronous capacity");
+        units.back().push_back(1);
+        check(mux.submit(1,units)==Admission::oversized, "One byte over capacity");
+        for (unsigned i=0; i<2*p.frames(); ++i) {
+            const auto frame = mux.next();
+            const auto& b = frame.packets;
+            check(b.size()==p.sync_bytes && frame.missing==(i>=p.frames()), "Synchronous frame");
+            if (i>=p.frames()-p.guard_frames)
+                check(b==Bytes(p.sync_bytes), "Idle frame and guard are zero");
+            else
+                check(b[1]==1 && (unsigned(b[10])*256+b[11])==i*(p.sync_bytes-16),
+                      "Synchronous fragment offset");
+        }
+    }
     check(slots_for(0) == 0 && slots_for(105) == 1 && slots_for(106) == 2 &&
           slots_for(952) == 8 && slots_for(953) == 9 && slots_for(1904) == 16,
           "Fragment and padding boundary");

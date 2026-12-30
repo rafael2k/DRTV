@@ -105,7 +105,7 @@ void compress(Video v, const std::uint8_t* source, Profile profile, Result& outp
             if (result.size() >= pictures || au->poc != result.size() || (result.empty() && !au->rap))
                 throw std::runtime_error("Expected an independent sequence in display order");
             length += au->payloadUsedSize;
-            output.slots = compact ? slots_for(length) : output.slots + slots_for(au->payloadUsedSize);
+            output.slots = compact ? profile.cost(length) : output.slots + slots_for(au->payloadUsedSize);
             // Only version 1 needs a separate packet per remaining picture.
             const auto remaining = compact ? 0u : pictures - result.size() - 1;
             if (au->payloadUsedSize > 65535 || (compact && length > 65535) ||
@@ -173,19 +173,19 @@ Result Encoder::encode(const std::uint8_t* samples, std::size_t bytes)
     if (profile_.format == Format::hevc) {
         std::size_t length = 2 * out.pictures;
         for (const auto& unit : out.units) length += unit.size();
-        requested = slots_for(length);
+        requested = profile_.cost(length);
         // No B pictures or cross-interval references. Removing a suffix
         // preserves the IDR and all references of the retained pictures.
         // Keep all directory positions so the presentation step is unchanged.
         unsigned keep = out.pictures;
-        while (keep && (length > 65535 || slots_for(length) > budget)) {
+        while (keep && (length > 65535 || profile_.cost(length) > budget)) {
             auto& tail = out.units[--keep];
             length -= tail.size();
             tail.clear();
         }
         overflow = keep != out.pictures;
         if (!keep) out.units.clear();
-        out.slots = keep ? slots_for(length) : requested;
+        out.slots = keep ? profile_.cost(length) : requested;
     }
     out.seconds = std::chrono::duration<double>(Clock::now() - start).count();
 
