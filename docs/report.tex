@@ -22,7 +22,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[C]{\sffamily\small\thepage}
 \fancyhead[L]{\sffamily\small DRTV project}
-\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.6.1 (2026-12)}
+\fancyhead[R]{\sffamily\bfseries\small DRTV 001 V0.7.0 (2026-12)}
 \fancyfoot[C]{\sffamily\small Independent technical draft}
 \renewcommand{\headrulewidth}{0.35pt}
 \titleformat{\section}{\sffamily\large\bfseries\color{blue}}{\thesection}{1em}{}
@@ -49,7 +49,7 @@
 \begin{document}
 \thispagestyle{empty}
 \begin{flushright}
-{\sffamily\bfseries\Large DRTV 001 V0.6.1}\\[3pt]
+{\sffamily\bfseries\Large DRTV 001 V0.7.0}\\[3pt]
 {\sffamily December 2026}
 \end{flushright}
 \vspace{14mm}
@@ -90,13 +90,14 @@ Within the normative clauses, \emph{shall} expresses a requirement, \emph{should
 0.4.2 & Ionospheric propagation and programme recovery at MF and HF.\\
 0.5.0 & Compact transport, H.265 default, optional H.266 and capacity overrun handling.\\
 0.6.0 & Synchronous video fields, sequence admission, receiver recovery and waveform tests.\\
-0.6.1 & Receiver admission limits, application identification and interpretation of the loss trials.\\\bottomrule
+0.6.1 & Receiver admission limits, application identification and interpretation of the loss trials.\\
+0.7.0 & Sample reference for synchronous video with 48~kHz xHE-AAC.\\\bottomrule
 \end{tabularx}\par
 \clearpage
 \section{Scope}
 The present document specifies the carriage of progressive video in a synchronous DRM data stream associated with an independently decodable audio service in robustness modes A, B and E. It defines signalling, the field format, admission of closed sequences, presentation timing and recovery following loss. H.265 is the default coding format. H.266 is optional.
 
-The mapping of continued xHE-AAC access units to output samples, transmitter spectral masks and the assignment of an application identifier are outside the scope of this revision. Annexes C to E and I document earlier packet-mode trials. Annex H reports measurements of the synchronous profile.
+Transmitter spectral masks and the assignment of an application identifier are outside the scope of this revision. Annexes C to E and I document earlier packet-mode trials. Annex H reports measurements of the synchronous profile.
 \section{References}
 \subsection{Normative references}
 The following editions apply to the proposed profile.
@@ -203,10 +204,10 @@ An active field shall begin with the 16 octets in table 2. Integers occupying mo
 \tab{Header of an active video field}
 \begin{tabularx}{\linewidth}{@{}llY@{}}\toprule
 \textbf{Octets}&\textbf{Field}&\textbf{Value or interpretation}\\\midrule
-0&Format&\code{0x2B} for H.265 or \code{0x23} for H.266. Other nonzero values are reserved.\\
+0&Format&H.265 uses \code{0x2B} or \code{0x6B}. H.266 uses \code{0x23} or \code{0x63}. Bit 6 signals the sample reference of clause 7.2. Other values are reserved.\\
 1&Epoch&Transmission interval index plus one, modulo 256. The first interval has index zero.\\
 2--3&Picture count $C$&Number of nominal picture positions, including held positions, as specified in table A.1.\\
-4--7&Presentation delay&180\,000 ticks at 90~kHz from the anchor frame.\\
+4--7&Timing&180\,000 ticks if bit 6 of octet 0 is zero. Otherwise the sample lag $D$.\\
 8--9&Payload length $S$&Total number of octets in the directory and coded pictures.\\
 10--11&Offset $o$&Index of the first payload octet carried in this field.\\
 12--15&Sequence CRC&CRC-32 over the $S$ payload octets in transmission order.\\\bottomrule
@@ -267,15 +268,19 @@ Let $a(L)$ denote the programme time at the beginning of logical frame $L$. For 
 \end{equation}
 The anchor shall refer to the first field even when the last fragment is received several frames later. The next interval shall begin at $L_0+N$. An omitted picture shall retain its position in the time scale.
 
-For AAC the first programme sample of the audio superframe shall coincide with the start of its first logical frame. In mode E the second logical frame begins 100~ms later. For xHE-AAC, a coded audio AU may cross a superframe boundary. The mapping from a continued AU to the output sample clock is outside the present profile (clause B.5). A local timer alone does not establish synchronisation with the audio output.
+For AAC the first programme sample of the audio superframe shall coincide with the start of its first logical frame. In mode E the second logical frame begins 100~ms later.
+
+For xHE-AAC at 48~kHz, the transmitter may set bit 6 of the format octet (bit 0 least significant). The anchor frame shall then start an audio superframe. Let $E$ denote the nominal programme time at the end of that superframe, expressed in samples per channel. Let $R$ denote the sample position immediately following the last audio AU terminated by a boundary signalled in that superframe, before decoder delay. Both positions shall use the same origin. The transmitter shall signal $D=E-R$, with $0\leq D\leq96\,000$. In the absence of a valid reference, bit 6 shall be zero. Equation~\eqref{eq:time} applies in both cases.
+
+The receiver shall recover $R$ using its local frame count and advance the sample position by the number of decoded samples per channel in each subsequent superframe. A discontinuity shall invalidate this mapping until a new reference is acquired. Clause B.5 gives an example.
 \subsection{Transmitter buffering}
 The transmitter shall align the associated programme audio to the intended picture presentation time and compensate for encoder priming once. Additional buffering shall delay all components equally. The receiver shall compensate its own decoding and playout delays.
 
-\note{The reference HEVC transmitter uses two seconds for capture, two seconds for coding and two seconds for transmission. The six-second nominal programme delay includes the two-second presentation delay carried in the header.}
+\note{The reference HEVC transmitter uses two seconds for capture, two seconds for coding and two seconds for transmission. The six-second nominal programme delay includes the two-second presentation delay specified in clause 7.2.}
 \clearpage
 \section{Receiver requirements}
 \subsection{Acquisition and reassembly}
-The receiver shall select the component by service identity, application domain, stream mode and application identifier. It shall accept the start of a sequence only in an active field with offset zero. It shall validate the format, delay, offset and fill of each fragment. Before appending payload data, the receiver shall verify that $C$ is listed in table A.1 and that $2C < S \leq \min\{65\,535, N(B-16)\}$. This limit uses $N=5$ in modes A and B and $N=20$ in mode E, independently of the transmitter's choice of $G$. A continuation shall match the current header, expected offset and successive logical frame index. A new offset-zero field shall supersede any incomplete sequence.
+The receiver shall select the component by service identity, application domain, stream mode and application identifier. It shall accept the start of a sequence only in an active field with offset zero. It shall validate the format, timing field, offset and fill of each fragment. Before appending payload data, the receiver shall verify that $C$ is listed in table A.1 and that $2C < S \leq \min\{65\,535, N(B-16)\}$. This limit uses $N=5$ in modes A and B and $N=20$ in mode E, independently of the transmitter's choice of $G$. A continuation shall match the current header, expected offset and successive logical frame index. A new offset-zero field shall supersede any incomplete sequence.
 
 The receiver shall verify the total length, sequence CRC and all directory entries before releasing any AU. It shall reject a missing first picture, a zero entry between coded pictures or a zero length in H.266. An idle field during incomplete reassembly shall invalidate that sequence.
 \subsection{Presentation}
@@ -387,7 +392,7 @@ The Ginga-over-DRM proposal \refn{i.6}, Annex A.1, defines a 33-bit time base ad
 
 For a matched pair $(g_0,p_0)$ on a running application timeline, the conversion is $p=p_0+(g-g_0)F_{\rm a}/1000$, where $F_{\rm a}$ denotes the audio superframe duration in 90~kHz ticks. The conversion yields 36 ticks per unit in modes A and B and 18 in mode E. A pause suspends the mapping. A discontinuity requires a new pair. The experiments did not include a Ginga application.
 \subsection{Applicability to xHE-AAC}
-In \refn{1}, clause 5.3.1.3, an xHE-AAC access unit may cross an audio superframe boundary. The bit reservoir also affects initial buffering. Counting complete decoded AUs in a received superframe does not determine the position of its first programme sample. An extension requires a sample mapping that survives variable AU counts, reservoir changes and acquisition within a continued AU.
+An xHE-AAC AU may cross a superframe boundary (\refn{1}, clause 5.3.1.3). The last signalled AU remains open. In the mode E test vector \code{xhe-e.mdi}, 47 starts have been signalled at 4.2~s, including the first start. The 46 complete AUs each represent 4\,096 samples. Thus $D=201\,600-46\times4\,096=13\,184$ samples. A receiver joining during the programme requires only the signalled difference. It need not reconstruct earlier directories.
 \annex{informative}{Packet-mode multiplex and source coding experiments}
 \setcounter{table}{0}
 \subsection{Multiplex capacity}

@@ -48,6 +48,13 @@ and a private Linux installation prefix, add its library directory to
 
 ## Selecting the transport and codec
 
+Version 0.4.1 adds `drtv::XheTiming` in `<drtv/xhe.hpp>`. For 48 kHz USAC,
+use one instance per encoder run. Call `stamp` once per logical frame from
+frame zero, including idle fields. Pass the video field, frame number,
+Mode E flag, first octet of the audio component and samples per channel
+per AU reported by the encoder. The second Mode E half is ignored when
+counting borders. See the [timing rule](synchronous.md#sample-reference-for-48-khz-xhe-aac).
+
 Version 0.4.0 adds `Profile::sync_bytes`. Rebuild consumers for `libdrtv.so.3`.
 Use `drtv::Profile{9000, 0, 2, drtv::Format::hevc, 1399}` for a 1,399-byte
 synchronous Mode E field. Set the slot count to zero. The budget and

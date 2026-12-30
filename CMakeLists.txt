@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(drtv VERSION 0.4.0 LANGUAGES CXX)
+project(drtv VERSION 0.4.1 LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 find_package(Threads REQUIRED)
@@ -43,6 +43,11 @@ endif()
 
 if(BUILD_TESTING AND UNIX)
     find_package(Python3 QUIET COMPONENTS Interpreter NumPy)
+    find_program(FFPROBE_EXECUTABLE ffprobe)
+    if(Python3_Interpreter_FOUND AND FFPROBE_EXECUTABLE)
+        add_test(NAME drtv_xhe_timing COMMAND Python3::Interpreter -B
+                 "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_xhe.py")
+    endif()
     if(Python3_NumPy_FOUND)
         add_test(NAME drtv_interop COMMAND Python3::Interpreter -B
                  "${CMAKE_CURRENT_SOURCE_DIR}/tests/interop.py" $<TARGET_FILE:drtv-encode>)

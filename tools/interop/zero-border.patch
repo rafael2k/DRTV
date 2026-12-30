@@ -1,0 +1,17 @@
+--- a/decoders/drm-decoder/msc-processor/audio-handling/xheaac-processor.cpp
++++ b/decoders/drm-decoder/msc-processor/audio-handling/xheaac-processor.cpp
+@@ -191,9 +191,9 @@
+ //	boundary in this afs, process the last part of the previous afs
+ //	together with what is here as audioFrame
+-	      if (borders [0] < 2) {
+-	         resetBuffers ();
+-	         return;
+-              }
+-//
++	      if (frameBuffer. empty ()) {
++	         // Acquired mid-AU. Discard its tail but keep the following AUs.
++	         elementsUsed = borders [0];
++	         break;
++	      }
+ //	elementsUsed will be used to keep track on the progress
+ //	in handling the elements of this afs

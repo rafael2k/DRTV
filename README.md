@@ -5,11 +5,15 @@ the corresponding pictures in a second, synchronous stream. An audio
 receiver plays the programme independently. A DRTV receiver uses the
 same service identifier to associate the pictures with the audio.
 
-[DRTV 001 V0.6.1](docs/report.pdf) specifies the [synchronous video
+[DRTV 001 V0.7.0](docs/report.pdf) specifies the [synchronous video
 profile](docs/synchronous.md) for H.265 Main and H.266. The
 [preprint](arxiv/DRTV-preprint.pdf) describes the proposal and its
 evaluation. Build the `drtv-sync-video` branches of Dream and WSCS against
-the same libdrtv 0.4.0 installation.
+the same libdrtv 0.4.1 installation.
+
+The [xHE-AAC timing vectors and independent receiver tests](tools/interop/README.md)
+cover Mode E and Mode B at 10 kHz. A [request for a public application
+identifier](docs/application-request.md) is prepared for review.
 
 Annex H reports [measurements at 10 and 20 kHz](results/synchronous-quality.csv)
 and [single-field loss tests](docs/synchronous.md#reproducing-annex-h).

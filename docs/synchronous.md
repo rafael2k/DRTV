@@ -26,10 +26,10 @@ of the interval payload. A field without data shall contain only zeroes.
 
 | Offset | Octets | Meaning |
 |---:|---:|---|
-| 0 | 1 | `2B` for HEVC or `23` for VVC |
+| 0 | 1 | `2B` or `6B` for HEVC, `23` or `63` for VVC |
 | 1 | 1 | Transmission interval index plus one modulo 256 |
 | 2 | 2 | Nominal picture count C, one of 16, 20, 25, 30, 50, 60 |
-| 4 | 4 | Presentation delay from the start of the first field, 180000 ticks at 90 kHz |
+| 4 | 4 | 180000 ticks for `2B` and `23`, or sample lag D for `6B` and `63` |
 | 8 | 2 | Total interval payload length S, including the directory |
 | 10 | 2 | Offset of this fragment in the payload, starting at zero |
 | 12 | 4 | CRC-32/ISO-HDLC over exactly S payload octets |
@@ -54,6 +54,23 @@ A receiver shall discard incomplete or inconsistent intervals, including
 those failing the length, padding, directory or CRC checks. It shall be
 able to restart at a subsequent offset-zero field without interrupting
 the associated audio.
+
+## Sample reference for 48 kHz xHE-AAC
+
+With formats `6B` and `63`, the first field starts an audio superframe.
+The timing field gives the lag in samples per channel from the nominal
+end of this superframe to the end of the last AU closed by its directory.
+The inclusive range is 0 to 96000. The value repeats across the interval.
+The video presentation delay remains 180000 ticks. These formats require
+a V0.7.0 video receiver. Earlier audio receivers use the unchanged stream 0.
+
+A transmitter counting AU starts from initialisation counts a deferred
+border when its directory is sent. For K starts and fixed AU duration Q,
+K − 1 AUs have closed and their end is (K − 1) × Q samples. A receiver
+subtracts D from the local nominal end, advances by actual decoded
+samples in subsequent superframes and accounts for decoder and output
+buffering. After loss it waits for a new reference. See the [two test
+vectors](../tools/interop/README.md) for measured values.
 
 ## Implemented allocations
 
@@ -94,7 +111,7 @@ These tests used local files and no RF channel.
 
 ## Reproducing Annex H
 
-[DRTV 001 V0.6.1](report.pdf) specifies the byte layout in clause 5,
+[DRTV 001 V0.7.0](report.pdf) specifies the byte layout in clause 5,
 the admission limit in clause 6 and the timing model in clause 7.
 The test records a local 7 kHz IF waveform at 48 ksample/s and feeds
 it to Dream in receiver mode. No SDR or audio device is required.

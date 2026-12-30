@@ -1,7 +1,7 @@
 # DRTV reference experiments
 
 These packet-mode experiments use the archived Dream receiver at
-`archive/drtv-packet-20261230`. For DRTV 001 V0.6.1 see the
+`archive/drtv-packet-20261230`. For DRTV 001 V0.7.0 see the
 [synchronous profile and validation procedure](synchronous.md).
 
 Run these commands from the repository root unless a step specifies a scratch directory. Set `study="$PWD"` at the repository root before using the examples. For the live transmitter, see the [libdrtv guide](libdrtv.md#live-audio-and-video-in-wscs).

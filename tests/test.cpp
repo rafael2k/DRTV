@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <drtv/live.hpp>
+#include <drtv/xhe.hpp>
 #include <chrono>
 #include <thread>
 #include <algorithm>
@@ -19,6 +20,28 @@ template<class F> void invalid(F fn)
     try { fn(); }
     catch (const std::invalid_argument&) { return; }
     throw std::runtime_error("Invalid input accepted");
+}
+
+void timing()
+{
+    for (bool modeE : {false,true}) {
+        XheTiming timing;
+        const unsigned frames = modeE ? 20 : 5;
+        unsigned borders = 0;
+        for (unsigned i=0; i<2*frames; ++i) {
+            Bytes field(16,0);
+            if (i>=frames) field[0]=modeE ? 0x23 : 0x2b;
+            const unsigned count = modeE ? (i%2 ? 15 : 2) : 4;
+            if (i<=frames && (!modeE || !(i%2))) borders+=count;
+            timing.stamp(field,i,modeE,uint8_t(count<<4),4096);
+            if (i<frames) check(field==Bytes(16,0),"fill changed");
+            else {
+                const unsigned expected=96000+(modeE ? 9600 : 19200)-(borders-1)*4096;
+                check(field[0]==(modeE ? 0x63 : 0x6b) && !field[4] && !field[5] &&
+                      field[6]*256u+field[7]==expected,"repeated USAC sample reference");
+            }
+        }
+    }
 }
 
 void transport()
@@ -256,6 +279,7 @@ void encode()
 int main()
 {
     try {
+        timing();
         transport();
         encode();
         compact();
