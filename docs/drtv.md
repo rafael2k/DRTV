@@ -18,8 +18,8 @@ the same libdrtv 0.4.2 installation.
 
 The [optional sign language indication](synchronous.md#optional-sign-language-indication)
 identifies a signed programme or interpretation in the service description.
-For Libras, the language code is `bzs`. The indication is a proposed extension
-to the first edition. The base profile carries the same pictures without the label.
+For Libras, the language code is `bzs`. Clause 4.4 of [DRTV 001](report.pdf#page=5) defines the optional label.
+The unlabelled form carries the same pictures.
 
 The [xHE-AAC timing vectors and independent receiver tests](../tools/interop/README.md)
 cover Mode E and Mode B at 10 kHz. A [request for a public application

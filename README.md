@@ -39,7 +39,7 @@ comes from the historical signalling example and is outside both requests.
 
 A station could also offer a live picture with Ginga graphics and access to
 Journaline pages. [Clauses 7 and 8 of the Ginga proposal](docs/ginga/main.pdf)
-describe the presentation. [DRTV Annex K](docs/report.pdf#page=36) calculates
+describe the presentation. [DRTV Annex K](docs/report.pdf#page=37) calculates
 how much video capacity remains after reserving space for the applications.
 The two services have been tested separately. The combined presentation
 awaits receiver testing.

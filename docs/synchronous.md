@@ -21,7 +21,7 @@ and [ETSI TS 101 968 §5.1.1](https://www.etsi.org/deliver/etsi_ts/101900_101999
 
 ## Optional sign language indication
 
-This section proposes an extension to DRTV 001 V1.0.0.
+Clause 4.4 of [DRTV 001](report.pdf#page=5) defines both forms of the descriptor.
 
 The indication identifies a video component containing sign language,
 including a programme presented in sign language or an interpretation
@@ -46,10 +46,10 @@ the complete entity for Short ID 0, stream ID 1 and version 0 is
 `0E 51 00 52 54 01 62 7A 73`. The additional four octets occupy SDC
 capacity only. The video field, codec, timing and MSC allocation are unchanged.
 
-A receiver may display the language upon acquisition of the SDC. It shall
-clear a previous indication when the application descriptor is replaced.
-A receiver implementing this extension shall ignore a descriptor with an
-unsupported length, role or malformed code. Audio reception shall continue
+A receiver shall accept both forms and may display the language upon
+acquisition of the SDC. It shall clear any previous indication on descriptor
+replacement. It shall ignore a descriptor with an unsupported length, a role
+other than `01` or a malformed language code. Audio reception shall continue
 independently. The legacy replay identifier `FF FF` has no extended form.
 
 In a build of Dream with this extension, enter `bzs` under **Sign language** or specify
