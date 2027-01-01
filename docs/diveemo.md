@@ -52,10 +52,10 @@ and some long recordings were sampled only in part.
 
 Use the [signalling scanner](../tools/find_diveemo.py) with Python 3.9
 or later on a demodulated recording. The bundled lab vector is a positive
-control. The Mode B DRTV vector uses `0xffff`.
+control. The two Mode B DRTV vectors use `0x5254` and the earlier `0xffff`.
 
 ```sh
-python3 -B tools/find_diveemo.py vectors/diveemo-lab.mdi vectors/xhe-b.mdi
+python3 -B tools/find_diveemo.py vectors/diveemo-lab.mdi vectors/rt-b.mdi vectors/xhe-b.mdi
 ```
 
 The scanner checks the AF and SDC CRCs and accepts variable-length

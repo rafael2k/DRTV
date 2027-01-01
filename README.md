@@ -64,7 +64,7 @@ demonstration uses a local video timer.*
 - With the archived receiver, [replay a packet capture](docs/experiments.md#replay-the-included-mode-e-receiver-capture) or [check A/V synchronization](docs/experiments.md#synchronized-beep-and-picture-test) without radio hardware.
 - [Reproduce the codec and transport experiments](docs/experiments.md) from the technical report.
 
-DRTV 001 is an independent project specification. The laboratory marker `0xffff` belongs to the proprietary range. DRTV has no public identifier assignment.
+DRTV 001 is an independent project specification. The proposed identifier `0x5254` (ASCII `RT`) is for agreed tests pending assignment. Earlier synchronous recordings use `0xffff`. Both codecs share one identifier. The [Ginga radio profile](docs/ginga-application-request.md) proposes `0x4749` (ASCII `GI`) for separate MOT applications.
 
 ## Full-rate SD
 

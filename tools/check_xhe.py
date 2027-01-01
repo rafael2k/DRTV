@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Independent timing and picture check for the two 48 kHz USAC test vectors."""
 import argparse
+import binascii
 from pathlib import Path
 import struct
 import subprocess
@@ -29,7 +30,27 @@ def audio_input(recovered):
     sys.stdout.buffer.write(audio[:len(audio)//280*280])
 
 
+def compare_signalling(mode):
+    original = list(af_packets((vectors/f'xhe-{mode}.mdi').read_bytes()))
+    updated = list(af_packets((vectors/f'rt-{mode}.mdi').read_bytes()))
+    require(len(original) == len(updated), 'different frame counts')
+    seen = False
+    for old, new in zip(original, updated):
+        if b'sdc_' in old:
+            sdc = old[b'sdc_']
+            require(binascii.crc_hqx(sdc[:-2], 0xffff) ^ 0xffff == int.from_bytes(sdc[-2:], 'big'),
+                    'original SDC CRC')
+            legacy = bytes.fromhex('065100ffff')
+            require(sdc[:-2].count(legacy) == 1, 'original synchronous descriptor')
+            body = sdc[:-2].replace(legacy, bytes.fromhex('0651005254'))
+            old[b'sdc_'] = body + (binascii.crc_hqx(body, 0xffff) ^ 0xffff).to_bytes(2, 'big')
+            seen = True
+        require(new == old, 'RT vector differs in content or signalling')
+    require(seen, 'missing type 5 signalling')
+
+
 def verify(mode, expected):
+    compare_signalling(mode)
     step, length = (2, 4800) if mode == 'e' else (1, 19200)
     interval = 96000 // length
     # Annex H.9. The first active interval follows four seconds of idle fields.

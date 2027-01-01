@@ -28,7 +28,8 @@ def luma(raw):
 
 def demux(path, mode, audio, video, first, erasure):
     frames = [t for t in af_packets(path.read_bytes()) if t.get(b'str1')]
-    check(any(bytes.fromhex('065100ffff') in t.get(b'sdc_', b'') for t in frames),
+    descriptors = (bytes.fromhex('0651005254'), bytes.fromhex('065100ffff'))
+    check(any(d in t.get(b'sdc_', b'') for t in frames for d in descriptors),
           'synchronous type 5 missing')
     marker = bytes([0x2b, 3+first, 0, 20])  # Four seconds of startup before transmission
     pos = next(i for i, t in enumerate(frames) if t[b'str1'].startswith(marker)

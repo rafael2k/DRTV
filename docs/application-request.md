@@ -12,7 +12,7 @@ I request the inclusion of Digital Radio TV Broadcast (DRTV) as an openly
 specified data application under clause 4.1 of
 [ETSI TS 101 968 V1.4.1](https://www.etsi.org/deliver/etsi_ts/101900_101999/101968/01.04.01_60/ts_101968v010401p.pdf).
 Please assign one 16-bit user application identifier in DRM application
-domain 0. The suggested value is `0x0002`, subject to your review of
+domain 0. The suggested value is `0x5254` (ASCII `RT`), subject to your review of
 current assignments and pending requests. Any available value in the
 public range would meet the requirement.
 
@@ -44,8 +44,10 @@ has the following fields.
 
 The length field is 3. With version 0, Short ID 0, Stream ID 1 and
 assigned octets HH and LL, the complete entity is `06 51 00 HH LL`.
-The supplied laboratory vectors use `FF FF` by prior agreement between
-the endpoints. That value is reserved in the proprietary range.
+The proposed test descriptor is `06 51 00 52 54`. The original Annex H.9
+recordings retain `FF FF` for replay. Neither test value conveys an
+assignment. The separate [Ginga request](ginga-application-request.md)
+concerns packet-mode applications and requests no additional video ID.
 
 ## Public specification and evidence
 

@@ -197,7 +197,7 @@ Application domain & 0 & DRM-specific application\\
 Application data & 2 octets & DRM application identifier\\\bottomrule
 \end{tabularx}\par
 \subsection{Application identifier}
-DRTV has no assigned application identifier. For an openly specified application, \refn{2}, clause 4.3.2.1, defines the range \code{0x0000} to \code{0x7FFF}. Tables 3 and 4 of \refn{2} list the assignments and reserved values. The test vectors use \code{0xFFFF}, a reserved value in the proprietary range, by prior agreement between the test endpoints. A receiver shall interpret this value as DRTV only under that agreement. It conveys no public assignment. For short ID 0, stream ID 1 and version 0 the test entity is \code{06 51 00 FF FF}. The field header identifies the video codec.
+DRTV has no assigned application identifier. The proposed value is \code{0x5254} (ASCII RT) in the range for openly specified applications defined by \refn{2}, clause 4.3.2.1. Its use is confined to tests by prior agreement pending allocation. For short ID 0, stream ID 1 and version 0 the test entity is \code{06 51 00 52 54}. The field header identifies the video codec. Receivers may recognise \code{0xFFFF} for replay of earlier synchronous test recordings, including the original vectors of clause H.9. This reserved value lies in the proprietary range.
 \clearpage
 \section{Synchronous video field}
 \subsection{Field boundaries}

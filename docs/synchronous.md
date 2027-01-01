@@ -6,10 +6,14 @@ The FAC shall identify an audio service. SDC type 0 shall describe two
 streams with equal error protection. Type 9 shall describe native DRM
 audio on stream 0. Type 5 shall associate stream 1 with the same Short ID.
 Its packet mode indicator, reserved bits, enhancement flag and application
-domain shall be zero. The test endpoints use `FF FF` by prior agreement. ETSI TS 101 968
-V1.4.1, clause 4.3.2.1 and tables 3 and 4, reserve this value in the
-proprietary range. DRTV has no assigned application identifier. With Short ID zero and version zero,
-the complete type 5 entity is `06 51 00 FF FF`. The two streams shall have
+domain shall be zero. For agreed tests, use the tentative identifier
+`52 54` (ASCII `RT`) for both codecs. For Short ID 0, stream ID 1 and
+version 0 the complete type 5 entity is `06 51 00 52 54`. ETSI TS 101 968
+V1.4.1, clause 4.3.2.1 and table 3, place this value in the reserved
+range for openly specified applications. No assignment has been granted.
+Earlier synchronous recordings use `FF FF` in the proprietary range.
+Receivers may accept this value for replay in the same stream mode and
+domain. The two streams shall have
 distinct stream IDs. Audio decoding shall be independent of video reception.
 
 See [ETSI ES 201 980 §6.4.3.6 and Annex M](https://www.etsi.org/deliver/etsi_es/201900_201999/201980/04.03.01_60/es_201980v040301p.pdf)

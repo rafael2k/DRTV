@@ -3,8 +3,11 @@
 The WSCS vectors contain synthetic video and a 997 Hz tone. Both start
 at the first logical frame of the encoder run. The audio configuration
 is mono xHE-AAC at 48 kHz with 4,096 samples per access unit (AU).
-The HEVC source cadence is 10 frames/s. The application identifier is
-the laboratory value `0xffff`.
+The HEVC source cadence is 10 frames/s. The original recordings retain the laboratory
+identifier `0xffff`. The [Mode E RT](../../vectors/rt-e.mdi) and
+[Mode B RT](../../vectors/rt-b.mdi) copies use the tentative identifier
+`0x5254`. Only the type 5 identifier and the SDC and AF checksums change.
+The test compares every tag of the two versions, including both MSC streams.
 
 | MDI vector | Audio per logical frame | Video per logical frame | Complete video intervals | Decoded pictures | Lag range in samples |
 |---|---:|---:|---:|---:|---:|
