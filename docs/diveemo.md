@@ -23,17 +23,6 @@ and framing costs of the illustrated scheme and DRTV 001. The
 [DRM Consortium at NAB](https://www.drm.org/top-drm-highlights-at-the-nab-show/)
 identified the preview receiver as a modified NewStar/UniWave unit.
 
-The Fraunhofer IIS ContentServer distributions 6.5.4.30155 (2017) and
-7.4.1.33713 (2019) contain identical Diveemo help pages and identical
-`drm_video` application definitions. Both specify stream mode, domain DRM,
-FAC application 27 and application type 21590 (`0x5456`). Their historical
-`drtv` utility is unrelated to this repository. The respective manuals
-(pp. 342–345 and 373–376) describe single-track AVC Baseline video plus
-one AAC track in MP4. They recommend QCIF at up to 8 frames/s with a
-20 kbit/s video target and 12 kbit/s audio. Import requirements include
-constrained intra prediction, three reference frames, picture order count
-type 0 and no VUI. These properties describe the ContentServer input.
-
 The [IBC 2025 demonstration](https://www.drm.org/drm-your-connected-future-at-ibc-key-announcements/)
 used VVC and xHE-AAC. In the [public playlist](https://vvcdemo.starwaves.com/bitstreams.json)
 the [Mode E MP4](https://vvcdemo.starwaves.com/vvc_aac.mp4) contains
@@ -147,10 +136,7 @@ parser reports errors across the configured capture.
   carries AAC without ADTS headers. Decoding restores ADTS.
 * The synthetic AVC source uses x264 Constrained Baseline, three references
   and constrained intra prediction. Its POC type is 2 and its VUI is
-  present. The ContentServer importer specifies type 0 and absent VUI.
-  This vector tests the transport and does not qualify as an import
-  conformance vector. AAC-LC exercises a simpler audio configuration than
-  the recommended SBR and PS combination.
+  present. The test vector uses AAC-LC without SBR or PS.
 * Timestamps start at zero on both tracks and wrap at 65,536 ms.
   The mux orders AUs by timestamp and admits two seconds at a time
   into five fields. This is a local scheduling rule for the test file.

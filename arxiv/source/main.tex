@@ -503,7 +503,7 @@ The submission probe used $336\times188$, 15 frames/s, QP 38 and four threads. W
 \annex{informative}{Validation of the earlier packet transport}
 \setcounter{table}{0}
 \subsection{Signal processing chain}
-Video encoding and packetization were performed before transmission. The WSCS content server combined the packet stream with FDK-encoded AAC and produced MDI frames \refn{i.5}. Dream generated the DRM waveform. Receiver tests used either a complex sample file or a LimeSDR Mini transmitter and Airspy HF+ receiver in a dummy-load bench arrangement.
+Video encoding and packetization were performed before transmission. WSCS combined the packet stream with FDK-encoded AAC and produced MDI frames \refn{i.5}. Dream generated the DRM waveform. Receiver tests used either a complex sample file or a LimeSDR Mini transmitter and Airspy HF+ receiver in a dummy-load bench arrangement.
 \begin{center}
 \begin{tikzpicture}[x=1mm,y=1mm,font=\small\sffamily,
 box/.style={draw=ink,minimum width=38mm,minimum height=11mm,align=center},
@@ -980,7 +980,7 @@ Both overruns occurred at the same scene. The full sequence required 205 packets
 \subsection{Basis of the comparison}
 The comparison concerns the Diveemo embodiment of \refn{i.14}, figures 5 to 7 and the accompanying DRM signalling description. The report of the IBC 2010 demonstration \refn{i.7} identifies operating points. Neither source supplies a reference multiplex. The alternative formats described in \refn{i.14} preclude identifying a unique transmitted syntax from the publication alone.
 
-\href{https://www.drm.org/top-drm-highlights-at-the-nab-show/}{The DRM Consortium report on NAB 2010} identifies a modified NewStar/UniWave receiver. The Fraunhofer IIS DRM ContentServer manuals (6.5.4.30155, pp.~342--345 and 7.4.1.33713, pp.~373--376) describe MP4 input with one AVC Baseline track and one AAC track. Both distributions use the program name \code{drtv} for a Diveemo utility. This historical name has no bearing on the syntax specified in clause 5.
+\href{https://www.drm.org/top-drm-highlights-at-the-nab-show/}{The DRM Consortium report on NAB 2010} identifies a modified NewStar/UniWave receiver.
 \subsection{Service organisation and timing}
 Both systems use synchronous carriage in the MSC. They differ in the point at which the receiver separates the programme components. In the illustrated Diveemo arrangement the application extracts both sound and pictures. In DRTV the DRM service decoder extracts the sound independently of the video application.
 
@@ -1023,7 +1023,7 @@ A positive difference denotes lower DRTV framing cost. The first two rows isolat
 The fixed allocations of DRTV prevent the video encoder from using spare audio capacity. In the mode E audio example, sharing more than 200 otherwise unused octets over two seconds would offset the difference in framing cost. The calculation establishes no ranking of picture quality or end-to-end delay.
 
 \subsection{Interoperability and reference material}
-The \code{drm\_video} application definitions in both ContentServer releases confirm DRM stream mode, FAC value 27 and DRM application identifier 21\,590 (\code{0x5456}), as proposed in \refn{i.14}. This finding identifies an implementation convention and implies no public assignment. Interoperation requires verification of the configuration lengths, CRC conventions, padding, codec encapsulation, timestamp origin and acquisition procedure against a reference multiplex and an independent player.
+The signalling example in \refn{i.14} specifies FAC application value 27 and a synchronous stream with DRM application identifier 21\,590 (\code{0x5456}) in SDC data entity type 5. These values describe the example and imply no public assignment. Interoperation requires verification of the configuration lengths, CRC conventions, padding, codec encapsulation, timestamp origin and acquisition procedure against a reference multiplex and an independent player.
 
 The \href{https://www.drm.org/drm-your-connected-future-at-ibc-key-announcements/}{DRM Consortium report on IBC 2025} describes a subsequent STARWAVES demonstration with VVC and xHE-AAC. The \href{https://vvcdemo.starwaves.com/}{web demonstration} lists \code{vvc\_aac.mp4}. Its track metadata indicate $320\times180$ VVC at approximately 24 frames/s and stereo AAC-LC. The file contains no FAC, SDC or MSC recording. Its tracks establish neither the broadcast audio format nor compatibility with the earlier transport.
 \endgroup
