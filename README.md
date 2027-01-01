@@ -25,6 +25,11 @@ The [optional sign language indication](docs/synchronous.md#optional-sign-langua
 allows a receiver to identify Libras (`bzs`) in the service list while keeping
 the audio language separate.
 
+For comparison, the [Diveemo lab multiplex](docs/diveemo.md#wire-assumptions)
+uses `0x5456` (ASCII `TV`) in SDC type 5 and FAC application value 27.
+It carries audio and video in one synchronous data stream. This identifier
+comes from the historical signalling example and is outside both requests.
+
 ## Reception examples
 
 | Ginga | DRTV |

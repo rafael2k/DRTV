@@ -125,6 +125,7 @@ parser reports errors across the configured capture.
 * A single data service occupies stream 0 with 2,749 octets per logical
   frame. The raw MDI file carries AF packets with a local service ID,
   FAC 27, SDC types 0, 1 and 5, and no transmitter clock. The application
+  identifier is `0x5456` (ASCII `TV`) in DRM domain 0. The application
   uses version 0.0 without enhancement or additional FEC. Configuration
   sizes include the two block prefix octets. The type 5 entity is
   `1C 50 00 54 56 00 00 30 00 05 80 90 20 19 20 0C`.
