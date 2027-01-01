@@ -24,8 +24,8 @@ reassembled the following sequence in all 300 trials with frame timing preserved
 
 Four [terminated RF trials](results/synchronous-rf.csv) delivered all 560
 pictures in 28 sequences, including H.265 and H.266 in Mode E. Annex H.8
-gives the test conditions and limits. A separate [Diveemo transport
-study](docs/diveemo.md) examines the feasibility of a compatible transmitter.
+gives the test conditions and limits. Annex J compares the framing costs,
+recovery and interoperability of [Diveemo and DRTV](docs/diveemo.md).
 
 The screenshots, bundled recordings, slides and packet examples below
 document the earlier [packet transport](docs/compact.md). Use Dream tag

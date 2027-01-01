@@ -77,7 +77,7 @@ DRTV 001 is an independent technical specification by the author. ETSI and the D
 \makeatother
 \tableofcontents}
 \section*{Foreword}
-The DRTV project developed the application syntax, synchronous field format and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the video profiles. Annexes B to F provide the engineering rationale and measurement results. Annex G considers ionospheric reception. Annex H reports synchronous transmission, RF and interoperability tests. Annex I gives the rationale for the H.265 default.
+The DRTV project developed the application syntax, synchronous field format and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the video profiles. Annexes B to F provide the engineering rationale and measurement results. Annex G considers ionospheric reception. Annex H reports synchronous transmission, RF and interoperability tests. Annex I explains the H.265 default. Annex J compares Diveemo and DRTV.
 \section*{Verbal forms}
 Within the normative clauses, \emph{shall} expresses a requirement, \emph{should} a recommendation and \emph{may} a permission. Notes, examples and informative annexes impose no requirements. Conformance in this document refers solely to the proposed DRTV profile.
 \section*{Revision history}
@@ -359,7 +359,7 @@ In the absence of a programme gap, the first picture of the following sequence s
 \subsection{Prior work}
 The Diveemo demonstration at IBC 2010 established the feasibility of video delivery using DRM. The contemporary report \refn{i.7} describes a $176\times144$ picture at 8 frames/s and a net rate of 48.54~kbit/s. The reported DRM+ example used 15 frames/s and 185~kbit/s. These service rates include more than the coded pictures.
 
-The Diveemo embodiment in \refn{i.14}, figure 5, uses a synchronous stream. A table at the end of each logical frame locates the AUs that start in that frame. Separate checks protect the entries and the AUs. DRTV retains the DRM audio stream and places a single picture directory at the start of each two-second video sequence. The sequence is the unit of integrity checking and recovery.
+The Diveemo embodiment in \refn{i.14}, figure 5, uses a synchronous stream. A table at the end of each logical frame locates the AUs that start in that frame. Separate checks protect the entries and the AUs. DRTV retains the DRM audio stream and places a single picture directory at the start of each two-second video sequence. The sequence is the unit of integrity checking and recovery. Annex J compares the framing costs and conditions for interoperability.
 
 The terrestrial DMB video service in \refn{i.1} specifies MPEG-4 SL encapsulation, MPEG-2 TS and H.264/AVC video. The service profiles in clauses 8.1 and 8.2 specify an IDR interval of at most two seconds. Clause 6 specifies maximum repetition intervals of 500~ms for PAT and PMT, 100~ms for PCR and 700~ms for SL object clock references and composition timestamps. Annex A of \refn{i.1} illustrates a 90~kHz timestamp resolution.
 \tab{Comparison of application architectures}
@@ -970,4 +970,57 @@ Total & 60 & & 1\,196\\\bottomrule
 \end{tabularx}
 
 Both overruns occurred at the same scene. The full sequence required 205 packets. The first 18 pictures occupied 196 packets including the directory and transport headers. The last retained picture remained scheduled for an additional 200~ms. The next interval began at the original random access time. All packet and sequence CRCs passed.
+\annex{informative}{Comparison with Diveemo and assessment of interoperability}
+\setcounter{table}{0}
+\begingroup\setlength{\parskip}{3pt}
+\subsection{Basis of the comparison}
+The comparison concerns the Diveemo embodiment of \refn{i.14}, figures 5 to 7 and the accompanying DRM signalling description. The report of the IBC 2010 demonstration \refn{i.7} identifies operating points. Neither source supplies a reference multiplex. The alternative formats described in \refn{i.14} preclude identifying a unique transmitted syntax from the publication alone.
+
+\href{https://www.drm.org/top-drm-highlights-at-the-nab-show/}{The DRM Consortium report on NAB 2010} identifies a modified NewStar/UniWave receiver. The Fraunhofer IIS DRM ContentServer manuals (6.5.4.30155, pp.~342--345 and 7.4.1.33713, pp.~373--376) describe MP4 input with one AVC Baseline track and one AAC track. Both distributions use the program name \code{drtv} for a Diveemo utility. This historical name has no bearing on the syntax specified in clause 5.
+\subsection{Service organisation and timing}
+Both systems use synchronous carriage in the MSC. They differ in the point at which the receiver separates the programme components. In the illustrated Diveemo arrangement the application extracts both sound and pictures. In DRTV the DRM service decoder extracts the sound independently of the video application.
+
+\tab{Organisation of a service carrying one sound programme and moving pictures}
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{28mm}YY@{}}\toprule
+\textbf{Property}&\textbf{Diveemo as described in \refn{i.14}}&\textbf{DRTV 001}\\\midrule
+Service selection & Data service with one synchronous stream. & Audio service with an associated synchronous stream.\\
+Allocation & Virtual streams share one allocation. Audio and video demand may vary within it. & Separate fixed audio and video allocations until reconfiguration.\\
+Coding & Configuration examples for H.264/AVC and HE-AAC v2. & Native DRM audio. H.265 Main required and H.266 optional.\\
+Timing & Timestamp per AU. A suggested 1~ms unit gives a 65.536~s wrap period. & Logical frame anchor and audio position. Uniform cadence within each two-second interval.\\
+Integrity & Separate checks on the frame header, each entry and each AU. Optional Reed--Solomon protection. & One CRC over the directory and coded pictures of each closed sequence. Native audio checks apply separately.\\\bottomrule
+\end{tabularx}\par
+An audio receiver supporting the selected DRM audio codec can reproduce a DRTV service without recognising the video identifier. Clause H.5 verifies this property for one earlier receiver. An audio AU embedded in the Diveemo data service requires application processing. A separately transmitted DRM audio component would require its own allocation.
+
+\subsection{Consequences of an error}
+In figure 5 of \refn{i.14} the entry for the first AU beginning in a logical frame occupies its final nine octets. Successive entries extend towards the start of the frame. Absolute offsets allow a receiver to locate a subsequent AU even if an earlier entry is damaged. An AU extending into the following frame continues in its data region. The term CAU in figure 7 denotes this continuation.
+
+A damaged final picture illustrates the difference. With the preceding entries and AUs intact, a Diveemo receiver can retain the earlier pictures. Under clause 8, a failed sequence CRC suppresses the entire DRTV interval. Loss of a reference picture can impair subsequent decoding in either system. Clause H.4 measures DRTV recovery with preserved frame timing. A comparison of availability under fading would require the same channel realisations, protection budget and random access interval.
+\clearpage
+\subsection{Framing cost at equal MSC capacity}
+Consider two seconds containing $N$ logical frames, $C$ coded pictures and $K$ audio AUs. All DRTV fields are active and each picture occupies one AU. The count excludes SDC signalling, optional redundancy, enhancements, text, padding and codec syntax. Both cases assume equal MSC capacity and equal elementary stream sizes. Each audio AU is counted once.
+
+The Diveemo frame header occupies two octets. Each AU start adds nine octets comprising a stream number, an intra-picture flag and an absolute offset (3, 1 and 12 bits), length, timestamp and AU CRC (16 bits each), and an entry CRC (8 bits). DRTV uses 16 octets per active field and two per picture. With $H$ octets for native DRM audio framing, the respective totals are
+\[
+ O_{\mathrm{Diveemo}}=2N+9(C+K),\qquad O_{\mathrm{DRTV}}=16N+2C+H.
+\]
+For video alone the two counts coincide at $C=2N$, corresponding to 5 frames/s in modes A and B and 20 frames/s in mode E. At 10 frames/s, DRTV saves 70 octets in modes A and B. Diveemo saves 140 octets in mode E.
+
+\tab{Framing octets over two seconds at 10 frames/s}
+\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}\toprule
+\textbf{Mode and audio assumption}&$N$&$K$&$H$&\textbf{Diveemo}&\textbf{DRTV}&\textbf{Difference (kbit/s)}\\\midrule
+A or B, video only&5&0&0&190&120&$+0.280$\\
+E, video only&20&0&0&220&360&$-0.560$\\
+A or B, 12 kHz AAC core&5&25&55&415&175&$+0.960$\\
+A or B, 24 kHz AAC core&5&50&120&640&240&$+1.600$\\
+E, 24 kHz AAC core&20&50&110&670&470&$+0.800$\\\bottomrule
+\end{tabularx}\par
+A positive difference denotes lower DRTV framing cost. The first two rows isolate the video contribution. For mono AAC with 960 samples per AU, tables 10 and 11 of \refn{1} give 6 header octets and 5 CRC octets per five-AU superframe, or 14 and 10 per ten-AU superframe. The model assigns one Diveemo entry to each such audio AU. These are illustrative counts. A different audio syntax or AU duration changes the result.
+
+The fixed allocations of DRTV prevent the video encoder from using spare audio capacity. In the mode E audio example, sharing more than 200 otherwise unused octets over two seconds would offset the difference in framing cost. The calculation establishes no ranking of picture quality or end-to-end delay.
+
+\subsection{Interoperability and reference material}
+The \code{drm\_video} application definitions in both ContentServer releases confirm DRM stream mode, FAC value 27 and DRM application identifier 21\,590 (\code{0x5456}), as proposed in \refn{i.14}. This finding identifies an implementation convention and implies no public assignment. Interoperation requires verification of the configuration lengths, CRC conventions, padding, codec encapsulation, timestamp origin and acquisition procedure against a reference multiplex and an independent player.
+
+The \href{https://www.drm.org/drm-your-connected-future-at-ibc-key-announcements/}{DRM Consortium report on IBC 2025} describes a subsequent STARWAVES demonstration with VVC and xHE-AAC. The \href{https://vvcdemo.starwaves.com/}{web demonstration} lists \code{vvc\_aac.mp4}. Its track metadata indicate $320\times180$ VVC at approximately 24 frames/s and stereo AAC-LC. The file contains no FAC, SDC or MSC recording. Its tracks establish neither the broadcast audio format nor compatibility with the earlier transport.
+\endgroup
 \end{document}

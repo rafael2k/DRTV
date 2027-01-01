@@ -16,6 +16,33 @@ remains unverified. The publication offers several alternatives and
 provides no known-good multiplex against which to test the choices below.
 This study imposes no requirements on DRTV 001.
 
+## Reference material
+
+[Annex J](report.pdf#page=34) compares the signalling, failure behaviour
+and framing costs of the illustrated scheme and DRTV 001. The
+[DRM Consortium at NAB](https://www.drm.org/top-drm-highlights-at-the-nab-show/)
+identified the preview receiver as a modified NewStar/UniWave unit.
+
+The Fraunhofer IIS ContentServer distributions 6.5.4.30155 (2017) and
+7.4.1.33713 (2019) contain identical Diveemo help pages and identical
+\`drm_video\` application definitions. Both specify stream mode, domain DRM,
+FAC application 27 and application type 21590 (\`0x5456\`). Their historical
+\`drtv\` utility is unrelated to this repository. The respective manuals
+(pp. 342–345 and 373–376) describe single-track AVC Baseline video plus
+one AAC track in MP4. They recommend QCIF at up to 8 frames/s with a
+20 kbit/s video target and 12 kbit/s audio. Import requirements include
+constrained intra prediction, three reference frames, picture order count
+type 0 and no VUI. These properties describe the ContentServer input.
+
+The [IBC 2025 demonstration](https://www.drm.org/drm-your-connected-future-at-ibc-key-announcements/)
+used VVC and xHE-AAC. In the [public playlist](https://vvcdemo.starwaves.com/bitstreams.json)
+the [Mode E MP4](https://vvcdemo.starwaves.com/vvc_aac.mp4) contains
+6,458 VVC pictures at 320 × 180 and approximately 24 frames/s (109.9 kbit/s)
+plus AAC-LC stereo at 48 kHz (190.8 kbit/s). These values are from the
+MP4 sample tables. The web copy cannot establish MSC framing or on-air
+audio bitrate. An independent I/Q, MDI or complete RSCI recording is
+still required.
+
 ## Candidate multiplex
 
 * Use one synchronous data stream. The signalling example suggests FAC
