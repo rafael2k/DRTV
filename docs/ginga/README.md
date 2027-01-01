@@ -6,6 +6,14 @@ The separate DRTV proposal uses 0x5254 (RT). Neither is assigned.
 
 [Read the proposal (PDF)](main.pdf) · [LaTeX source](main.tex) · [Registration proposal](../ginga-application-request.md)
 
+## Live video and Journaline
+
+Clauses 7 and 8 propose an optional presentation of DRTV video with Ginga
+graphics and access to native Journaline pages. Table 6 gives a combined
+signalling example. The four captures below test the Ginga transport alone.
+[DRTV annex K](../report.pdf#page=36) quantifies the capacity reserved
+for the shared packet stream.
+
 ## Source and build
 
 The LaTeX source revises the transport provisions of the [2019 PUC-Rio

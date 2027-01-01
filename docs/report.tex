@@ -77,7 +77,7 @@ DRTV 001 is an independent technical specification by the author. ETSI and the D
 \makeatother
 \tableofcontents}
 \section*{Foreword}
-The DRTV project developed the application syntax, synchronous field format and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the video profiles. Annexes B to F provide the engineering rationale and measurement results. Annex G considers ionospheric reception. Annex H reports synchronous transmission, RF and interoperability tests. Annex I explains the H.265 default. Annex J compares Diveemo and DRTV.
+The DRTV project developed the application syntax, synchronous field format and audio-relative presentation model specified in clauses 4 to 8. The underlying DRM multiplex, channel coding and audio framing remain as specified in \refn{1}. Annex A specifies the video profiles. Annexes B to F provide the engineering rationale and measurement results. Annex G considers ionospheric reception. Annex H reports synchronous transmission, RF and interoperability tests. Annex I explains the H.265 default. Annex J compares Diveemo and DRTV. Annex K examines shared capacity with Ginga and Journaline.
 \section*{Verbal forms}
 Within the normative clauses, \emph{shall} expresses a requirement, \emph{should} a recommendation and \emph{may} a permission. Notes, examples and informative annexes impose no requirements. Conformance in this document refers solely to the proposed DRTV profile.
 \section*{Revision history}
@@ -1022,5 +1022,38 @@ The fixed allocations of DRTV prevent the video encoder from using spare audio c
 The signalling example in \refn{i.14} specifies FAC application value 27 and a synchronous stream with DRM application identifier 21\,590 (\code{0x5456}) in SDC data entity type 5. These values describe the example and imply no public assignment. Interoperation requires verification of the configuration lengths, CRC conventions, padding, codec encapsulation, timestamp origin and acquisition procedure against a reference multiplex and an independent player.
 
 The \href{https://www.drm.org/drm-your-connected-future-at-ibc-key-announcements/}{DRM Consortium report on IBC 2025} describes a subsequent STARWAVES demonstration with VVC and xHE-AAC. The \href{https://vvcdemo.starwaves.com/}{web demonstration} lists \code{vvc\_aac.mp4}. Its track metadata indicate $320\times180$ VVC at approximately 24 frames/s and stereo AAC-LC. The file contains no FAC, SDC or MSC recording. Its tracks establish neither the broadcast audio format nor compatibility with the earlier transport.
+\endgroup
+\annex{informative}{Video with interactive radio applications}
+\setcounter{table}{0}
+\begingroup\setlength{\parskip}{3pt}
+\subsection{Association and presentation}
+The \href{https://github.com/rafael2k/DRTV/blob/main/docs/ginga/main.pdf}{revised Ginga radio proposal}, clauses 7 and 8, describes a receiver presenting an interactive document over DRTV video. The receiver decodes the programme audio once. The DRTV decoder provides the picture. The Ginga player supplies a transparent graphics surface in the displayed picture rectangle. For example, a viewer may consult the text of an interview while listening to the programme. A receiver without the player can present the same sound and pictures.
+
+In the example of table K.1 all components belong to Short ID 0. Stream 2 carries two applications with different packet IDs. Each has its own SDC type 5 entity, as permitted by \refn{1}, annex M. The identifiers GI and RT are provisional. Journaline uses the DAB application domain in accordance with \href{https://www.etsi.org/deliver/etsi_ts/102900_102999/102979/01.01.01_60/ts_102979v010101p.pdf}{ETSI TS 102 979, clause 8.2}.
+\tab{Example component assignment for one audio service}
+\begin{tabularx}{\linewidth}{@{}Ycccl@{}}\toprule
+\textbf{Component}&\textbf{Stream}&\textbf{Packet}&\textbf{SDC type}&\textbf{Application}\\\midrule
+Audio with DRM text&0&---&9&---\\
+Synchronous video&1&---&5&DRM \code{0x5254} (RT)\\
+Ginga over MOT&2&0&5&DRM \code{0x4749} (GI)\\
+Journaline&2&1&5&DAB \code{0x44A}\\\bottomrule
+\end{tabularx}
+
+\subsection{Effect of the packet allocation}
+Suppose stream 2 receives one packet of $X$ octets per logical frame, shared over time between the two packet IDs. Its payload is $X-3$ octets before application framing. The video stream receives $B=M-A-X$ octets. With $C=20$ and the allocations of clause 6, table K.2 gives the elementary stream ceiling in kbit/s. Parentheses give the number of two-second sequences exceeding the revised capacity out of the 20 measured in each complete run of clause H.3.
+
+\tab{Video capacity with and without a shared packet stream at 10 frames/s}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}\toprule
+\textbf{Configuration}&$X=0$&$X=68$&$X=124$\\\midrule
+A, 20 kHz, initial QP 36 &41.360 (0)&40.000 (0)&38.880 (1)\\
+B, 20 kHz, initial QP 36 &29.280 (0)&27.920 (1)&26.800 (2)\\
+B, 10 kHz, initial QP 44 &12.260 (0)&10.900 (2)&9.780 (8)\\
+E, 100 kHz, xHE-AAC &98.768&93.872&89.840\\\bottomrule
+\end{tabularx}
+
+In mode A, $X=124$ leaves $5(2\,092-124-16)-40=9\,720$ octets per interval. Interval 15 used 9\,894 octets. At $X=68$ all 20 recorded sequences fit, with 65 packet payload octets available every 400~ms. The transmitter must account for the reservation before encoding. The comparison reuses the recorded lengths in \code{synchronous-quality.csv}. It predicts neither the picture quality after recoding nor the acquisition time of a carousel. The mode E row gives calculated ceilings only.
+
+\subsection{Continuity of presentation}
+The receiver can display the video before completing the MOT directory. Timed graphics use the audio reference of clause 7 and the mapping in clause B.4. Loss of that reference invalidates pending cues. A warning signalled by SDC type 6 takes precedence over application graphics. Emergency audio and native text remain accessible while the application or video is unavailable. The measurements in annex H exercised video and audio separately from Ginga and Journaline.
 \endgroup
 \end{document}

@@ -29,7 +29,7 @@ Use SDC data entity type 5 in ETSI ES 201 980. The following fields specify the 
 | Additional application data | Zero bytes |
 | Reserved fields | Zero |
 
-Use FAC data application value 0 for a stand-alone data service, leaving identification to SDC. For programme-associated data retain the audio programme type. No new FAC value or broadcast service identifier is requested. The broadcaster assigns its ordinary 24-bit service identifier independently.
+Use FAC data application value 0 for a stand-alone data service, leaving identification to SDC. In normal operation retain the programme type for an associated application. Warning signalling takes precedence under ES 201 980, clause 6.3.4. No new FAC value or broadcast service identifier is requested. The broadcaster assigns its ordinary 24-bit service identifier independently.
 
 Two example type 5 entities, including their two-byte headers and using short ID 0, packet ID 0 and version 0, are shown below.
 
@@ -71,6 +71,8 @@ The earlier PUC-Rio test value `0x0001` is retained only for NCL replay.
 ## Specification and test material
 
 The [transport proposal](ginga/main.pdf) specifies the signalling, directory and receiver behaviour. The [source and verification instructions](ginga/) include four MDI captures and the original application files.
+
+The optional presentation in clauses 7 and 8 uses separate type 5 entities for DRTV and Journaline. It leaves the Ginga application identifier and MOT directory unchanged. Neither the Ginga descriptor nor a carousel update signals an emergency.
 
 ## Implementation evidence
 

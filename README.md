@@ -73,6 +73,8 @@ DRTV 001 is an independent project specification. The proposed identifier `0x525
 
 The [Ginga transport proposal (PDF)](docs/ginga/main.pdf) describes how to broadcast self-contained NCL and HTML5 applications over MOT. The [registration proposal](docs/ginga-application-request.md) uses the tentative identifier `0x4749` (ASCII `GI`). The [LaTeX source and four test multiplexes](docs/ginga/) include an offline checker. Run `python3 docs/ginga/verify.py` from the repository root.
 
+Clauses 7 and 8 propose a live DRTV picture with Ginga graphics and access to native Journaline pages. [DRTV annex K](docs/report.pdf#page=36) gives the allocation and the effect on video capacity. Run `python3 tools/check_coexistence.py` to check the example descriptors and recalculate the limits from the measured video sequence lengths. Combined presentation remains to be tested.
+
 ## Full-rate SD
 
 DRTV 001 V0.4.0 adds progressive **576p25** and **480p30**, with 4:3 and

@@ -42,7 +42,7 @@ Transport of Ginga applications over\\Digital Radio Mondiale\par}
 \par\medskip\hrule\medskip
 
 \textbf{Abstract.}
-A radio programme may be accompanied by an interactive document that the listener can consult without an Internet connection. This proposal specifies the delivery of a complete Ginga application in a Digital Radio Mondiale (DRM) multiplex. A single application identifier selects the transport. An entry in the Multimedia Object Transfer (MOT) directory identifies the presentation language. The same mapping supports Ginga-NCL, including NCL 4.0, and Ginga-HTML5. The associated radio programme remains independently decodable. This document gives the signalling fields, the rules for joining a running transmission and the results of file-based transmission and reception trials.
+A radio programme may be accompanied by an interactive document that the listener can consult without an Internet connection. This proposal specifies the delivery of a complete Ginga application in a Digital Radio Mondiale (DRM) multiplex. A single application identifier selects the transport. An entry in the Multimedia Object Transfer (MOT) directory identifies the presentation language. The same mapping supports Ginga-NCL, including NCL 4.0, and Ginga-HTML5. The radio programme remains independently decodable. An optional presentation profile associates the document with live DRTV video and provides access to Journaline pages carried on the same service. This document gives the signalling fields, the rules for joining a running transmission and the results of file-based transmission and reception trials.
 \medskip
 
 \section{Scope and status}
@@ -59,7 +59,7 @@ The presentation formats are specified by ABNT NBR 25608:2025 [6]. The radio pro
 \clearpage
 \section{Service and component signalling}
 \subsection{Identification of the service}
-The broadcaster shall retain the 24-bit service identifier of the programme. For programme-associated data the FAC shall describe the audio service and retain its programme type. For a stand-alone Ginga data service the FAC data application value shall be zero, indicating identification through the Service Description Channel (SDC). Value 4, suggested in the earlier report, is assigned to SlideShow in [3, table 1].
+The broadcaster shall retain the 24-bit service identifier of the programme. In normal operation the FAC shall retain the audio programme type or, for stand-alone Ginga, indicate identification through the Service Description Channel (SDC) by value zero. Warning signalling takes precedence [2, clause 6.3.4]. Value 4, suggested in the earlier report, is assigned to SlideShow in [3, table 1].
 
 \begin{center}
 \includegraphics[width=.94\linewidth]{images/drm-system.png}\par
@@ -156,7 +156,7 @@ For example, with Short ID 0, stream IDs 0, 1 and 2, the audio component uses ty
 \subsection{Timing and optional facilities}
 Directory delivery establishes availability. It does not specify the presentation instant of an event. The untimed profile requires no Auxiliary Data Message (ADM). The independent time base proposed in [1, annex A] counts 1,000 units per audio superframe. For a running clock, a 400 ms superframe gives 36 ticks of a 90 kHz clock per unit. A 200 ms superframe gives 18 ticks per unit. A conversion also requires a common audio presentation anchor, taking account of buffering, pauses, discontinuities and wrap of the 33-bit time base.
 
-The proposed NCL radio extensions, geolocation interface, live editing, sign-language messages and time-base signalling of [1] remain separate research topics. Reception of a GI component alone conveys no support for them or for composition over video.
+Clauses 7 and 8 specify optional receiver facilities. A GI descriptor alone conveys no support for video composition, timed events or access to Journaline. The separate proposals in [1] for geolocation, live editing and sign-language messages remain outside the transport profile.
 
 \clearpage
 \section{Implementation and verification}
@@ -191,17 +191,72 @@ All recovered files compared byte for byte with the source files. The school not
 These observations establish operation for the stated configurations. They provide no assessment of fading, field coverage, complete language conformance or simultaneous Ginga and DRTV presentation.
 
 \clearpage
+\section{Presentation with live programme video}
+\subsection{Applicability}
+The 2019 radio profile [1, clause 5.1 and annex A.3] omitted video from its supported media table and excluded a video option for Brazilian Sign Language (Libras) on capacity grounds. The present extension permits a receiver to display a live DRTV picture with an NCL or HTML5 application. The DRTV decoder supplies the moving picture. The carousel carries the document, graphics and other local resources. No video file is required in the MOT directory.
+
+The requirements in this clause apply to receivers offering combined presentation. An implementation may offer audio and a separate application view without implementing this facility.
+
+\subsection{Selection and composition}
+The receiver shall associate components within the current multiplex configuration by Short ID. The stream ID and, in packet mode, the packet ID identify the component. A receiver shall retain distinct type 5 descriptions irrespective of their order. When there is one supported DRTV component, the receiver may offer it as the background for the selected application. If selection is ambiguous, it shall require an explicit choice or offer a separate view.
+
+For example, the listener may open a transparent programme guide over a televised interview. The receiver shall maintain a single programme audio path. The DRTV decoder shall retain control of the picture and its presentation time. The application shall supply a graphics surface with transparency. The receiver shall map its bounds to the displayed picture rectangle after aspect ratio correction and shall apply the inverse transformation to pointer input. On a change of window size or picture geometry it shall recompute both mappings.
+
+The listener shall be able to dismiss the application without stopping the programme. On loss of the picture, the receiver shall suspend picture-dependent graphics and may retain an independent text view. On loss or termination of the application, the receiver shall remove its graphics. A change of service shall invalidate the association. The confirmation requirement of clause 4 applies.
+
+\subsection{Timed presentation}
+An untimed application may be opened at any point in the programme. For a timed application using [1, annex A.1], let $g_0$ and $p_0$ refer to the same instant on the running Ginga time base and the DRTV presentation clock of [8, clause 7]. For an unambiguous signed difference $\Delta g$ from $g_0$, allowing for the 33-bit modulus, the presentation time in ticks is
+\[
+ p=p_0+k\,\Delta g,\qquad
+ k=36\ \text{in modes A and B},\qquad k=18\ \text{in mode E}.
+\]
+Thus a cue 500 units after the reference occurs 200~ms later in modes A and B and 100~ms later in mode E. The receiver shall use audio playout as the reference, suspend timed events during a pause and acquire a fresh reference after a discontinuity. In the absence of a common reference it shall omit timed cues. Neither completion of an MOT object nor arrival of a video fragment establishes the reference.
+
+\subsection{Accessible presentation}
+A broadcaster may carry an interpreter in the DRTV picture and provide text or graphics alongside it. A receiver should keep the interpreter visible when placing the graphics. This arrangement leaves the message syntax of [1, annex A] unchanged. It neither assigns a LibrasTV content type nor establishes intelligibility at a given picture size or bit rate. Such an assessment requires evaluation with sign-language users.
+
+\clearpage
+\section{Journaline and emergency information}
+\subsection{Service configuration}
+The earlier proposal [1, clause 5.1] required Journaline presentation. This clause defines how the native reader and an application may share the same broadcast objects. Table 6 gives one design for an audio service with three data components under [2, annex M]. The components have Short ID 0. The type 5 entities include the header and use version flag zero.
+
+\tab{Example of one service with three associated data applications}
+{\small\begin{tabularx}{\linewidth}{@{}Y c c l l@{}}\toprule
+Component & Stream & Packet & SDC entity & Complete type 5 entity (hexadecimal)\\ \midrule
+Audio and DRM text & 0 & --- & 9 & ---\\
+DRTV & 1 & --- & 5 & \hex{06 51 00 52 54}\\
+Ginga over MOT & 2 & 0 & 5 & \hex{08 52 C0 79 47 49}\\
+Journaline & 2 & 1 & 5 & \hex{0C 52 D1 79 04 4A 00 00}\\ \bottomrule
+\end{tabularx}}
+
+Stream 2 uses 121 payload octets per packet for both applications. Its packets may be interleaved. The Journaline descriptor uses DAB domain 1, application type \hex{0x44A} [5], version zero and extended header length zero [10, clauses 8.1.2 and 8.2]. The entry object defaults to \hex{0x0000}. An explicit entry object replaces this default. The packet allocation must be deducted from the available capacity before admitting video [8, clause 6].
+
+\subsection{Access to Journaline objects}
+Each Journaline object shall remain available to a native reader through its own DRM data unit. A receiver offering application access shall make the selected entry, object identifiers, titles, text items, links and availability changes available to the confirmed application through a read-only interface. The application may render these items within its own layout. A missing object shall be reported as unavailable. The receiver shall keep identifiers local to the selected Journaline component and invalidate cached references on replacement or service change.
+
+This arrangement permits the station to send a set of instructions once. An application may alternatively carry a snapshot of the text in its own directory. Such a copy has the lifetime of that application version and is invisible to receivers searching for a Journaline service. The choice of an NCLua or HTML binding is outside this proposal.
+
+\subsection{Emergency Warning Functionality (EWF)}
+The receiver shall process announcement signalling independently of all three applications. SDC type 6 identifies the affected services and the announcement bearer. For an active Warning/Alarm (switching flag $b_3$), FAC service description 30 applies throughout the multiplex [2, clauses 6.3.4 and 6.4.3.7, annex N]. The test flag $b_4$ is distinct. A consumer receiver supporting tests shall require explicit enablement and disable test reception automatically when the test ceases.
+
+The receiver shall give the emergency programme priority over application graphics. It shall present the warning audio without waiting for the carousel or the next video sequence. Where available, it shall display DRM text and open the associated Journaline entry in the native reader [11, clause 4]. An alert shall not grant permission to execute a received application. A map or interpreted video may supplement the warning. Essential instructions should remain accessible without either facility.
+
+\textbf{Status.} Table 6 and the receiver functions in clauses 7 and 8 are proposed for interoperability trials. The acquisitions in clause 6 tested the Ginga transport separately.
+
+\clearpage
 \section{References}
 \begin{enumerate}[label={[\arabic*]},leftmargin=2em,itemsep=9pt]
 \item R. Diniz, Á. L. V. Guedes and S. Colcher. \emph{A Ginga-enabled Digital Radio Mondiale Broadcasting Chain: Signaling and Definitions}. Monografias em Ciência da Computação, no. 05/2019, Departamento de Informática, PUC-Rio, June 2019. \href{https://www.maxwell.vrac.puc-rio.br/60948/60948.PDF}{PUC-Rio edition}. \href{https://arxiv.org/abs/1811.04193}{arXiv:1811.04193}.
-\item ETSI ES 201 980 V4.3.1. \href{https://www.etsi.org/deliver/etsi_es/201900_201999/201980/04.03.01_60/es_201980v040301p.pdf}{\emph{Digital Radio Mondiale (DRM)\,---\,System Specification}}. Clauses 6.3, 6.4 and 6.6.
+\item ETSI ES 201 980 V4.3.1. \href{https://www.etsi.org/deliver/etsi_es/201900_201999/201980/04.03.01_60/es_201980v040301p.pdf}{\emph{Digital Radio Mondiale (DRM)\,---\,System Specification}}. Clauses 6.3, 6.4 and 6.6 and annexes M and N.
 \item ETSI TS 101 968 V1.4.1. \href{https://www.etsi.org/deliver/etsi_ts/101900_101999/101968/01.04.01_60/ts_101968v010401p.pdf}{\emph{Digital Radio Mondiale (DRM)\,---\,Data applications directory}}. Clauses 4, 5 and 6, tables 1 and 3.
 \item ETSI EN 301 234 V2.1.1. \href{https://www.etsi.org/deliver/etsi_en/301200_301299/301234/02.01.01_60/en_301234v020101p.pdf}{\emph{Digital Audio Broadcasting (DAB)\,---\,Multimedia Object Transfer (MOT) protocol}}. Directory mode, object headers and segmentation.
-\item ETSI TS 101 756 V2.4.1. \href{https://www.etsi.org/deliver/etsi_ts/101700_101799/101756/02.04.01_60/ts_101756v020401p.pdf}{\emph{Digital Audio Broadcasting (DAB)\,---\,Registered Tables}}. Character set identifiers for MOT.
+\item ETSI TS 101 756 V2.4.1. \href{https://www.etsi.org/deliver/etsi_ts/101700_101799/101756/02.04.01_60/ts_101756v020401p.pdf}{\emph{Digital Audio Broadcasting (DAB)\,---\,Registered Tables}}. Character set identifiers for MOT and DAB application types.
 \item ABNT NBR 25608:2025. \href{https://forumsbtvd.org.br/normas-e-guias-operacionais-da-tv-3-0/}{\emph{TV 3.0\,---\,Codificação de aplicações}}. See also Fórum SBTVD, \href{https://forumsbtvd.org.br/wp-content/uploads/2026/10/SBTVD-TV3.0-OG-08-Application-Coding.pdf}{\emph{TV 3.0 Operational Guidelines 08, Application Coding}}, October 2026, annexes A and B.
 \item ITU-T Recommendation H.761. \href{https://www.itu.int/rec/T-REC-H.761/en}{\emph{Nested context language (NCL) and Ginga-NCL}}.
 \item R. Diniz. \href{https://github.com/rafael2k/DRTV/blob/main/docs/report.pdf}{\emph{Digital Radio TV Broadcast for Digital Radio Mondiale}}. DRTV 001 V1.0.0, clauses 4 to 8. Project specification.
 \item MidiaCom Laboratory. \href{https://github.com/ginga-org-br/ginga.org.br/blob/b7ca196518bf0250e34f825ea04b7f3c037db81a/docs/NCL4.0/profiles/NCL40.xsd}{\emph{NCL 4.0 XML Schema}}, profile and associated modules, revision \texttt{b7ca196}.
+\item ETSI TS 102 979 V1.1.1. \href{https://www.etsi.org/deliver/etsi_ts/102900_102999/102979/01.01.01_60/ts_102979v010101p.pdf}{\emph{Digital Audio Broadcasting (DAB)\,---\,Journaline\,---\,User application specification}}. Clauses 8.1 and 8.2.
+\item DRM Consortium. \href{https://www.drm.org/wp-content/uploads/2025/02/DRM-EWF-Emergency-Warning-Functionality-v2.1.pdf}{\emph{DRM Emergency Warning Functionality (EWF)}}, version 2.1. Receiver behaviour.
 \end{enumerate}
 \bigskip
 \subsection*{Implementation material}
