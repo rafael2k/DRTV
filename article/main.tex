@@ -41,7 +41,7 @@
 {\large\bfseries Rafael Diniz}\par
 \vspace{2mm}{\color{teal}\hrule}\vspace{3mm}
 {\small\textsf{\bfseries Abstract}\quad
-A programme guide can arrive a few seconds after a listener tunes in. A picture illustrating a spoken instruction must appear when the instruction is heard. This paper examines two Brazilian contributions to Digital Radio Mondiale (DRM). The first adapts Ginga, the middleware developed for Brazilian digital television, to deliver applications that listeners can use offline. The second, Digital Radio TV (DRTV), adds moving pictures to a programme whose audio remains independently decodable. In a replay of a DRM multiplex, a school notice was recovered in a median of 2.0~s over 30 starting positions. Separate bench trials recovered all 28 transmitted video sequences. A capacity calculation for a recorded interview in a 20~kHz channel showed that reserving 68~bytes per logical frame for a programme guide accommodated all 20 video sequences. With a reservation of 124~bytes, only 19 fit.\par}
+A programme guide can arrive a few seconds after a listener tunes in. A picture illustrating a spoken instruction must appear when the instruction is heard. This paper examines two Brazilian contributions to Digital Radio Mondiale (DRM). The first adapts Ginga, the middleware developed for Brazilian digital television, to deliver applications that listeners can use offline. The second, Digital Radio TV (DRTV), adds moving pictures to a programme whose audio remains independently decodable. In a replay of a DRM multiplex, a school notice was recovered in a median of 2.0~s over all seven distinct starting positions. Separate bench trials recovered all 28 transmitted video sequences. A capacity calculation for a recorded interview in a 20~kHz channel showed that reserving 68~bytes per logical frame for a programme guide accommodated all 20 video sequences. With a reservation of 124~bytes, only 19 fit.\par}
 {\small\textsf{\bfseries Keywords}\quad Digital Radio Mondiale, Ginga, interactive radio, digital television, shortwave broadcasting.\par}
 \medskip
 \section{Who is on the air?}
@@ -102,16 +102,16 @@ The revised proposal accommodates NCL 4.0 and HTML5 applications of the kind des
 The school notice occupies 594 bytes in two files. The agenda occupies 863 bytes in one file. A third application, a programme guide written in NCL and Lua, occupies 1\,949 bytes. These sizes count the application files alone. Each transmission also carries directory information and framing.
 
 \subsection{Acquisition from a running broadcast}
-To isolate the wait for files, I replayed three recordings from the Multiplex Distribution Interface \citen{10}. In each recording I simulated a receiver joining at each of the first 30 frame boundaries with an empty cache and a known stream assignment. The measurement ended at the close of the first frame in which the directory and all referenced files had been recovered and checked against the originals.
+I replayed three \href{https://github.com/rafael2k/DRTV/tree/54b5b05fb2c1abbd6b449d3a73ddbff5e05ee187/docs/ginga/vectors}{recorded multiplexes} at the Multiplex Distribution Interface (MDI) \citen{17}. At each distinct frame position in the carousel I simulated a receiver with an empty cache and a known stream assignment. It waited for a complete directory and collected the listed files. The measurement included the frame in which the last file matched the original.
 
 \legendtext{Table 1.}{Time to recover a complete application in the recorded multiplexes, in seconds.}
-\begin{tabularx}{\linewidth}{@{}Ycrrr@{}}\toprule
-\textbf{Application}&\textbf{DRM mode}&\textbf{Minimum}&\textbf{Median}&\textbf{Maximum}\\\midrule
-School notice & B & 1.6 & 2.0 & 2.8\\
-Event agenda & B & 2.0 & 2.6 & 3.6\\
-Programme guide & E & 1.0 & 1.5 & 2.0\\\bottomrule
+\begin{tabularx}{\linewidth}{@{}Ycrrrr@{}}\toprule
+\textbf{Application}&\textbf{DRM mode}&\textbf{Starts}&\textbf{Minimum}&\textbf{Median}&\textbf{Maximum}\\\midrule
+School notice & B & 7 & 1.6 & 2.0 & 2.8\\
+Event agenda & B & 17 & 2.0 & 2.8 & 3.6\\
+Programme guide & E & 39 & 1.0 & 1.5 & 2.0\\\bottomrule
 \end{tabularx}\par
-The largest application arrived fastest. Each multiplex gave the application four packets per logical frame. Mode E (DRM+) supplied those packets every 100~ms and mode B (DRM30) every 400~ms. The 30 starts sample overlapping portions of each recording. The results exclude tuning, channel errors, listener response and player startup.
+Each frame carried four packets. A carousel of $P$ packets therefore has $P/\gcd(P,4)$ distinct frame positions. The three cycles contained 14, 17 and 39 packets, respectively. The largest application arrived fastest because mode E supplied four packets every 100~ms and mode B every 400~ms. The times exclude tuning, channel errors, listener response and player startup.
 
 \clearpage
 \section{Moving pictures on a radio channel}
@@ -122,7 +122,7 @@ DRTV gives the sound and pictures separate parts of the same broadcast signal. T
 \subsection{What was received}
 Four laboratory transmissions used a LimeSDR Mini feeding a dummy load and an Airspy HF+ receiver. The same short radio link carried each waveform, including those designed for the AM bands. The source was a moving test pattern at ten pictures per second accompanied by a tone. The experiments exercised both H.265 and H.266 video decoding. The 10~kHz configuration delivered pictures of $160\times90$ pixels. The 20 and 100~kHz configurations delivered $320\times180$ pixels \citen{12}.
 
-Dream recovered all 28 sequences, comprising 560 pictures in 56 seconds of programme material. Four audio errors occurred after the tone ended in mode A. In a separate test, two versions of Dream, one with video support and one without, produced identical audio samples \citen{12}. These short tests establish reception under the bench conditions. They leave open how often a viewer would lose the picture on an ionospheric path.
+Dream recovered all 28 sequences, comprising 560 pictures in 56 seconds of programme material. The four AAC checksum failures in mode A occurred in receiver frame 59, during the guard period after the tone ended. In a separate test, two versions of Dream, one with video support and one without, produced identical audio samples \citen{12}. These short tests establish reception under the bench conditions. They leave open how often a viewer would lose the picture on an ionospheric path.
 
 \subsection{Sharing the channel with a programme guide}
 A station must reserve capacity for the carousel before encoding the video. The sound allocation is fixed, so the space for the guide comes out of the picture budget. Figure~3 uses the sizes of the 20 sequences recorded during a separate 40-second interview trial in a 20~kHz mode A channel. At the original allocation all sequences fit. Reserving one 124-byte packet per logical frame leaves one sequence too large. With a 68-byte packet all 20 fit, at the cost of a slower carousel \citen{12}. This calculation reuses the recorded pictures. It does not measure simultaneous reception of both applications.
@@ -160,7 +160,7 @@ For this service, the most important event may be a cancellation. A receiver tha
 DRM's Emergency Warning Functionality allows receivers to switch to emergency programming \citen{13}. A spoken warning must reach the listener without waiting for a map or a video sequence. Journaline can organise detailed instructions into pages by locality and language \citen{14}. With access to the receiver's Journaline reader, Ginga could present the same pages alongside a local map. The station would transmit each instruction only once. An alert alone must never authorise the execution of a received application.
 
 \subsection{A radio programme in Libras}
-DRTV supports Brazilian Sign Language (Libras) interpretation through its existing video component \citen{12}. An optional indication in the Service Description Channel identifies Libras (ISO 639-3 code \texttt{bzs}) in the service list before the viewer opens the video. A station can devote the full picture to the interpreter, keeping the face, hands and upper body in view. In the itinerary example, viewers can follow a change of destination and date in Libras while the presenter announces the change on the radio.
+DRTV supports Brazilian Sign Language (Libras) interpretation through its existing video component \citen{12}. An \href{https://github.com/rafael2k/DRTV/blob/54b5b05fb2c1abbd6b449d3a73ddbff5e05ee187/docs/synchronous.md\#optional-sign-language-indication}{optional indication} in the Service Description Channel identifies Libras (ISO 639-3 code \texttt{bzs}) in the service list before the viewer opens the video. A station can devote the full picture to the interpreter, keeping the face, hands and upper body in view. In the itinerary example, viewers can follow a change of destination and date in Libras while the presenter announces the change on the radio.
 
 The 2019 proposal excluded one form of sign-language video on capacity grounds \citen{8}. Advances in compression from H.264 (AVC) to H.265 (HEVC) and H.266 (VVC) have reduced the bit rate needed for comparable picture quality \citen{15}. DRTV supports both HEVC and VVC.
 
@@ -196,5 +196,6 @@ I am available to assist Brazil's Ministry of Communications and Empresa Brasil 
 \bib{14}{ETSI. \href{https://www.etsi.org/deliver/etsi_ts/102900_102999/102979/01.01.01_60/ts_102979v010101p.pdf}{Journaline user application specification}. TS 102 979 V1.1.1, clause 8.2.}
 \bib{15}{ITU-R. \href{https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BS.2385-2-2025-PDF-E.pdf}{Reducing the environmental impact of terrestrial broadcasting systems}. Report BS.2385-2, 2025, p.~114.}
 \bib{16}{Fórum SBTVD. \href{https://forumsbtvd.org.br/wp-content/uploads/2026/08/SBTVD-TV3.0-OG-03-Video-Coding.pdf}{TV 3.0 Operational Guidelines 03, Video Coding}, annex A, 2026.}
+\bib{17}{ETSI. \href{https://www.etsi.org/deliver/etsi_ts/102800_102899/102820/04.01.01_60/ts_102820v040101p.pdf}{Digital Radio Mondiale (DRM). Multiplex Distribution Interface}. TS 102 820 V4.1.1, 2016.}
 \end{enumerate}}
 \end{document}

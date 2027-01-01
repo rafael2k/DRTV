@@ -17,7 +17,9 @@ network, application player or third-party Python packages.
 
 - Run `python3 -B join_times.py` to check Table 1. The underlying Ginga verifier
   first validates the recording fixtures, then the script starts a fresh
-  reassembly at each of the first thirty logical frames. Only complete
+  reassembly at every distinct frame position in a cycle. With four packets
+  per frame, a cycle of P packets has P/gcd(P, 4) possible starts. The three
+  cycles have 7, 17 and 39 starts respectively. Only complete
   groups following reception of a valid directory contribute to the result.
   The timer includes the final logical frame. These are elapsed times on the
   multiplex timeline, not a measure of computer performance or acquisition

@@ -108,7 +108,7 @@ Entry & Engine & Parameter octets in hexadecimal \\ \midrule
 The first octet combines the variable-length indicator and parameter identifier. The next octet counts the profile byte and the path. For example, the ten octets of \texttt{index.html} give a parameter data length of eleven. The receiver shall obtain the complete path before selecting a player.
 
 \subsection{Names and resources}
-Each object shall have a unique ContentName (parameter \hex{0x0C}). The baseline uses case-sensitive relative paths with slash separators and portable ASCII components. UTF-8 is recommended for the name encoding. Receivers shall also accept the ASCII subset of ISO Latin Alphabet No. 1 used by the WSCS examples [5]. Text documents shall use UTF-8. These rules distinguish the encoding of an object name from the encoding of its contents.
+Each object shall have a unique ContentName (parameter \hex{0x0C}). The baseline uses case-sensitive relative paths with slash separators and portable ASCII components. UTF-8 is recommended for the name encoding. Receivers shall also accept the ASCII subset of ISO Latin Alphabet No. 1 used by the examples in clause 6 [5]. Text documents shall use UTF-8. These rules distinguish the encoding of an object name from the encoding of its contents.
 
 The transmitter shall include the entry document and all resources needed for offline use. The baseline uses uncompressed objects. A receiver shall reject absolute paths, empty components, dot components, backslashes, control characters and names that collide on its storage system. A path shall resolve within the application directory. In this baseline the entry designates a whole document. The optional NCL port fragment described in [1] is outside the tested syntax.
 \clearpage
@@ -176,7 +176,7 @@ $^{*}$ Octets per logical frame. The audio allocation includes the text componen
 For the associated applications, four 68-octet packets occupy each logical frame. Each packet contributes at most 65 data octets after the one-octet header and two-octet CRC. The upper bound before data group overhead and padding is therefore 5.20 kbit/s in mode B and 20.80 kbit/s in mode E. The data-only example uses eight 131-octet packets with 128 data octets each.
 
 \subsection{Results}
-WSCS generated the Multiplex Distribution Interface (MDI) files. Dream modulated and demodulated the mode B services at a 6 kHz intermediate frequency and the mode E service using complex samples at 192 ksample/s. These were local waveform tests. The station card was checked at the MDI interface by joining after the first frame and reassembling the transmitted objects.
+The BBC World Service Content Server (WSCS) generated the Multiplex Distribution Interface (MDI) files. Dream modulated and demodulated the mode B services at a 6 kHz intermediate frequency and the mode E service using complex samples at 192 ksample/s. These were local waveform tests. The station card was checked at the MDI interface by joining after the first frame and reassembling the transmitted objects.
 
 \tab{Applications recovered from the waveforms}
 {\small\begin{tabularx}{\linewidth}{@{}Y l r r l@{}}\toprule
@@ -213,7 +213,7 @@ An untimed application may be opened at any point in the programme. For a timed 
 Thus a cue 500 units after the reference occurs 200~ms later in modes A and B and 100~ms later in mode E. The receiver shall use audio playout as the reference, suspend timed events during a pause and acquire a fresh reference after a discontinuity. In the absence of a common reference it shall omit timed cues. Neither completion of an MOT object nor arrival of a video fragment establishes the reference.
 
 \subsection{Accessible presentation}
-A broadcaster may carry an interpreter in the DRTV picture and provide text or graphics alongside it. A receiver should keep the interpreter visible when placing the graphics. This arrangement leaves the message syntax of [1, annex A] unchanged. It neither assigns a LibrasTV content type nor establishes intelligibility at a given picture size or bit rate. Such an assessment requires evaluation with sign-language users.
+A broadcaster can carry a Libras interpreter in the video component. The \href{https://github.com/rafael2k/DRTV/blob/54b5b05fb2c1abbd6b449d3a73ddbff5e05ee187/docs/synchronous.md\#optional-sign-language-indication}{optional sign language indication} [8, clause 4.4] appends a role octet and a three-letter language code to the video identifier. For Libras (\texttt{bzs}) the video entity in table 6 becomes \hex{0E 51 00 52 54 01 62 7A 73}. The audio language and Ginga descriptor remain unchanged. The receiver should keep the interpreter visible when placing graphics. This method is independent of the synthesis of signs described in [1, annex A.3].
 
 \clearpage
 \section{Journaline and emergency information}
@@ -241,7 +241,7 @@ The receiver shall process announcement signalling independently of all three ap
 
 The receiver shall give the emergency programme priority over application graphics. It shall present the warning audio without waiting for the carousel or the next video sequence. Where available, it shall display DRM text and open the associated Journaline entry in the native reader [11, clause 4]. An alert shall not grant permission to execute a received application. A map or interpreted video may supplement the warning. Essential instructions should remain accessible without either facility.
 
-\textbf{Status.} Table 6 and the receiver functions in clauses 7 and 8 are proposed for interoperability trials. The acquisitions in clause 6 tested the Ginga transport separately.
+\textbf{Status.} Table 6 illustrates the proposed service configuration. The measurements in clause 6 concern the Ginga transport alone.
 
 \clearpage
 \section{References}
