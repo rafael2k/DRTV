@@ -41,7 +41,7 @@
 {\large\bfseries Rafael Diniz}\par
 \vspace{2mm}{\color{teal}\hrule}\vspace{3mm}
 {\small\textsf{\bfseries Abstract}\quad
-A programme guide can arrive a few seconds after a listener tunes in. A picture illustrating a spoken instruction must appear when the instruction is heard. This paper examines two Brazilian contributions to Digital Radio Mondiale (DRM). The first adapts Ginga, the middleware developed for Brazilian digital television, to deliver applications that listeners can use offline. The second, Digital Radio TV (DRTV), adds moving pictures to a programme whose audio remains independently decodable. In a replay of a DRM multiplex, a school notice was recovered in a median of 2.0~s over 30 starting positions. Separate bench trials recovered all 28 transmitted video sequences. A calculation using a recorded interview shows how the capacity reserved for applications affects video delivery. The paper concludes with a proposal for a joint trial with broadcasters and listeners.\par}
+A programme guide can arrive a few seconds after a listener tunes in. A picture illustrating a spoken instruction must appear when the instruction is heard. This paper examines two Brazilian contributions to Digital Radio Mondiale (DRM). The first adapts Ginga, the middleware developed for Brazilian digital television, to deliver applications that listeners can use offline. The second, Digital Radio TV (DRTV), adds moving pictures to a programme whose audio remains independently decodable. In a replay of a DRM multiplex, a school notice was recovered in a median of 2.0~s over 30 starting positions. Separate bench trials recovered all 28 transmitted video sequences. A capacity calculation for a recorded interview in a 20~kHz channel showed that reserving 68~bytes per logical frame for a programme guide accommodated all 20 video sequences. With a reservation of 124~bytes, only 19 fit.\par}
 {\small\textsf{\bfseries Keywords}\quad Digital Radio Mondiale, Ginga, interactive radio, digital television, shortwave broadcasting.\par}
 \medskip
 \section{Who is on the air?}
@@ -154,7 +154,7 @@ This example distinguishes two questions for an educational producer. Which part
 \subsection{A public service itinerary}
 A station serving several river communities could broadcast the itinerary of a mobile public service. The presenter would read the main changes. The accompanying application would let each household select its locality, check the date of the next visit and read the list of documents to bring. The choice of locality would remain in the receiver. The listener would need a return channel to book an appointment, but could consult the complete itinerary without one.
 
-For this service, the most important event may be a cancellation. A receiver that acquired only part of a revised itinerary should never combine the date of one edition with the destination of another. The station should identify the issue time and period of validity of each notice. A field test should include a receiver that missed the update and returns to the service shortly before a scheduled visit.
+For this service, the most important event may be a cancellation. A receiver that acquired only part of a revised itinerary should never combine the date of one edition with the destination of another. The station should identify the issue time and period of validity of each notice. A listener returning to the service can then tell whether a stored notice is still current.
 
 \subsection{Emergency information}
 DRM's Emergency Warning Functionality allows receivers to switch to emergency programming \citen{13}. A spoken warning must reach the listener without waiting for a map or a video sequence. Journaline can organise detailed instructions into pages by locality and language \citen{14}. With access to the receiver's Journaline reader, Ginga could present the same pages alongside a local map. The station would transmit each instruction only once. An alert alone must never authorise the execution of a received application.
@@ -167,15 +167,15 @@ The 2019 proposal excluded one form of sign-language video on capacity grounds \
 Brazil's TV 3.0 system also uses VVC \citen{16}. Broadcasters can harmonise production by sharing the interpreter's camera feed and encoding it separately for radio and television at the resolution and bit rate appropriate to each service.
 
 \clearpage
-\section{A proposed trial of radio lessons}
-A useful first trial would ask a public or community broadcaster to produce a short lesson in three editions with the same soundtrack. The first would carry the radio programme alone. The second would add a Ginga application with illustrated instructions. The third would also carry the video demonstration. Participants could join at different points in the lesson. Each group would then be asked to perform the task, find a missed step and explain it to another listener.
+\section{Conclusions}
+Ginga and DRTV give a broadcaster two ways to relate visual information to a radio programme. With Ginga, the listener decides when to consult a document and how long to spend on it. With DRTV, the broadcaster determines when a picture accompanies a sound. In both cases the programme remains available to listeners with audio-only receivers.
 
-The trial should record task completion and errors alongside audio interruptions, time to the first usable page and time to the first moving picture. A separate field phase could repeat the exercise at fixed receiving sites along a shortwave path. Measuring what listeners can do after a fade would complement conventional coverage measurements.
+The measurements illustrate how these choices affect the use of a radio channel. In the recorded multiplexes, the programme guide was more than three times the size of the school notice, yet its median acquisition time was half a second shorter. The rate at which the multiplex supplied packets accounted for this difference. In the interview example, the smaller allocation to the guide left enough capacity for every video sequence, at the cost of a longer wait for the guide.
 
-The Brazilian work described here connects the practice of authoring applications for digital television with the constraints of radio reception. For the listener who asks who is on the air, a photograph may still be sufficient. For the pupil trying to follow the movement of a hand, the value of the picture depends on its timing. A broadcaster can make that choice programme by programme.
+\subsection*{Implementation in Brazil}
+The BBC World Service Content Server (WSCS) assembles the DRM multiplex. Dream provides the modulator and receiver. The Ginga and DRTV components were tested separately. The \href{https://github.com/rafael2k/DRTV}{project repository} contains both specifications, the recorded examples and the programs used for the analysis. The application identifiers remain provisional.
 
-\subsection*{Implementation and status}
-In the recent trials, Dream modulated the multiplex supplied by WSCS and decoded the received signal. The revised Ginga and DRTV specifications are proposals for review. Their identifiers remain provisional. Integration of both applications in one receiver presentation and an independent field evaluation remain open. The \href{https://github.com/rafael2k/DRTV}{project repository} contains the reports, test material and analysis programs.
+I am available to assist Brazil's Ministry of Communications and Empresa Brasil de Comunicação (EBC) with the technical implementation of Ginga and DRTV in the \emph{Sistema Brasileiro de Rádio Digital} (SBRD).
 
 \subsection*{References}
 {\small

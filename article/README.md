@@ -31,7 +31,7 @@ The [Ginga recordings](../docs/ginga/vectors/) and [video measurements](../resul
 come from [revision 4acc0f9](https://github.com/rafael2k/DRTV/tree/4acc0f9422a56c337a0551139c83d1a85967fcf5).
 See the [Ginga report](../docs/ginga/main.pdf) and the [DRTV specification](../docs/report.pdf)
 for the transport details. The earlier Ginga prototype described
-in the opening paragraph is from the author's 2015 NCL examples. Section 6 proposes a study of radio lessons.
+in the opening paragraph is from the author's 2015 NCL examples.
 
 OpenAI Codex assisted with research, drafting, preparation of the figures and
 analysis of the recorded multiplexes. This article is a draft for review.
