@@ -5,10 +5,11 @@ the corresponding pictures in a second, synchronous stream. An audio
 receiver plays the programme independently. A DRTV receiver uses the
 same service identifier to associate the pictures with the audio.
 
-[DRTV 001 V0.7.0](docs/report.pdf) specifies the [synchronous video
+[DRTV 001 V1.0.0](docs/report.pdf) specifies the [synchronous video
 profile](docs/synchronous.md) for H.265 Main and H.266. The
 [preprint](arxiv/DRTV-preprint.pdf) describes the proposal and its
-evaluation. Build the `drtv-sync-video` branches of Dream and WSCS against
+evaluation. The [arXiv package](arxiv/README.md) contains the LaTeX source
+and submission metadata. Build the `drtv-sync-video` branches of Dream and WSCS against
 the same libdrtv 0.4.1 installation.
 
 The [xHE-AAC timing vectors and independent receiver tests](tools/interop/README.md)
@@ -20,6 +21,11 @@ and [single-field loss tests](docs/synchronous.md#reproducing-annex-h).
 Omitting an active field suppressed the affected two-second sequence in
 252 trials. The 48 idle-field omissions left the sequence intact. Dream
 reassembled the following sequence in all 300 trials with frame timing preserved.
+
+Four [terminated RF trials](results/synchronous-rf.csv) delivered all 560
+pictures in 28 sequences, including H.265 and H.266 in Mode E. Annex H.8
+gives the test conditions and limits. A separate [Diveemo transport
+study](docs/diveemo.md) examines the feasibility of a compatible transmitter.
 
 The screenshots, bundled recordings, slides and packet examples below
 document the earlier [packet transport](docs/compact.md). Use Dream tag
@@ -47,7 +53,7 @@ demonstration uses a local video timer.*
 - With the archived receiver, [replay a packet capture](docs/experiments.md#replay-the-included-mode-e-receiver-capture) or [check A/V synchronization](docs/experiments.md#synchronized-beep-and-picture-test) without radio hardware.
 - [Reproduce the codec and transport experiments](docs/experiments.md) from the technical report.
 
-DRTV 001 is an independent draft. The laboratory marker `0xffff` belongs to the proprietary range. DRTV has no public identifier assignment.
+DRTV 001 is an independent project specification. The laboratory marker `0xffff` belongs to the proprietary range. DRTV has no public identifier assignment.
 
 ## Full-rate SD
 

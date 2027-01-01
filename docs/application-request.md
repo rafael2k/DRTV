@@ -49,7 +49,7 @@ the endpoints. That value is reserved in the proprietary range.
 
 ## Public specification and evidence
 
-[DRTV 001 V0.7.0](https://github.com/rafael2k/DRTV/blob/main/docs/report.pdf)
+[DRTV 001 V1.0.0](https://github.com/rafael2k/DRTV/blob/main/docs/report.pdf)
 defines signalling in clause 4, syntax in clause 5, allocation in clause 6,
 timing in clause 7 and receiver behaviour in clause 8. Annex H reports
 the trials. [Test vectors and verification procedures](https://github.com/rafael2k/DRTV/tree/main/tools/interop)

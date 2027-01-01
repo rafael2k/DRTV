@@ -1,4 +1,4 @@
-# DRTV 001 V0.7.0 interoperability tests
+# DRTV 001 V1.0.0 interoperability tests
 
 The WSCS vectors contain synthetic video and a 997 Hz tone. Both start
 at the first logical frame of the encoder run. The audio configuration
@@ -14,8 +14,9 @@ the laboratory value `0xffff`.
 Run `python3 -B tools/check_xhe.py` from the DRTV repository with
 FFmpeg's ffprobe installed. The script checks the MDI frame CRCs, counts
 AU starts independently of the transmitter, verifies the repeated sample
-reference, reassembles and checks the video payloads and counts decoded
-HEVC pictures. It uses neither Dream nor libdrtv. The two vectors cover
+reference and the initial headers of the Annex H.9 vectors, reassembles
+and checks the video payloads and counts decoded HEVC pictures.
+It uses neither Dream nor libdrtv. The two vectors cover
 14 timing references. They do not measure display or loudspeaker delay.
 
 ## Independent Mode E audio framing

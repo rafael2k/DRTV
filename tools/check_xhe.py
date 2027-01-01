@@ -31,6 +31,10 @@ def audio_input(recovered):
 
 def verify(mode, expected):
     step, length = (2, 4800) if mode == 'e' else (1, 19200)
+    interval = 96000 // length
+    # Annex H.9. The first active interval follows four seconds of idle fields.
+    initial = bytes.fromhex('6b 03 00 14 00 00 33 80 38 34 00 00 22 2d 62 7d' if mode == 'e'
+                            else '6b 03 00 14 00 00 39 00 08 9d 00 00 dd 26 00 8b')
     starts = 0
     lags = []
     data = bytearray()
@@ -42,13 +46,19 @@ def verify(mode, expected):
         if i % step == 0:
             starts += t[b'str0'][0] >> 4
         field = t[b'str1']
+        require(len(field) == (1390 if mode == 'e' else 637), 'field size')
         if not any(field):
             require(not data, 'interrupted sequence')
             continue
         tag, epoch, count, lag, size, offset, crc = struct.unpack_from('>BBHIHHI', field)
         require(tag == 0x6b and count == 20, 'expected marked HEVC, 10 fps')
-        require(offset == len(data) == (i % (96000//length))*(len(field)-16), 'fragment')
+        require(epoch == (i // interval + 1) % 256, 'epoch')
+        require(2*count < size <= interval*(len(field)-16), 'payload size')
+        require(offset == len(data) == (i % interval)*(len(field)-16), 'fragment')
         if not offset:
+            require(i == (len(lags)+2)*interval and i % step == 0, 'anchor')
+            require(lags or field[:16] == initial, 'initial header')
+            require(lag <= 96000, 'lag range')
             require((i+step)*length-lag == (starts-1)*4096, 'audio sample position')
             lags.append(lag)
             header = epoch, lag, size, crc
@@ -65,6 +75,9 @@ def verify(mode, expected):
             bitstream.extend(data[40:])
             data.clear()
     require(not data and len(lags) == expected, 'interval count')
+    require(coded == expected*20, 'picture count')
+    require((min(lags), max(lags)) == ((13184, 16768) if mode == 'e' else (13568, 18176)),
+            'lag range in test vector')
     result = subprocess.run(['ffprobe', '-v', 'error', '-f', 'hevc', '-count_frames',
                              '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', '-'],
                             input=bitstream, capture_output=True, check=True)

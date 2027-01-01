@@ -62,11 +62,12 @@ The timing field gives the lag in samples per channel from the nominal
 end of this superframe to the end of the last AU closed by its directory.
 The inclusive range is 0 to 96000. The value repeats across the interval.
 The video presentation delay remains 180000 ticks. These formats require
-a V0.7.0 video receiver. Earlier audio receivers use the unchanged stream 0.
+a video receiver supporting V0.7.0 or later. Earlier audio receivers use
+the unchanged stream 0.
 
 A transmitter counting AU starts from initialisation counts a deferred
-border when its directory is sent. For K starts and fixed AU duration Q,
-K − 1 AUs have closed and their end is (K − 1) × Q samples. A receiver
+border when its directory is sent. For K starts and fixed AU duration U in samples,
+K − 1 AUs have closed and their end is (K − 1) × U samples. A receiver
 subtracts D from the local nominal end, advances by actual decoded
 samples in subsequent superframes and accounts for decoder and output
 buffering. After loss it waits for a new reference. See the [two test
@@ -111,7 +112,7 @@ These tests used local files and no RF channel.
 
 ## Reproducing Annex H
 
-[DRTV 001 V0.7.0](report.pdf) specifies the byte layout in clause 5,
+[DRTV 001 V1.0.0](report.pdf) specifies the byte layout in clause 5,
 the admission limit in clause 6 and the timing model in clause 7.
 The test records a local 7 kHz IF waveform at 48 ksample/s and feeds
 it to Dream in receiver mode. No SDR or audio device is required.
@@ -195,3 +196,18 @@ runs with a complete reference timeline. Each row represents two seconds.
 Each controller starts fresh and updates the next interval's QP from the
 actual use of its own budget. In 18 of 60 paired intervals the synchronous
 run used a QP one step lower. In the rest the luma errors were equal.
+
+## RF and timing records
+
+Each row in [the RF record](../results/synchronous-rf.csv) describes one
+reassembled sequence from clause H.8. The MDI frame index starts at zero.
+The octet count and SHA-256 digest cover the concatenated video AUs in
+directory order, excluding the directory, field headers and zero fill.
+Within each run, multiply the mean octet count by 0.004 to obtain kbit/s.
+The original RF captures remain local.
+
+The four 145.300 MHz bench trials predate the optional sample reference.
+The two [MDI tests](../tools/interop/README.md) in clause H.9 exercise that
+reference separately. With an anchor superframe of Q samples per channel,
+the first picture is due 96000 − Q + D samples after the last closed AU.
+The mode B example gives 96000 − 19200 + 14592 = 91392 samples.
