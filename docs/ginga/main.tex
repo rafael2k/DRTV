@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{tgtermes,tgheros,zi4,microtype,graphicx,booktabs,tabularx,ragged2e,amsmath,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{143953}
+\definecolor{accent}{HTML}{006660}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=ink,pdfauthor={Rafael Diniz},pdftitle={Transport of Ginga applications over Digital Radio Mondiale}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\thesection}{.75em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{4pt}{7pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\hex}[1]{\mbox{\texttt{#1}}}
+\newcommand{\idgi}{\hex{0x4749}}
+\newcommand{\idrt}{\hex{0x5254}}
+\newcommand{\tab}[1]{\refstepcounter{table}\par\smallskip{\sffamily\small\bfseries Table \thetable\quad #1}\par\nobreak}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\setlist{nosep,leftmargin=1.5em,itemsep=3pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}Ginga over Digital Radio Mondiale}
+\fancyhead[R]{\sffamily\small Proposed radio profile}
+\fancyfoot[L]{\sffamily\footnotesize Rafael Diniz\quad /\quad Working draft\quad /\quad January 2027}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\bfseries\small\color{accent}TECHNICAL PROPOSAL\hfill JANUARY 2027\par}
+\vspace{5mm}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont\color{ink}
+Transport of Ginga applications over\\Digital Radio Mondiale\par}
+\vspace{2mm}
+{\sffamily\large Signalling, object delivery and receiver behaviour\par}
+\vspace{2mm}
+{\large Rafael Diniz}\hfill Working draft for review
+\par\medskip\hrule\medskip
+
+\textbf{Abstract.}
+A radio programme may be accompanied by an interactive document that the listener can consult without an Internet connection. This proposal specifies the delivery of a complete Ginga application in a Digital Radio Mondiale (DRM) multiplex. A single application identifier selects the transport. An entry in the Multimedia Object Transfer (MOT) directory identifies the presentation language. The same mapping supports Ginga-NCL, including NCL 4.0, and Ginga-HTML5. The associated radio programme remains independently decodable. This document gives the signalling fields, the rules for joining a running transmission and the results of file-based transmission and reception trials.
+\medskip
+
+\section{Scope and status}
+This working draft revises the transport provisions of the 2019 report by Rafael Diniz, Álan L. V. Guedes and Sergio Colcher [1], in particular its clause 2 and tables 1 to 7. The earlier publication remains the reference for the original proposal. This working draft is an individual proposal for discussion.
+
+The profile covers programme-associated data and stand-alone data services. It applies the packet mode of DRM [2] and the MOT mapping of [3, clause 5.2] to an openly specified DRM-domain application. The use of that mapping in this domain is proposed for review. The terms \emph{shall}, \emph{should} and \emph{may} express requirements, recommendations and permissions within this proposal.
+
+\subsection{Registration}
+The proposed 16-bit identifier for Ginga is \idgi{} (ASCII GI). A separate proposal for synchronous video, DRTV [8], uses \idrt{} (ASCII RT). Both values lie in the range reserved for openly specified applications [3, table 3]. Their use is confined to coordinated tests pending allocation. Neither proposal requests a new Fast Access Channel (FAC) value.
+
+\subsection{Relationship to Brazilian TV 3.0}
+The presentation formats are specified by ABNT NBR 25608:2025 [6]. The radio profile defines how the files reach an application player. A receiver can implement it without the television application catalogue, television bootstrap service or broadband return channel. Compatibility with an individual document does not establish conformity with the complete TV 3.0 platform.
+
+\clearpage
+\section{Service and component signalling}
+\subsection{Identification of the service}
+The broadcaster shall retain the 24-bit service identifier of the programme. For programme-associated data the FAC shall describe the audio service and retain its programme type. For a stand-alone Ginga data service the FAC data application value shall be zero, indicating identification through the Service Description Channel (SDC). Value 4, suggested in the earlier report, is assigned to SlideShow in [3, table 1].
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{images/drm-system.png}\par
+{\small\textbf{Figure 1.} Example of the relation between services and streams, reproduced from [1]. Services A to C share a packet stream with data service D. The numbers in circles denote SDC entity types.}
+\end{center}
+
+\subsection{SDC application information}
+Entity type 0 shall specify the multiplex configuration. For associated audio, entity type 9 shall identify the audio component. The Ginga component shall be described by a type 5 entity [2, clause 6.4.3.6] using the same Short ID as its service. A packet ID is local to a stream.
+
+\tab{Application information entity for Ginga, in transmission order}
+{\small\begin{tabularx}{\linewidth}{@{}l r Y@{}}\toprule
+Field & Bits & Value or interpretation \\ \midrule
+Length of body & 7 & 4 octets following the initial four body bits \\
+Version flag & 1 & According to the reconfiguration rules of [2] \\
+Data entity type & 4 & 5 \\
+Short ID & 2 & Short ID of the service \\
+Stream ID & 2 & MSC packet stream selected by the multiplex \\
+Packet mode indicator & 1 & 1, packet mode \\
+Data unit indicator & 1 & 1, data units \\
+Packet ID & 2 & Packet subchannel carrying the application \\
+Enhancement flag & 1 & 0 \\
+Application domain & 3 & 0, DRM \\
+Packet length & 8 & Payload octets, excluding the packet header and CRC \\
+User application identifier & 16 & \idgi{} in the test profile, most significant octet first \\ \bottomrule
+\end{tabularx}}
+
+There shall be no additional application data in this profile. A receiver shall check the domain, carriage mode and application data length before interpreting the identifier. A DAB-domain identifier with the same numerical value has a different meaning.
+
+\clearpage
+\section{Transport of the application}
+\subsection{Packet stream and data groups}
+The transmitter shall encapsulate one complete MSC data group in each DRM data unit. The unit may span several DRM packets. The packet framing, continuity and cyclic redundancy check (CRC) shall follow [2, clause 6.6]. The MOT data group CRC shall be present. The receiver shall discard an incomplete unit or a group with an invalid CRC and resume reassembly at a valid start.
+
+The baseline shall use MOT directory mode [4], with an uncompressed directory (group type 6) and object bodies (group type 4). The transmitter shall repeat the directory and all objects cyclically. It should send the directory at the start of each cycle so that a newly tuned receiver can identify the entry document promptly.
+
+\subsection{Entry document}
+The directory shall contain exactly one DirectoryIndex parameter for profile 1, the Ginga Full Receiver Profile of [1]. The parameter identifier is \hex{0x22}. Its data field contains an eight-bit profile identifier followed by the octets of the relative entry path. No terminating zero shall be appended. The profile byte identifies the receiver profile. The final filename suffix identifies the presentation engine.
+
+\tab{Complete DirectoryIndex parameters observed in the test transmissions}
+{\small\begin{tabularx}{\linewidth}{@{}l l Y@{}}\toprule
+Entry & Engine & Parameter octets in hexadecimal \\ \midrule
+\texttt{main.ncl} & Ginga-NCL & \hex{E2 09 01 6D 61 69 6E 2E 6E 63 6C} \\
+\texttt{index.html} & Ginga-HTML5 & \hex{E2 0B 01 69 6E 64 65 78 2E 68 74 6D 6C} \\ \bottomrule
+\end{tabularx}}
+
+The first octet combines the variable-length indicator and parameter identifier. The next octet counts the profile byte and the path. For example, the ten octets of \texttt{index.html} give a parameter data length of eleven. The receiver shall obtain the complete path before selecting a player.
+
+\subsection{Names and resources}
+Each object shall have a unique ContentName (parameter \hex{0x0C}). The baseline uses case-sensitive relative paths with slash separators and portable ASCII components. UTF-8 is recommended for the name encoding. Receivers shall also accept the ASCII subset of ISO Latin Alphabet No. 1 used by the WSCS examples [5]. Text documents shall use UTF-8. These rules distinguish the encoding of an object name from the encoding of its contents.
+
+The transmitter shall include the entry document and all resources needed for offline use. The baseline uses uncompressed objects. A receiver shall reject absolute paths, empty components, dot components, backslashes, control characters and names that collide on its storage system. A path shall resolve within the application directory. In this baseline the entry designates a whole document. The optional NCL port fragment described in [1] is outside the tested syntax.
+\clearpage
+\section{Presentation and receiver behaviour}
+\subsection{Acquisition and replacement}
+A receiver shall associate the carousel with the service, MSC stream and packet ID from which it was obtained. It shall maintain the transport identifiers of the current directory and its objects. The following rules apply equally to reception at service start and to late acquisition.
+
+\begin{enumerate}
+\item On acquisition of a valid directory, determine its transport identifier, object list and entry point. Reject an absent or ambiguous entry for the selected profile.
+\item Accept complete objects in any order. Keep an object received in an earlier cycle only when its identification and directory information remain valid. Repetition of the same directory shall not clear the current acquisition.
+\item On a change of content, the transmitter shall issue a new directory transport identifier and new transport identifiers for changed objects. The receiver shall not present a mixture of application versions.
+\item Offer the application when every listed resource has been received and the selected entry resolves to an object. Report an unsupported language or unavailable player independently of programme reception.
+\item Require listener confirmation before execution. Stop the active application on a change of service. A directory replacement or recovery from a reception failure shall not cause automatic execution.
+\end{enumerate}
+
+\subsection{Ginga-NCL and Ginga-HTML5}
+An entry ending in \texttt{.ncl} designates a Ginga-NCL document. NCL 4.0 presentation is specified in [6, annex A]. Earlier NCL documents, including those developed for ITU-T H.761 [7], may use the same transport. A receiver shall pass the original document and relative resource tree to the player. A document invoking Lua scripts requires a player implementing the relevant NCLua facilities.
+
+An entry ending in \texttt{.html} designates a Ginga-HTML5 document [6, annex B]. The player shall resolve local resources relative to the document. Selection of the HTML engine shall depend on the directory entry, irrespective of the presence of other HTML or NCL resources in the carousel. The radio profile requires no television-specific WebServices for basic offline presentation.
+
+\subsection{Receiver resources and trust}
+A receiver shall bound the number and size of objects and check names before writing files. Exhaustion of the application budget shall leave audio reception operational. For example, the Dream implementation limits a snapshot to 1,024 objects and 32 MiB. The transport CRC detects errors but provides no evidence of the sender's identity. A receiver should isolate execution and restrict access to local files, devices and network services. The external player used in the trials runs with the permissions of its user.
+
+\clearpage
+\section{Relationship to the earlier radio proposal}
+\subsection{Identifier migration}
+The earlier proposal already allowed NCL and HTML entry documents. This revision retains profile 1 and makes the presentation engine selection independent of the SDC identifier. The participating implementations use the following mapping.
+
+\tab{Application identifiers in DRM domain 0}
+{\small\begin{tabularx}{\linewidth}{@{}l l Y@{}}\toprule
+Identifier & Carriage & Interpretation \\ \midrule
+\idgi{} (GI) & Packet, data units & Proposed Ginga application. Select NCL or HTML5 from the directory. \\
+\hex{0x0001} & Packet, data units & Earlier PUC-Rio NCL recordings. Retain NCL-only reception for replay. \\
+\idrt{} (RT) & Synchronous & Proposed DRTV video. The video field identifies HEVC or VVC. \\
+\hex{0xFFFF} & Synchronous & Earlier DRTV laboratory recordings. Replay only. \\ \bottomrule
+\end{tabularx}}
+
+A future public assignment shall take precedence over a local convention. A receiver supporting earlier recordings should restrict legacy interpretation to the applicable test context.
+
+\subsection{Association with synchronous video}
+A multiplex may associate an audio stream, a synchronous video stream and a packet stream with one service. Each data component requires a separate type 5 entity. An audio receiver can ignore both. The video application shall not depend on acquisition of a Ginga directory. When the packet stream shares a service with video, a receiver needs separate state for the two components, irrespective of the order of the SDC entities.
+
+For example, with Short ID 0, stream IDs 0, 1 and 2, the audio component uses type 9. The video descriptor is \hex{06 51 00 52 54}. The Ginga descriptor for packet ID 0 and a payload length of 121 octets is \hex{08 52 C0 79 47 49}. This is a multiplex design example. The trials in clause 6 exercised the applications separately.
+
+\subsection{Timing and optional facilities}
+Directory delivery establishes availability. It does not specify the presentation instant of an event. The untimed profile requires no Auxiliary Data Message (ADM). The independent time base proposed in [1, annex A] counts 1,000 units per audio superframe. For a running clock, a 400 ms superframe gives 36 ticks of a 90 kHz clock per unit. A 200 ms superframe gives 18 ticks per unit. A conversion also requires a common audio presentation anchor, taking account of buffering, pauses, discontinuities and wrap of the 33-bit time base.
+
+The proposed NCL radio extensions, geolocation interface, live editing, sign-language messages and time-base signalling of [1] remain separate research topics. Reception of a GI component alone conveys no support for them or for composition over video.
+
+\clearpage
+\section{Implementation and verification}
+\subsection{Signalling examples}
+Table 4 gives complete SDC type 5 entities with version flag, Short ID and packet ID equal to zero. The first example occupies stream 0. The associated examples occupy stream 1 alongside native audio on stream 0. Both presentation languages share the same descriptor.
+
+\tab{Programme configurations}
+{\small\begin{tabularx}{\linewidth}{@{}Y l r r l@{}}\toprule
+Application & Mode & Audio$^{*}$ & Data$^{*}$ & Type 5 entity \\ \midrule
+NCLua station card & B & 0 & 1,048 & \hex{08 50 C0 80 47 49} \\
+NCL 4.0 school notice & B & 776 & 272 & \hex{08 51 C0 41 47 49} \\
+HTML5 event agenda & B & 776 & 272 & \hex{08 51 C0 41 47 49} \\
+NCLua programme guide & E & 349 & 272 & \hex{08 51 C0 41 47 49} \\ \bottomrule
+\end{tabularx}
+$^{*}$ Octets per logical frame. The audio allocation includes the text component where present.}
+
+For the associated applications, four 68-octet packets occupy each logical frame. Each packet contributes at most 65 data octets after the one-octet header and two-octet CRC. The upper bound before data group overhead and padding is therefore 5.20 kbit/s in mode B and 20.80 kbit/s in mode E. The data-only example uses eight 131-octet packets with 128 data octets each.
+
+\subsection{Results}
+WSCS generated the Modulator Distribution Interface (MDI) files. Dream modulated and demodulated the mode B services at a 6 kHz intermediate frequency and the mode E service using complex samples at 192 ksample/s. These were local waveform tests. The station card was checked at the MDI interface by joining after the first frame and reassembling the transmitted objects.
+
+\tab{Applications recovered from the waveforms}
+{\small\begin{tabularx}{\linewidth}{@{}Y l r r l@{}}\toprule
+Application & Entry & Files & Body octets & Result \\ \midrule
+School notice & \texttt{main.ncl} & 2 & 594 & Rendered in GingaF \\
+Event agenda & \texttt{index.html} & 1 & 863 & Rendered in GingaF \\
+Programme guide & \texttt{main.ncl} & 2 & 1,949 & Files verified \\ \bottomrule
+\end{tabularx}}
+
+All recovered files compared byte for byte with the source files. The school notice validated against the published NCL 4.0 schema [9]. Both mode B trials produced initial AAC decoder warnings during acquisition. The 620 Hz test tone was present in the subsequent audio. The mode E receiver recovered the guide with 25 decoded audio frames and no reported audio errors at the point of acquisition. Two earlier NCL recordings, one in each mode, also yielded their complete two-file applications.
+
+These observations establish operation for the stated configurations. They provide no assessment of fading, field coverage, complete language conformance or simultaneous Ginga and DRTV presentation.
+
+\clearpage
+\section{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2em,itemsep=9pt]
+\item R. Diniz, Á. L. V. Guedes and S. Colcher. \emph{A Ginga-enabled Digital Radio Mondiale Broadcasting Chain: Signaling and Definitions}. Monografias em Ciência da Computação, no. 05/2019, Departamento de Informática, PUC-Rio, June 2019. \href{https://www.maxwell.vrac.puc-rio.br/60948/60948.PDF}{PUC-Rio edition}. \href{https://arxiv.org/abs/1811.04193}{arXiv:1811.04193}.
+\item ETSI ES 201 980 V4.3.1. \href{https://www.etsi.org/deliver/etsi_es/201900_201999/201980/04.03.01_60/es_201980v040301p.pdf}{\emph{Digital Radio Mondiale (DRM)\,---\,System Specification}}. Clauses 6.3, 6.4 and 6.6.
+\item ETSI TS 101 968 V1.4.1. \href{https://www.etsi.org/deliver/etsi_ts/101900_101999/101968/01.04.01_60/ts_101968v010401p.pdf}{\emph{Digital Radio Mondiale (DRM)\,---\,Data applications directory}}. Clauses 4, 5 and 6, tables 1 and 3.
+\item ETSI EN 301 234 V2.1.1. \href{https://www.etsi.org/deliver/etsi_en/301200_301299/301234/02.01.01_60/en_301234v020101p.pdf}{\emph{Digital Audio Broadcasting (DAB)\,---\,Multimedia Object Transfer (MOT) protocol}}. Directory mode, object headers and segmentation.
+\item ETSI TS 101 756 V2.4.1. \href{https://www.etsi.org/deliver/etsi_ts/101700_101799/101756/02.04.01_60/ts_101756v020401p.pdf}{\emph{Digital Audio Broadcasting (DAB)\,---\,Registered Tables}}. Character set identifiers for MOT.
+\item ABNT NBR 25608:2025. \href{https://forumsbtvd.org.br/normas-e-guias-operacionais-da-tv-3-0/}{\emph{TV 3.0\,---\,Codificação de aplicações}}. See also Fórum SBTVD, \href{https://forumsbtvd.org.br/wp-content/uploads/2026/10/SBTVD-TV3.0-OG-08-Application-Coding.pdf}{\emph{TV 3.0 Operational Guidelines 08, Application Coding}}, October 2026, annexes A and B.
+\item ITU-T Recommendation H.761. \href{https://www.itu.int/rec/T-REC-H.761/en}{\emph{Nested context language (NCL) and Ginga-NCL}}.
+\item R. Diniz. \href{https://github.com/rafael2k/DRTV/blob/main/docs/report.pdf}{\emph{Digital Radio TV Broadcast for Digital Radio Mondiale}}. DRTV 001 V1.0.0, clauses 4 to 8. Project specification.
+\item MidiaCom Laboratory. \href{https://github.com/ginga-org-br/ginga.org.br/blob/b7ca196518bf0250e34f825ea04b7f3c037db81a/docs/NCL4.0/profiles/NCL40.xsd}{\emph{NCL 4.0 XML Schema}}, profile and associated modules, revision \texttt{b7ca196}.
+\end{enumerate}
+\bigskip
+\subsection*{Implementation material}
+\href{https://github.com/Drm-tools/wscs/tree/ginga-mot/examples}{WSCS Ginga examples} provide the service configurations and application sources. The \href{https://github.com/Drm-tools/dream/blob/drtv-sync-video/docs/GINGA.md}{Dream receiver notes} describe player selection and playback. The accompanying archive includes the test multiplexes, the transmitted application files and the checks for the examples in tables 4 and 5.
+
+\end{document}

@@ -68,6 +68,10 @@ It specifies the DRM transport separately and requires no TV 3.0 bootstrap
 service, television application catalogue or TV WebServices.
 The earlier PUC-Rio test value `0x0001` is retained only for NCL replay.
 
+## Specification and test material
+
+The [transport proposal](ginga/main.pdf) specifies the signalling, directory and receiver behaviour. The [source and verification instructions](ginga/) include four MDI captures and the original application files.
+
 ## Implementation evidence
 
 The [WSCS examples](https://github.com/Drm-tools/wscs/tree/ginga-mot/examples)

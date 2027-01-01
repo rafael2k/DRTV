@@ -17,3 +17,4 @@ check/
 /drm30-[ab].*/
 /drtv-av.*/
 /docs/*.log
+/docs/ginga/*.log

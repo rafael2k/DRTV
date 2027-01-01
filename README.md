@@ -64,7 +64,11 @@ demonstration uses a local video timer.*
 - With the archived receiver, [replay a packet capture](docs/experiments.md#replay-the-included-mode-e-receiver-capture) or [check A/V synchronization](docs/experiments.md#synchronized-beep-and-picture-test) without radio hardware.
 - [Reproduce the codec and transport experiments](docs/experiments.md) from the technical report.
 
-DRTV 001 is an independent project specification. The proposed identifier `0x5254` (ASCII `RT`) is for agreed tests pending assignment. Earlier synchronous recordings use `0xffff`. Both codecs share one identifier. The [Ginga radio profile](docs/ginga-application-request.md) proposes `0x4749` (ASCII `GI`) for separate MOT applications.
+DRTV 001 is an independent project specification. The proposed identifier `0x5254` (ASCII `RT`) is for agreed tests pending assignment. Earlier synchronous recordings use `0xffff`. Both codecs share one identifier.
+
+## Ginga over DRM
+
+The [Ginga transport proposal (PDF)](docs/ginga/main.pdf) describes how to broadcast self-contained NCL and HTML5 applications over MOT. The [registration proposal](docs/ginga-application-request.md) uses the tentative identifier `0x4749` (ASCII `GI`). The [LaTeX source and four test multiplexes](docs/ginga/) include an offline checker. Run `python3 docs/ginga/verify.py` from the repository root.
 
 ## Full-rate SD
 
