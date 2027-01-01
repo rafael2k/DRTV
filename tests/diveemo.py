@@ -66,6 +66,40 @@ class TestDiveemo(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(d.frames([d.AU(0, 0, bytes(65536))]))
 
+    def test_lab_losses(self):
+        raw = (root / 'vectors/diveemo-lab.mdi').read_bytes()
+        fields = [t[b'str0'] for t in d.af_packets(raw)]
+        ref, errors = read(fields)
+        self.assertFalse(errors)
+        starts = []
+        losses = []
+        for i, f in enumerate(fields):
+            if f == d.IDLE:
+                continue
+            got, errors = read(fields[:i]+[b'']+fields[i+1:])
+            self.assertTrue(errors)
+            kept = set(got)
+            self.assertEqual(got, [u for u in ref if u in kept])
+            missing = [u for u in ref if u not in kept]
+            video = [u for u in missing if u.stream == d.VIDEO]
+            # Count dependent pictures through the next two-second IDR.
+            lost = 16-(video[0].ms//125)%16 if video else 0
+            losses.append((bool(video), len(video), len(missing)-len(video), lost))
+            for j in range(f[0]):
+                pos = len(f)-(j+1)*d.ENTRY.size
+                tag = d.ENTRY.unpack_from(f, pos)[0]
+                if tag >> 13 != d.PAD:
+                    starts.append((i, pos, tag & 4095))
+        self.assertEqual(tuple(map(sum, zip(*losses))), (13, 69, 193, 140))
+        self.assertEqual(len(starts), len(ref))
+        for index, (i, entry, payload) in enumerate(starts):
+            for offset in (entry, payload):
+                damaged = bytearray(fields[i])
+                damaged[offset] ^= 1
+                got, errors = read(fields[:i]+[damaged]+fields[i+1:])
+                self.assertTrue(errors)
+                self.assertEqual(got, ref[:index]+ref[index+1:])
+
     def test_mdi(self):
         sample = (root / 'vectors/diveemo-lab.mdi').read_bytes()
         packets = list(d.af_packets(sample))

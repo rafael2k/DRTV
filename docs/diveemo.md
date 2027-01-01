@@ -43,6 +43,40 @@ MP4 sample tables. The web copy cannot establish MSC framing or on-air
 audio bitrate. An independent I/Q, MDI or complete RSCI recording is
 still required.
 
+## Recording search
+
+The search uses SDC type 5 in synchronous stream mode, application domain
+zero and identifier `0x5456`. Service labels and the number of configuration
+octets may vary. [ETSI ES 201 980, clause 6.4.3.6](https://www.etsi.org/deliver/etsi_es/201900_201999/201980/04.03.01_60/es_201980v040301p.pdf)
+defines the descriptor. FAC application 27 provides an additional indication
+for a data service. Neither indicator establishes the contents of the MSC.
+
+The archived samples examined included the [DRM test recordings](https://github.com/Drm-tools/drm-test-recordings)
+and local I/Q, IF, MDI and RSCI files. Across three RFmondial I/Q recordings
+from May 2011, all 863 decoded SDC blocks carried a synchronous application
+with identifier `0x8001` and service label `PRBS (sync)`. The Qt DRM+
+sample identified Radio Maria. The St Petersburg I/Q recording included
+packet applications Slideshow and Journaline. The EBC sample identified
+TDF DRM with Slideshow. No independent Diveemo multiplex was identified
+in the valid signalling examined. Some recordings yielded no valid SDC
+and some long recordings were sampled only in part.
+
+Use the [signalling scanner](../tools/find_diveemo.py) with Python 3.9
+or later on a demodulated recording. The bundled lab vector is a positive
+control. The Mode B DRTV vector uses `0xffff`.
+
+```sh
+python3 -B tools/find_diveemo.py vectors/diveemo-lab.mdi vectors/xhe-b.mdi
+```
+
+The scanner checks the AF and SDC CRCs and accepts variable-length
+configuration data following the identifier. It counts FAC 27 separately
+for nine-octet FAC blocks. It scans contiguous CRC-protected AF 1.0 tag
+packets up to 1 MiB, including packets embedded in a capture. It does
+not demodulate I/Q, reassemble fragments or decode the media. A candidate
+requires further inspection. An inconclusive result means no valid SDC
+was found.
+
 ## Offline prototype
 
 [tools/diveemo.py](../tools/diveemo.py) implements a tentative interpretation
@@ -142,6 +176,25 @@ ffmpeg -f lavfi -i sine=frequency=997:sample_rate=24000 -t 8 -ac 1 -c:a aac -b:a
 python3 -B tools/diveemo.py mux local.mdi source.h264 source.aac
 ```
 
+## Local error recovery
+
+The [regression test](../tests/diveemo.py) separately inverts a bit
+in the first octet of each media directory entry and in the first
+octet of the corresponding payload. For all 506 trials on the test
+multiplex, the reader discarded exactly the affected AU and returned
+the other 252 AUs byte for byte. The absolute start offset allows the
+reader to resume despite an invalid preceding entry.
+
+Erasing each of the 14 non-idle fields in turn removed 69 video and
+193 audio AUs in aggregate. A spanning AU can be lost in more than
+one trial. Thirteen erasures affected video. If presentation stops
+at the first lost picture and resumes only at the next IDR, 140 of
+the 208 picture positions in the affected two-second groups are
+unavailable. The additional 71 positions illustrate the difference
+between transport integrity and availability of reference pictures.
+This is a conservative presentation rule. The test makes no claim
+about concealment or the behaviour of historical receivers.
+
 ## Candidate multiplex
 
 * Use one synchronous data stream. The signalling example suggests FAC
@@ -208,8 +261,7 @@ comparison excludes audio, fill, FEC and extensions. The two designs
 also protect different units. Loss of one active DRTV field suppresses
 the whole two-second sequence, as measured in Annex H.4.
 
-A useful follow-up would compare per-AU checks and extra protection of
-the directory and random access picture under burst loss. Measure
-decodable presentation time, signalling cost and acquisition delay at
-equal allocation. Retain native DRM audio so that an audio receiver
-can reproduce the programme independently.
+The [recovery study](recovery.md) compares AU checks, field checks and
+repair fields using the original DRTV picture and audio allocations.
+The test sources, codecs and cadences differ from the Diveemo prototype.
+A direct comparison of reception quality would require matched conditions.

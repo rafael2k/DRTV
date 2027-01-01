@@ -4,7 +4,10 @@ import argparse
 import binascii
 from pathlib import Path
 from bearer import PROFILES
-from receive import require, units_from_msc
+
+def require(test, reason):
+    if not test:
+        raise ValueError(reason)
 
 def af_packets(data):
     pos = 0
@@ -46,6 +49,7 @@ def has_profile(sdc, desc):
     return found=={0,5,9}
 
 def extract(data,profile):
+    from receive import units_from_msc
     desc=b'\x05'+profile.audio.to_bytes(3,'big')+profile.stream_bytes.to_bytes(3,'big')
     configured=False
     buf=[]

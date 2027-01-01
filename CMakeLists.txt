@@ -47,6 +47,8 @@ if(BUILD_TESTING AND UNIX)
     if(Python3_Interpreter_FOUND AND Python3_VERSION VERSION_GREATER_EQUAL 3.9)
         add_test(NAME diveemo_transport COMMAND Python3::Interpreter -B
                  "${CMAKE_CURRENT_SOURCE_DIR}/tests/diveemo.py")
+        add_test(NAME drtv_recovery COMMAND Python3::Interpreter -B
+                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recovery.py")
     endif()
     if(Python3_Interpreter_FOUND AND FFPROBE_EXECUTABLE)
         add_test(NAME drtv_xhe_timing COMMAND Python3::Interpreter -B

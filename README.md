@@ -22,6 +22,11 @@ Omitting an active field suppressed the affected two-second sequence in
 252 trials. The 48 idle-field omissions left the sequence intact. Dream
 reassembled the following sequence in all 300 trials with frame timing preserved.
 
+A separate [offline recovery study](docs/recovery.md) repeated these losses
+with independent field checks and parity in available idle fields. It recovered
+3,529 of the 5,040 affected pictures at the original video allocation.
+The study also covers adjacent erasures and isolated bit errors.
+
 Four [terminated RF trials](results/synchronous-rf.csv) delivered all 560
 pictures in 28 sequences, including H.265 and H.266 in Mode E. Annex H.8
 gives the test conditions and limits. Annex J compares the framing costs,
@@ -30,7 +35,8 @@ recovery and interoperability of [Diveemo and DRTV](docs/diveemo.md).
 The separate [Diveemo prototype](docs/diveemo.md#offline-prototype) includes
 a [synthetic Mode A test multiplex](vectors/diveemo-lab.mdi) and a
 [Dream waveform test](examples/diveemo.sh). Historical receiver
-compatibility remains unverified.
+compatibility remains unverified. The [recording search](docs/diveemo.md#recording-search)
+includes a scanner for historical signalling in MDI and RSCI files.
 
 The screenshots, bundled recordings, slides and packet examples below
 document the earlier [packet transport](docs/compact.md). Use Dream tag
