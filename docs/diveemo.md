@@ -25,9 +25,9 @@ identified the preview receiver as a modified NewStar/UniWave unit.
 
 The Fraunhofer IIS ContentServer distributions 6.5.4.30155 (2017) and
 7.4.1.33713 (2019) contain identical Diveemo help pages and identical
-\`drm_video\` application definitions. Both specify stream mode, domain DRM,
-FAC application 27 and application type 21590 (\`0x5456\`). Their historical
-\`drtv\` utility is unrelated to this repository. The respective manuals
+`drm_video` application definitions. Both specify stream mode, domain DRM,
+FAC application 27 and application type 21590 (`0x5456`). Their historical
+`drtv` utility is unrelated to this repository. The respective manuals
 (pp. 342–345 and 373–376) describe single-track AVC Baseline video plus
 one AAC track in MP4. They recommend QCIF at up to 8 frames/s with a
 20 kbit/s video target and 12 kbit/s audio. Import requirements include
@@ -42,6 +42,105 @@ plus AAC-LC stereo at 48 kHz (190.8 kbit/s). These values are from the
 MP4 sample tables. The web copy cannot establish MSC framing or on-air
 audio bitrate. An independent I/Q, MDI or complete RSCI recording is
 still required.
+
+## Offline prototype
+
+[tools/diveemo.py](../tools/diveemo.py) implements a tentative interpretation
+of the published multiplex. It runs separately from libdrtv. The
+[synthetic MDI vector](../vectors/diveemo-lab.mdi) contains eight seconds
+of test pattern and a 997 Hz tone. It was generated locally. Historical
+receiver compatibility remains unverified.
+
+### Reproduce the test
+
+From the repository root, use Python 3.9 or later and FFmpeg. Write the
+outputs to a new directory.
+
+```sh
+mkdir -p build/diveemo
+python3 -B tools/diveemo.py demux vectors/diveemo-lab.mdi build/diveemo/video.h264 build/diveemo/audio.aac
+python3 -B tools/diveemo.py mux build/diveemo/remux.mdi build/diveemo/video.h264 build/diveemo/audio.aac
+cmp vectors/diveemo-lab.mdi build/diveemo/remux.mdi
+python3 -B tests/diveemo.py
+```
+
+For playback of the recovered elementary streams at the signalled cadence,
+run the following commands. The MP4 remux uses the constant cadence and
+the audio sample count. It does not measure loudspeaker or screen timing.
+
+```sh
+ffmpeg -r 8 -i build/diveemo/video.h264 -i build/diveemo/audio.aac -c copy -bsf:a aac_adtstoasc build/diveemo/demo.mp4
+ffplay build/diveemo/demo.mp4
+```
+
+To run the [waveform test](../examples/diveemo.sh) on Linux, provide a
+Dream binary supporting MDI input and raw profile M recording.
+
+```sh
+DREAM=/path/to/dream examples/diveemo.sh
+```
+
+Dream modulates the file as mode A, 20 kHz, with a 7 kHz real IF at
+48 ksample/s. A separate Dream invocation demodulates the waveform.
+The Python receiver extracts the media from the resulting raw RSCI
+recording. Dream needs no Diveemo decoder for this test. No RF output
+is selected. The script retains inputs, captures and logs in the printed
+temporary directory.
+
+The loop recovered all 64 AVC pictures and 189 AAC AUs. Both elementary
+streams compared byte for byte and decoded with FFmpeg. The finite MDI
+source may produce underrun messages once all 51 frames have been read.
+The fixture has leading and trailing guard fields. The optional
+`--guarded` switch bounds the check by the first and last runs of at
+least three exact idle fields to exclude acquisition and end-of-file
+artifacts. An interior erasure remains an error. Always compare against
+the full source to detect missing endpoints. Without that switch the
+parser reports errors across the configured capture.
+
+### Wire assumptions
+
+* A single data service occupies stream 0 with 2,749 octets per logical
+  frame. The raw MDI file carries AF packets with a local service ID,
+  FAC 27, SDC types 0, 1 and 5, and no transmitter clock. The application
+  uses version 0.0 without enhancement or additional FEC. Configuration
+  sizes include the two block prefix octets. The type 5 entity is
+  `1C 50 00 54 56 00 00 30 00 05 80 90 20 19 20 0C`.
+* The input contract is AVC Annex B, one AUD per picture, first IDR with
+  SPS and PPS, no reordering, 176 × 144, 4:3 at 8 frames/s, and 24 kHz
+  mono AAC-LC with 1,024 samples per AU in single-block ADTS. The caller
+  supplies this geometry and cadence. The mux does not parse the SPS to
+  infer them. Stream 0 inside the application carries AVC and stream 1
+  carries AAC without ADTS headers. Decoding restores ADTS.
+* The synthetic AVC source uses x264 Constrained Baseline, three references
+  and constrained intra prediction. Its POC type is 2 and its VUI is
+  present. The ContentServer importer specifies type 0 and absent VUI.
+  This vector tests the transport and does not qualify as an import
+  conformance vector. AAC-LC exercises a simpler audio configuration than
+  the recommended SBR and PS combination.
+* Timestamps start at zero on both tracks and wrap at 65,536 ms.
+  The mux orders AUs by timestamp and admits two seconds at a time
+  into five fields. This is a local scheduling rule for the test file.
+  A block exceeding its allocation is rejected. Encoder priming is
+  retained. There is no live rate controller.
+* Assume the CRC conventions of ES 201 980 Annex D, with polynomials
+  `0x1D` and `0x1021`, MSB first, all-ones initial register and final
+  complement. Stream 7 denotes zero padding. Residual space too small
+  for an entry and one octet is zero-filled. Integrity checks on the
+  header, entries and payload are independent.
+* The receiver checks the exact lab configuration. It recovers subsequent
+  valid entries by absolute offset after a damaged entry or payload.
+  A gap in logical frame indices invalidates the pending AU. Recovery of
+  a valid AU does not ensure the decoder still has the required references.
+
+### Generate new test content
+
+```sh
+ffmpeg -f lavfi -i testsrc2=size=176x144:rate=8 -t 8 -pix_fmt yuv420p \
+  -profile:v baseline -c:v libx264 -refs 3 -b:v 20k -maxrate 24k -bufsize 28k \
+  -g 16 -bf 0 -x264-params 'aud=1:repeat-headers=1:constrained-intra=1:scenecut=0' -f h264 source.h264
+ffmpeg -f lavfi -i sine=frequency=997:sample_rate=24000 -t 8 -ac 1 -c:a aac -b:a 12k -f adts source.aac
+python3 -B tools/diveemo.py mux local.mdi source.h264 source.aac
+```
 
 ## Candidate multiplex
 

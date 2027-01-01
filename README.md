@@ -27,6 +27,11 @@ pictures in 28 sequences, including H.265 and H.266 in Mode E. Annex H.8
 gives the test conditions and limits. Annex J compares the framing costs,
 recovery and interoperability of [Diveemo and DRTV](docs/diveemo.md).
 
+The separate [Diveemo prototype](docs/diveemo.md#offline-prototype) includes
+a [synthetic Mode A test multiplex](vectors/diveemo-lab.mdi) and a
+[Dream waveform test](examples/diveemo.sh). Historical receiver
+compatibility remains unverified.
+
 The screenshots, bundled recordings, slides and packet examples below
 document the earlier [packet transport](docs/compact.md). Use Dream tag
 `archive/drtv-packet-20261230` to replay them. Annex I compares H.265 and

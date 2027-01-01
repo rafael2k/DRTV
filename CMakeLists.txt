@@ -44,6 +44,10 @@ endif()
 if(BUILD_TESTING AND UNIX)
     find_package(Python3 QUIET COMPONENTS Interpreter NumPy)
     find_program(FFPROBE_EXECUTABLE ffprobe)
+    if(Python3_Interpreter_FOUND AND Python3_VERSION VERSION_GREATER_EQUAL 3.9)
+        add_test(NAME diveemo_transport COMMAND Python3::Interpreter -B
+                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/diveemo.py")
+    endif()
     if(Python3_Interpreter_FOUND AND FFPROBE_EXECUTABLE)
         add_test(NAME drtv_xhe_timing COMMAND Python3::Interpreter -B
                  "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_xhe.py")
