@@ -176,7 +176,7 @@ $^{*}$ Octets per logical frame. The audio allocation includes the text componen
 For the associated applications, four 68-octet packets occupy each logical frame. Each packet contributes at most 65 data octets after the one-octet header and two-octet CRC. The upper bound before data group overhead and padding is therefore 5.20 kbit/s in mode B and 20.80 kbit/s in mode E. The data-only example uses eight 131-octet packets with 128 data octets each.
 
 \subsection{Results}
-WSCS generated the Modulator Distribution Interface (MDI) files. Dream modulated and demodulated the mode B services at a 6 kHz intermediate frequency and the mode E service using complex samples at 192 ksample/s. These were local waveform tests. The station card was checked at the MDI interface by joining after the first frame and reassembling the transmitted objects.
+WSCS generated the Multiplex Distribution Interface (MDI) files. Dream modulated and demodulated the mode B services at a 6 kHz intermediate frequency and the mode E service using complex samples at 192 ksample/s. These were local waveform tests. The station card was checked at the MDI interface by joining after the first frame and reassembling the transmitted objects.
 
 \tab{Applications recovered from the waveforms}
 {\small\begin{tabularx}{\linewidth}{@{}Y l r r l@{}}\toprule

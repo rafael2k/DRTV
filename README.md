@@ -45,8 +45,11 @@ H.266 on a common source using that transport.
 
 ![Oficina DRM in Dream with the H.265 video viewer and xHE-AAC service](docs/images/drtv-4.png)
 
-*WSCS and Dream transmitting and receiving a Mode E signal through a local
-I/Q pipe. The viewer shows 320 × 180 HEVC video at 10 fps. The audio
+*Recording of the DRM workshop at the second Conferência Internacional
+Espectro, Sociedade e Comunicação (ESC2), PUC-Rio, November 2013. In a
+later Mode E trial, WSCS supplied the multiplex and Dream transmitted
+and received the programme over a local I/Q pipe. The viewer shows
+320 × 180 HEVC video at 10 fps. The audio
 allocation of 11.20 kbit/s includes framing and padding. The xHE-AAC
 demonstration uses a local video timer.*
 
