@@ -4,6 +4,13 @@
 set -eu
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 dream=$(realpath "$(command -v "${DREAM:-dream}")")
+# The optional argument is the 40-frame Mode A output of the WSCS live test.
+case $# in
+    0) source_mdi="$root/vectors/diveemo-lab.mdi"; seconds=18 ;;
+    1) source_mdi=$(realpath "$1"); seconds=15 ;;
+    *) echo "Usage: $0 [live-test.mdi]" >&2; exit 2 ;;
+esac
+bytes=$((seconds * 48000 * 4))
 work=$(mktemp -d)
 echo "Test files in $work"
 cd "$work"
@@ -17,13 +24,13 @@ sampleratesig=48000
 [Receiver]
 datafilesdirectory=.
 INI
-cp "$root/vectors/diveemo-lab.mdi" lab.mdi
+cp "$source_mdi" lab.mdi
 python3 -B "$root/tools/diveemo.py" demux lab.mdi input.h264 input.aac
 # A finite MDI file can leave Dream waiting for the next logical frame.
-# Take 18 s, including guard fields before and after the eight-second clip.
+# Retain idle fields before and after the programme.
 timeout -k 2 32 "$dream" -n -t --mdiin lab.mdi -O - 2>tx.log |
-    head -c 3456000 > signal.pcm
-test "$(wc -c <signal.pcm)" -eq 3456000
+    head -c "$bytes" > signal.pcm
+test "$(wc -c <signal.pcm)" -eq "$bytes"
 timeout -k 2 15 "$dream" -n -I - -O - -c 0 -E 7000 -S 1200 \
     --rsirecordprofile M --rsirecordtype raw <signal.pcm >/dev/null 2>rx.log || test $? = 124
 python3 -B "$root/tools/diveemo.py" demux --guarded ./*.rsM received.h264 received.aac

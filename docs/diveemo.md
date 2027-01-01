@@ -66,6 +66,72 @@ not demodulate I/Q, reassemble fragments or decode the media. A candidate
 requires further inspection. An inconclusive result means no valid SDC
 was found.
 
+## Live transmission
+
+[libdrtv 0.4.2](libdrtv.md#build-and-install) implements a candidate
+Diveemo profile in [`<drtv/diveemo.hpp>`](../include/drtv/diveemo.hpp).
+Build with `-DDRTV_DIVEEMO=ON` and a libavcodec installation providing
+`libx264` and `aac`. Check `drtv::diveemo::available()` at runtime.
+The transport and reader also build with the encoders disabled.
+
+Use one synchronous data service with FAC value 27, DRM domain 0 and
+the application bytes returned by `application_data()`. The two elementary
+streams share one allocation. An audio-only DRM receiver needs a Diveemo
+decoder to play this service. The [WSCS example](https://github.com/Drm-tools/wscs/blob/drtv-sync-video/examples/services-diveemo-live.xml)
+uses Mode A at 20 kHz. From the WSCS root, after building `make drtv`,
+run the following pipeline in a working directory where `dump.mdi` can
+be written.
+
+```sh
+DRTV_PROFILE=diveemo examples/drtv-capture camera /dev/video0 default |
+    mdigen/mdigen-drtv examples/diveemo.conf
+```
+
+### Library interface
+
+The following names are in `drtv::diveemo`. Select `Profile{}` for five
+2,749-byte fields per two seconds or `Profile{621, true}` for twenty
+621-byte fields in Mode E. Match the field size to the SDC type 0
+allocation. These are local test configurations.
+
+* Construct `Live(profile, reserve_seconds)` with an even reserve from 0
+  through 60 seconds. Use one capture thread and a common time origin.
+  Call `picture(index, data, size)` with one contiguous 176 × 144 I420
+  picture at 8 pictures/s and sample aspect ratio 12:11. Call
+  `audio(index, data, count)` with up to 24,000 signed 16-bit mono PCM
+  samples at 24 kHz. Indices count pictures and samples respectively.
+  Retry the same input later if either call returns false.
+* On the multiplex thread call `next()` once per logical frame, every
+  400 ms in modes A–D or 100 ms in mode E. The first four seconds plus
+  the reserve carry idle fields. A worker encodes each two-second interval.
+  Missing input produces silence and repeated pictures or black. A missed
+  deadline produces idle fields. Call `finish()` once at end of input and
+  continue ticking to drain the last padded interval. Inspect `stats()`
+  for missing input, omitted pictures and late intervals.
+* For synchronous block processing, supply `Encoder::encode` with 16
+  consecutive pictures and the exact PCM count returned by `samples()`
+  before each call. Consume the PCM consecutively, including initial
+  lookahead. The AAC encoder runs continuously at a target of 16 kbit/s
+  and discards its priming packet once. Each interval carries 46 or 47
+  audio units. Timestamps follow the sample count across intervals.
+* Each closed AVC GOP starts with an IDR and repeated parameter sets.
+  The encoder increases the quantizer and checks actual packed size,
+  including the directory and field boundaries. At QP 51 it removes
+  complete pictures from the end of the GOP until the audio and remaining
+  video fit. The next interval starts independently.
+* For compressed input, call `pack(units, field_bytes)` with complete
+  Annex B pictures and raw AAC units in increasing presentation time
+  (ties allowed). Supply full milliseconds. The wire carries the low 16
+  bits. Feed each field to `Reader::feed`, using an empty field for an
+  erasure. It returns complete CRC-checked units with wrapped timestamps.
+  Call `Reader::finish()` before checking `errors()` at end of input.
+
+The WSCS test `tests/diveemo-live.py` generates a moving pattern and tone.
+In four seconds it recovers 32 pictures and 94 audio units in both modes.
+Its optional Dream waveform loop checks the Mode A payload byte for byte
+with the independent Python reader. This establishes local interoperability.
+Compatibility with historical receivers remains unverified.
+
 ## Offline prototype
 
 [tools/diveemo.py](../tools/diveemo.py) implements a tentative interpretation
@@ -142,7 +208,8 @@ parser reports errors across the configured capture.
   The mux orders AUs by timestamp and admits two seconds at a time
   into five fields. This is a local scheduling rule for the test file.
   A block exceeding its allocation is rejected. Encoder priming is
-  retained. There is no live rate controller.
+  retained in the offline fixture. The live encoder applies the admission
+  procedure above.
 * Assume the CRC conventions of ES 201 980 Annex D, with polynomials
   `0x1D` and `0x1021`, MSB first, all-ones initial register and final
   complement. Stream 7 denotes zero padding. Residual space too small

@@ -243,32 +243,40 @@ def multiplex(video, audio):
     return b''.join(mdi(i, f) for i, f in enumerate(fields))
 
 
-def lab_service(sdc):
-    """Match complete SDC entities. Other services may contain the same byte patterns."""
-    if len(sdc) != 210 or crc16(sdc[:-2]) != int.from_bytes(sdc[-2:], 'big'):
-        return False
-    pos = 1
-    while pos < len(sdc)-3:
+def lab_field_size(sdc):
+    """Read the EEP allocation for the single TV application on stream 0."""
+    if len(sdc) < 8 or crc16(sdc[:-2]) != int.from_bytes(sdc[-2:], 'big'):
+        return 0
+    pos, size, tv = 1, 0, False
+    while pos < len(sdc)-3 and sdc[pos]:
         length = sdc[pos] >> 1
         end = pos+2+length
         if not length or end > len(sdc)-2:
-            break
+            return 0
         if sdc[pos:end] == type5():
-            return True
+            tv = True
+        if not sdc[pos] & 1 and sdc[pos+1] >> 4 == 0:
+            if length != 3:
+                return 0
+            size = int.from_bytes(sdc[pos+2:end], 'big')
         pos = end
-    return False
+    return size if tv and 12 <= size <= 4095 else 0
+
+
+def lab_service(sdc):
+    return bool(lab_field_size(sdc))
 
 
 def recover(raw, guarded=False):
     """Extract the test profile from raw MDI or demodulated RSCI profile M."""
     reader = Reader()
     prev = None
-    configured = False
+    configured = 0
     received = []
     for t in af_packets(raw):
         sdc = t.get(b'sdc_', b'')
         if sdc:
-            configured = lab_service(sdc)
+            configured = lab_field_size(sdc)
         field = t.get(b'str0', b'')
         if not configured or not field:
             continue
@@ -276,13 +284,15 @@ def recover(raw, guarded=False):
         if prev is not None and counter != (prev + 1) % (1 << 32):
             received.append(b'')
         prev = counter
-        received.append(field if len(field) == FIELD else b'')
+        received.append(field if len(field) == configured else b'')
     check(received, 'no matching Diveemo test signalling')
     if guarded:
         # Bound the lab capture by runs of exact guard fields. Check all
         # intervening data including any gaps. Compare AUs to the source
         # separately to catch a capture truncated at an interior idle run.
-        edges = [i for i in range(len(received)-2) if received[i:i+3] == [IDLE]*3]
+        size = next((len(f) for f in received if f), FIELD)
+        idle = next(frames([AU(PAD, 0, bytes(size-11))], size))
+        edges = [i for i in range(len(received)-2) if received[i:i+3] == [idle]*3]
         check(edges and edges[-1] >= edges[0]+3, 'missing idle guards')
         received = received[edges[0]:edges[-1]+3]
     output = [u for field in received for u in reader.feed(field)]

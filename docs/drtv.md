@@ -12,7 +12,7 @@ profile](synchronous.md) for H.265 Main and H.266. The
 [preprint](../arxiv/DRTV-preprint.pdf) describes the proposal and its
 evaluation. The [arXiv package](../arxiv/README.md) contains the LaTeX source
 and submission metadata. Build the `drtv-sync-video` branches of Dream and WSCS against
-the same libdrtv 0.4.1 installation.
+the same libdrtv 0.4.2 installation.
 
 ## Synchronous video
 
@@ -43,7 +43,7 @@ recovery and interoperability of [Diveemo and DRTV](diveemo.md).
 
 ## Comparative work and archived demonstrations
 
-The separate [Diveemo prototype](diveemo.md#offline-prototype) includes
+The separate [live Diveemo implementation](diveemo.md#live-transmission) combines AVC and AAC-LC in one stream. It includes
 a [synthetic Mode A test multiplex](../vectors/diveemo-lab.mdi) and a
 [Dream waveform test](../examples/diveemo.sh). Historical receiver
 compatibility remains unverified. The [recording search](diveemo.md#recording-search)

@@ -1,6 +1,6 @@
 include(CMakeFindDependencyMacro)
 find_dependency(Threads)
-if(@DRTV_HEVC@)
+if(@DRTV_HEVC@ OR @DRTV_DIVEEMO@)
     find_dependency(PkgConfig)
     pkg_check_modules(DRTV_HEVC_AV REQUIRED IMPORTED_TARGET libavcodec>=59 libavutil)
 endif()

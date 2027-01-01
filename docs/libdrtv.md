@@ -19,7 +19,9 @@ sudo apt install build-essential cmake zlib1g-dev libvvenc-dev pkg-config libavc
 
 On other systems use CMake 3.18 or newer, a C++17 compiler, zlib development
 files, VVenC 1.x, libavcodec 59 or later and libavutil. Use
-`-DDRTV_HEVC=OFF` for VVC-only builds. Run from the repository root.
+`-DDRTV_HEVC=OFF -DDRTV_DIVEEMO=OFF` for VVC-only builds. On first
+configuration, `DRTV_DIVEEMO` defaults to the value of `DRTV_HEVC` and
+can be enabled independently. Run from the repository root.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
@@ -47,6 +49,11 @@ and a private Linux installation prefix, add its library directory to
 `LD_LIBRARY_PATH` before running the installed executable.
 
 ## Selecting the transport and codec
+
+Version 0.4.2 adds [combined AVC and AAC-LC transmission](diveemo.md#live-transmission)
+under `drtv::diveemo` in `<drtv/diveemo.hpp>`. This profile uses a single
+synchronous data service with its own signalling and clock. The following
+sections describe the radio-compatible DRTV profile.
 
 Version 0.4.1 adds `drtv::XheTiming` in `<drtv/xhe.hpp>`. For 48 kHz USAC,
 use one instance per encoder run. Call `stamp` once per logical frame from
