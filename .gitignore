@@ -18,3 +18,4 @@ check/
 /drtv-av.*/
 /docs/*.log
 /docs/ginga/*.log
+/article/*.log

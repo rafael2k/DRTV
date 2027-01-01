@@ -19,6 +19,44 @@ distinct stream IDs. Audio decoding shall be independent of video reception.
 See [ETSI ES 201 980 §6.4.3.6 and Annex M](https://www.etsi.org/deliver/etsi_es/201900_201999/201980/04.03.01_60/es_201980v040301p.pdf)
 and [ETSI TS 101 968 §5.1.1](https://www.etsi.org/deliver/etsi_ts/101900_101999/101968/01.04.01_60/ts_101968v010401p.pdf).
 
+## Optional sign language indication
+
+This section proposes an extension to DRTV 001 V1.0.0.
+
+The indication identifies a video component containing sign language,
+including a programme presented in sign language or an interpretation
+of the associated audio. It applies to the picture as a whole, including
+an interpreter shown in a window. The audio service language is independent.
+
+For unlabelled video the application data shall consist of the two identifier
+octets alone. Absence of the indication leaves the content unspecified.
+To signal sign language, the sender shall append four octets to the identifier
+in the same type 5 entity, as permitted by ETSI TS 101 968, clause 4.3.2.1.
+
+| Application data offset (octets) | Size (octets) | Value |
+|---|---:|---|
+| 0 | 2 | DRTV identifier, most significant octet first |
+| 2 | 1 | Content role `01` for sign language |
+| 3 | 3 | ISO 639-3 identifier of the sign language in lowercase ASCII |
+
+The length field is 7. The sender shall use a code for the language
+shown in the picture. For Brazilian Sign Language
+([Libras, `bzs`](https://glottolog.org/resource/languoid/id/braz1236)),
+the complete entity for Short ID 0, stream ID 1 and version 0 is
+`0E 51 00 52 54 01 62 7A 73`. The additional four octets occupy SDC
+capacity only. The video field, codec, timing and MSC allocation are unchanged.
+
+A receiver may display the language upon acquisition of the SDC. It shall
+clear a previous indication when the application descriptor is replaced.
+A receiver implementing this extension shall ignore a descriptor with an
+unsupported length, role or malformed code. Audio reception shall continue
+independently. The legacy replay identifier `FF FF` has no extended form.
+
+In a build of Dream with this extension, enter `bzs` under **Sign language** or specify
+`--video-sign-language bzs`. In a corresponding build of WSCS, set
+`<application_data>525401627A73</application_data>` for the video component.
+Earlier Dream builds require the five-octet entity for video reception.
+
 ## Video stream
 
 The stream field occupies a fixed number B of octets per logical frame.

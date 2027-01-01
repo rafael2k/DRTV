@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=23mm,headheight=16pt,headsep=8mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[british]{babel}
+\usepackage{tgtermes}
+\usepackage[scale=.90]{tgheros}
+\usepackage{microtype,booktabs,tabularx,array,ragged2e,graphicx,tikz,pgfplots,fancyhdr,titlesec,enumitem}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{14314E}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{mist}{HTML}{EEF4F6}
+\definecolor{warm}{HTML}{A24926}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Rafael Diniz},pdftitle={Brazilian Contributions to Digital Radio Mondiale: Ginga and Digital Radio TV},pdfsubject={Interactive applications and moving pictures in a radio programme}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy}Brazilian contributions to Digital Radio Mondiale}
+\fancyhead[R]{\small\sffamily\color{navy}Rafael Diniz}
+\fancyfoot[L]{\small\sffamily\color{navy}January 2027}
+\fancyfoot[R]{\small\sffamily\bfseries\color{navy}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{navy}}{\thesection}{.75em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{teal}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{4pt}{7pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\newcommand{\citen}[1]{\hyperlink{bib#1}{[#1]}}
+\newcommand{\bib}[2]{\item\hypertarget{bib#1}{}#2}
+\newcommand{\legendtext}[2]{\par\smallskip{\small\noindent\textsf{\textbf{\color{navy}#1}}\quad #2\par}\medskip}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+{\sffamily\bfseries\fontsize{24}{27}\selectfont\color{navy}Brazilian Contributions to\\Digital Radio Mondiale\par}
+{\sffamily\fontsize{17}{21}\selectfont\color{teal}Ginga and Digital Radio TV\par}
+\medskip
+{\large\bfseries Rafael Diniz}\par
+\vspace{2mm}{\color{teal}\hrule}\vspace{3mm}
+{\small\textsf{\bfseries Abstract}\quad
+A programme guide can arrive a few seconds after a listener tunes in. A picture illustrating a spoken instruction must appear when the instruction is heard. This paper examines two Brazilian contributions to Digital Radio Mondiale (DRM). The first adapts Ginga, the middleware developed for Brazilian digital television, to deliver applications that listeners can use offline. The second, Digital Radio TV (DRTV), adds moving pictures to a programme whose audio remains independently decodable. In a replay of a DRM multiplex, a school notice was recovered in a median of 2.0~s over 30 starting positions. Separate bench trials recovered all 28 transmitted video sequences. A calculation using a recorded interview shows how the capacity reserved for applications affects video delivery. The paper concludes with a proposal for a joint trial with broadcasters and listeners.\par}
+{\small\textsf{\bfseries Keywords}\quad Digital Radio Mondiale, Ginga, interactive radio, digital television, shortwave broadcasting.\par}
+\medskip
+\section{Who is on the air?}
+One of the applications developed during my master's research at the Pontifical Catholic University of Rio de Janeiro (PUC-Rio) offered a programme guide for Rádio Nacional da Amazônia. The listener could look up the station's frequencies, consult the schedule or select \emph{No Ar} (On Air). That last choice displayed a photograph of a man at a microphone. The prototype illustrated how a listener who had missed the introduction might identify a guest.
+
+A photograph was a practical answer to a problem of timing. The station could transmit it repeatedly, and the listener could decide when to look at it. Consider a teacher on the same station explaining how to tie a knot. A photograph of the teacher would add little. A close view of the hands at the moment the teacher says “pass this end through the loop” could make the lesson considerably easier to follow.
+
+Both examples start with a radio programme. The first calls for a document that remains available for consultation. The second calls for pictures that follow speech. In either case, the design must satisfy a basic requirement. A listener with an audio receiver should still be able to follow the lesson.
+
+Brazil has investigated digital radio in settings ranging from a community FM station to a national shortwave service. The Ministry of Communications documented a DRM+ trial in which Rádio Comunitária AREMAS carried the same programme in analogue and digital form \citen{1}. In November 2020, Rádio Nacional da Amazônia began an experimental DRM transmission on 11\,880~kHz from the Rodeador site near Brasília. The project involved the University of Brasília, the federal science and technology ministry and Empresa Brasil de Comunicação (EBC). BT Transmitters developed and built the transmitter in Porto Alegre \citen{2}.
+
+These stations also illustrate two different constraints on programme production. DRM+ uses a 100~kHz channel in the very high frequency (VHF) bands. In the bands traditionally used for AM broadcasting, DRM30 can occupy a single 10~kHz channel or, where a wider allocation is available, a 20~kHz channel \citen{3}. The study examines how a broadcaster can use the capacity left after carrying the sound, and what the listener gains from each use of it.
+
+\clearpage
+\section{From interactive television to radio}
+Ginga was developed by the Telemídia laboratory at PUC-Rio and LAViD at the Federal University of Paraíba \citen{4}. It provides a common environment in which a broadcaster's application can run on receivers from different manufacturers. In its declarative environment, Ginga-NCL, the author describes relationships among media objects and events in the Nested Context Language (NCL) \citen{5}. A selection made with a remote control can cause one object to appear and another to disappear. A script written in Lua can handle a task such as paging through a schedule.
+
+An example from the Ginga literature illustrates a choice that is particularly useful in radio. During a televised football match, one viewer can interact with material on a second device while the match continues on the shared screen \citen{6}. In a household listening to a single radio, one person might similarly consult a list of schools while the others continue to hear an interview. The application must leave the sound under the control of the radio.
+
+\subsection{The Brazilian radio profile}
+A public demonstration of Ginga reception over DRM took place at the second \emph{Conferência Internacional Espectro, Sociedade e Comunicação} (ESC2), at PUC-Rio in November 2013. My 2015 dissertation described the NCL Digital Radio profile, modifications to the Dream receiver and a working transmission chain \citen{7}. It considered receivers with different displays and input devices, including the use of synthesised speech. In 2019, Álan L. V. Guedes, Sergio Colcher and I described how a broadcaster could identify and deliver a Ginga application in a DRM multiplex \citen{8}.
+
+The idea was to preserve what an application author already knew about interaction and to reconsider how the material should travel. In television a producer can often afford to send a large background image. On a narrow radio channel the same choice can keep a listener waiting through an entire announcement. A short text file and a few layout instructions may be sufficient.
+
+The \href{https://github.com/Drm-tools/wscs}{BBC World Service Content Server (WSCS)} combines audio and data into a DRM multiplex. The BBC \href{https://github.com/Drm-tools/wscs/blob/main/README}{released the software under the GNU General Public License}. My contributions to WSCS include \href{https://github.com/Drm-tools/wscs/commit/20c86d5}{Ginga programme guides and tests for listeners who tune in late} and \href{https://github.com/Drm-tools/wscs/commit/fa0e509}{support for transmitting live DRTV video alongside the radio programme}.
+
+\subsection{Two ways of following the programme}
+Figure~1 shows how a station can associate two kinds of material with one audio service. The application files travel repeatedly so a listener who tunes in late can collect them. The video travels in time order. Repeating an earlier picture after its spoken explanation has ended can be misleading. A receiver must distinguish these two uses even when both appear on one screen.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small\sffamily,
+nodebox/.style={draw=navy,rounded corners=1.3mm,minimum height=10mm,align=center},
+arrow/.style={-{Latex[length=2mm]},draw=navy,line width=.6pt}]
+\node[nodebox,fill=mist,text width=29mm] (s) at (0,0) {One DRM\\programme};
+\foreach \y/\a/\b/\n in {14/Programme audio/Listen continuously/a,0/Ginga files/Consult on request/g,-14/DRTV pictures/Follow the speaker/v}{
+\node[nodebox,text width=43mm] (m\n) at (58,\y) {\a};
+\node[nodebox,draw=teal,fill=teal!5,text width=47mm] (r\n) at (121,\y) {\b};
+\draw[arrow] (s.east) -- ++(8,0) |- (m\n.west);
+\draw[arrow] (m\n)--(r\n);
+}
+\end{tikzpicture}
+\end{center}
+\legendtext{Figure 1.}{Proposed service with two optional visual components. A receiver can reproduce the sound alone. The tests described here exercised the two additions separately.}
+
+\clearpage
+\section{How long does a listener have to wait?}
+A community station announces a Saturday radio workshop. Someone who tunes in just after the announcement wants to know the time and place. Figure~2 shows two responses to that problem. The first is a notice written in NCL. The second is an HTML page on which a listener can expand the entry for a particular activity. Both use Portuguese text and operate without an Internet connection.
+
+\begin{center}
+\includegraphics[width=.492\linewidth]{figures/notice.png}\hfill
+\includegraphics[width=.492\linewidth]{figures/agenda.png}
+\end{center}
+\legendtext{Figure 2.}{Applications recovered by Dream and opened in GingaF. The school notice on the left gives the time and location of a workshop. The agenda on the right shows a book fair and a second entry for a radio workshop. These are sample programmes.}
+
+\subsection{Delivery and execution}
+The revised proposal accommodates NCL 4.0 and HTML5 applications of the kind described for Brazilian TV 3.0 \citen{9}\citen{10}. The station transmits a directory and the files listed in it using Multimedia Object Transfer (MOT). They recur in a cycle known as a carousel. The directory identifies the document to open. Dream collects the files and, after listener confirmation, passes the application to a player. A receiver can therefore start playing the radio service before the first page is available.
+
+The school notice occupies 594 bytes in two files. The agenda occupies 863 bytes in one file. A third application, a programme guide written in NCL and Lua, occupies 1\,949 bytes. These sizes count the application files alone. Each transmission also carries directory information and framing.
+
+\subsection{Acquisition from a running broadcast}
+To isolate the wait for files, I replayed three recordings from the Multiplex Distribution Interface \citen{10}. In each recording I simulated a receiver joining at each of the first 30 frame boundaries with an empty cache and a known stream assignment. The measurement ended at the close of the first frame in which the directory and all referenced files had been recovered and checked against the originals.
+
+\legendtext{Table 1.}{Time to recover a complete application in the recorded multiplexes, in seconds.}
+\begin{tabularx}{\linewidth}{@{}Ycrrr@{}}\toprule
+\textbf{Application}&\textbf{DRM mode}&\textbf{Minimum}&\textbf{Median}&\textbf{Maximum}\\\midrule
+School notice & B & 1.6 & 2.0 & 2.8\\
+Event agenda & B & 2.0 & 2.6 & 3.6\\
+Programme guide & E & 1.0 & 1.5 & 2.0\\\bottomrule
+\end{tabularx}\par
+The largest application arrived fastest. Each multiplex gave the application four packets per logical frame. Mode E (DRM+) supplied those packets every 100~ms and mode B (DRM30) every 400~ms. The 30 starts sample overlapping portions of each recording. The results exclude tuning, channel errors, listener response and player startup.
+
+\clearpage
+\section{Moving pictures on a radio channel}
+The Diveemo demonstration at IBC 2010 showed that a digital radio channel could carry moving pictures \citen{11}. DRTV addresses a particular service requirement. A station should be able to add pictures to an ordinary DRM audio programme while continuing to serve listeners whose receivers have no video decoder.
+
+DRTV gives the sound and pictures separate parts of the same broadcast signal. The audio travels in the normal DRM format. The pictures travel in a synchronous data stream associated with that programme \citen{3}\citen{12}. The receiver uses the position of the audio being played to determine when to display a picture. At the start of each two-second sequence the video decoder can begin again without relying on the preceding sequence. This also gives a listener joining a broadcast a point at which to start watching.
+
+\subsection{What was received}
+Four laboratory transmissions used a LimeSDR Mini feeding a dummy load and an Airspy HF+ receiver. The same short radio link carried each waveform, including those designed for the AM bands. The source was a moving test pattern at ten pictures per second accompanied by a tone. The experiments exercised both H.265 and H.266 video decoding. The 10~kHz configuration delivered pictures of $160\times90$ pixels. The 20 and 100~kHz configurations delivered $320\times180$ pixels \citen{12}.
+
+Dream recovered all 28 sequences, comprising 560 pictures in 56 seconds of programme material. Four audio errors occurred after the tone ended in mode A. In a separate test, two versions of Dream, one with video support and one without, produced identical audio samples \citen{12}. These short tests establish reception under the bench conditions. They leave open how often a viewer would lose the picture on an ionospheric path.
+
+\subsection{Sharing the channel with a programme guide}
+A station must reserve capacity for the carousel before encoding the video. The sound allocation is fixed, so the space for the guide comes out of the picture budget. Figure~3 uses the sizes of the 20 sequences recorded during a separate 40-second interview trial in a 20~kHz mode A channel. At the original allocation all sequences fit. Reserving one 124-byte packet per logical frame leaves one sequence too large. With a 68-byte packet all 20 fit, at the cost of a slower carousel \citen{12}. This calculation reuses the recorded pictures. It does not measure simultaneous reception of both applications.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.98\linewidth,height=49mm,ymin=0,ymax=44,xmin=0,xmax=40,
+ axis lines=left,axis line style={navy},tick style={navy},tick label style={font=\small},
+ xlabel={Programme time (s)},ylabel={Video rate (kbit/s)},label style={font=\small\sffamily},
+ ytick={0,10,20,30,40},xtick={0,5,...,40},ymajorgrids,grid style={navy!14},
+ clip=false]
+\addplot+[ybar interval,mark=none,draw=white,fill=teal!80] table[x=t,y=rate,col sep=comma]{interview.csv};
+\addplot[draw=warm,thick,dashed] coordinates {(0,38.88) (40,38.88)};
+\addplot[mark=*,mark size=1.7pt,color=warm,only marks] coordinates {(31,39.576)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\legendtext{Figure 3.}{Coded picture rate in successive two-second intervals. The dashed line marks the 38.88~kbit/s ceiling after the larger reservation. The interval beginning at 30~s exceeds it.}
+
+\clearpage
+\section{Applications for public and community broadcasting}
+The radio profile developed in 2015 considered distance education, information about public services and activities organised by local communities \citen{7}. The following examples illustrate how broadcasters can combine sound, interactive documents and video for these purposes.
+
+\subsection{A school on the radio}
+Consider again the lesson on tying a knot. The teacher numbers the steps and describes them aloud. A Ginga application contains a drawing of each step. The listener can move backwards through the drawings without interrupting the broadcast. The camera shows the crossing of the two ends of the rope at the pace of the lesson. If reception fails at that instant, the drawings remain available to anyone who has already received the application.
+
+This example distinguishes two questions for an educational producer. Which part of the task requires motion? Which part is the pupil likely to repeat? The answer may justify a short video demonstration and a set of small illustrations. A continuous picture of the teacher in the studio would consume capacity throughout the lesson while showing little of the task.
+
+\subsection{A public service itinerary}
+A station serving several river communities could broadcast the itinerary of a mobile public service. The presenter would read the main changes. The accompanying application would let each household select its locality, check the date of the next visit and read the list of documents to bring. The choice of locality would remain in the receiver. The listener would need a return channel to book an appointment, but could consult the complete itinerary without one.
+
+For this service, the most important event may be a cancellation. A receiver that acquired only part of a revised itinerary should never combine the date of one edition with the destination of another. The station should identify the issue time and period of validity of each notice. A field test should include a receiver that missed the update and returns to the service shortly before a scheduled visit.
+
+\subsection{Emergency information}
+DRM's Emergency Warning Functionality allows receivers to switch to emergency programming \citen{13}. A spoken warning must reach the listener without waiting for a map or a video sequence. Journaline can organise detailed instructions into pages by locality and language \citen{14}. With access to the receiver's Journaline reader, Ginga could present the same pages alongside a local map. The station would transmit each instruction only once. An alert alone must never authorise the execution of a received application.
+
+\subsection{A radio programme in Libras}
+DRTV supports Brazilian Sign Language (Libras) interpretation through its existing video component \citen{12}. An optional indication in the Service Description Channel identifies Libras (ISO 639-3 code \texttt{bzs}) in the service list before the viewer opens the video. A station can devote the full picture to the interpreter, keeping the face, hands and upper body in view. In the itinerary example, viewers can follow a change of destination and date in Libras while the presenter announces the change on the radio.
+
+The 2019 proposal excluded one form of sign-language video on capacity grounds \citen{8}. Advances in compression from H.264 (AVC) to H.265 (HEVC) and H.266 (VVC) have reduced the bit rate needed for comparable picture quality \citen{15}. DRTV supports both HEVC and VVC.
+
+Brazil's TV 3.0 system also uses VVC \citen{16}. Broadcasters can harmonise production by sharing the interpreter's camera feed and encoding it separately for radio and television at the resolution and bit rate appropriate to each service.
+
+\clearpage
+\section{A proposed trial of radio lessons}
+A useful first trial would ask a public or community broadcaster to produce a short lesson in three editions with the same soundtrack. The first would carry the radio programme alone. The second would add a Ginga application with illustrated instructions. The third would also carry the video demonstration. Participants could join at different points in the lesson. Each group would then be asked to perform the task, find a missed step and explain it to another listener.
+
+The trial should record task completion and errors alongside audio interruptions, time to the first usable page and time to the first moving picture. A separate field phase could repeat the exercise at fixed receiving sites along a shortwave path. Measuring what listeners can do after a fade would complement conventional coverage measurements.
+
+The Brazilian work described here connects the practice of authoring applications for digital television with the constraints of radio reception. For the listener who asks who is on the air, a photograph may still be sufficient. For the pupil trying to follow the movement of a hand, the value of the picture depends on its timing. A broadcaster can make that choice programme by programme.
+
+\subsection*{Implementation and status}
+In the recent trials, Dream modulated the multiplex supplied by WSCS and decoded the received signal. The revised Ginga and DRTV specifications are proposals for review. Their identifiers remain provisional. Integration of both applications in one receiver presentation and an independent field evaluation remain open. The \href{https://github.com/rafael2k/DRTV}{project repository} contains the reports, test material and analysis programs.
+
+\subsection*{References}
+{\small
+\begin{enumerate}[label={[\arabic*]},leftmargin=2em,itemsep=3pt,topsep=2pt,parsep=0pt]
+\bib{1}{Ministério das Comunicações, Brazil. \href{https://www.gov.br/mcom/pt-br/assuntos/radio-e-tv-aberta/4teste10relatrio_medies_drmplus_radcom_aremas.pdf}{DRM+ measurement report for Rádio Comunitária AREMAS}.}
+\bib{2}{DRM Consortium. \href{https://www.drm.org/short-wave-drm-digital-radio-broadcasts-begin-in-brazil/}{Short-wave DRM Digital Radio Broadcasts Begin in Brazil}, 2020.}
+\bib{3}{ETSI. \href{https://www.etsi.org/deliver/etsi_es/201900_201999/201980/04.03.01_60/es_201980v040301p.pdf}{Digital Radio Mondiale (DRM). System Specification}. ES 201 980 V4.3.1, 2023, annex M.}
+\bib{4}{Telemídia, PUC-Rio, and LAViD, UFPB. \href{https://ginga.org.br/en/}{Ginga Documentation Portal}.}
+\bib{5}{L. F. G. Soares, R. F. Rodrigues and M. F. Moreno. \href{https://doi.org/10.1590/S0104-65002007000100005}{Ginga-NCL: the declarative environment of the Brazilian digital TV system}. \emph{Journal of the Brazilian Computer Society}, 12(4), 2007.}
+\bib{6}{L. F. G. Soares, Marcio F. Moreno, C. de Salles Soares Neto and Marcelo F. Moreno. \href{https://doi.org/10.1109/MCOM.2010.5473867}{Ginga-NCL: Declarative Middleware for Multimedia IPTV Services}. \emph{IEEE Communications Magazine}, 48(6), 2010.}
+\bib{7}{R. Diniz. \href{https://www.maxwell.vrac.puc-rio.br/25343/25343.PDF}{O Perfil NCL-DR e o Middleware Ginga para Receptores do Sistema Brasileiro de Rádio Digital}. Master's dissertation, PUC-Rio, 2015, chapters 3, 5 and 8.}
+\bib{8}{R. Diniz, Á. L. V. Guedes and S. Colcher. \href{https://www.maxwell.vrac.puc-rio.br/60948/60948.PDF}{A Ginga-enabled Digital Radio Mondiale Broadcasting Chain: Signaling and Definitions}. PUC-Rio, MCC 05/2019.}
+\bib{9}{Fórum SBTVD. \href{https://forumsbtvd.org.br/wp-content/uploads/2026/10/SBTVD-TV3.0-OG-08-Application-Coding.pdf}{TV 3.0 Operational Guidelines 08, Application Coding}, annexes A and B, 2026.}
+\bib{10}{R. Diniz. \href{https://github.com/rafael2k/DRTV/blob/4acc0f9422a56c337a0551139c83d1a85967fcf5/docs/ginga/main.pdf}{Transport of Ginga applications over Digital Radio Mondiale}. Working draft, January 2027.}
+\bib{11}{National Association of Broadcasters. \href{https://www.nab.org/xert/scitech/pdfs/rd101810.pdf}{Radio TechCheck}, 18 October 2010, pp.~1--2.}
+\bib{12}{R. Diniz. \href{https://github.com/rafael2k/DRTV/blob/4acc0f9422a56c337a0551139c83d1a85967fcf5/docs/report.pdf}{Digital Radio TV Broadcast for Digital Radio Mondiale}. DRTV 001 V1.0.0, annexes H, I and K, January 2027.}
+\bib{13}{DRM Consortium. \href{https://www.drm.org/wp-content/uploads/2025/02/DRM-EWF-Emergency-Warning-Functionality-v2.1.pdf}{DRM Emergency Warning Functionality}, version 2.1, sections 2 and 4.}
+\bib{14}{ETSI. \href{https://www.etsi.org/deliver/etsi_ts/102900_102999/102979/01.01.01_60/ts_102979v010101p.pdf}{Journaline user application specification}. TS 102 979 V1.1.1, clause 8.2.}
+\bib{15}{ITU-R. \href{https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BS.2385-2-2025-PDF-E.pdf}{Reducing the environmental impact of terrestrial broadcasting systems}. Report BS.2385-2, 2025, p.~114.}
+\bib{16}{Fórum SBTVD. \href{https://forumsbtvd.org.br/wp-content/uploads/2026/08/SBTVD-TV3.0-OG-03-Video-Coding.pdf}{TV 3.0 Operational Guidelines 03, Video Coding}, annex A, 2026.}
+\end{enumerate}}
+\end{document}

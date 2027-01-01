@@ -40,11 +40,18 @@ has the following fields.
 | Reserved | 3 | 000 |
 | Enhancement flag | 1 | 0 |
 | Application domain | 3 | 000, DRM |
-| Application data | 16 | Assigned application identifier, most significant octet first |
+| Application data | 16 or 48 | Assigned application identifier, most significant octet first, optionally followed by content role and language |
 
-The length field is 3. With version 0, Short ID 0, Stream ID 1 and
+For the base form the length field is 3. With version 0, Short ID 0, Stream ID 1 and
 assigned octets HH and LL, the complete entity is `06 51 00 HH LL`.
-The proposed test descriptor is `06 51 00 52 54`. The original Annex H.9
+The proposed test descriptor is `06 51 00 52 54`.
+
+The [optional sign language indication](synchronous.md#optional-sign-language-indication) uses the same
+identifier. The length field is 7. Role `01` and the three lowercase ASCII
+letters of the ISO 639-3 code follow the identifier. For Libras (`bzs`)
+the proposed test descriptor is `0E 51 00 52 54 01 62 7A 73`.
+
+The original Annex H.9
 recordings retain `FF FF` for replay. Neither test value conveys an
 assignment. The separate [Ginga request](ginga-application-request.md)
 concerns packet-mode applications and requests no additional video ID.
